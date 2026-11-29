@@ -21,7 +21,7 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@timmo001/docs-kit": "0.52.0",
     "blume": "2.2.7",
-    "sharp": "0.35.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.87",
