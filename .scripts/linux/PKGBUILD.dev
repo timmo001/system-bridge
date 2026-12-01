@@ -51,6 +51,8 @@ build() {
   # entire personal toolset.
   export MISE_CONFIG_DIR="${srcdir}/.config/mise"
   # The linters and hooks in mise.toml aren't needed to build.
+  # Don't resolve every tool for every platform to refresh mise.lock either
+  export MISE_LOCKFILE=false
   export MISE_DISABLE_TOOLS="golangci-lint,hk,pkl,python,uv,pipx:yamllint,npm:markdownlint-cli2,actionlint,shellcheck"
   export PATH="${MISE_DATA_DIR}/shims:${PATH}"
   export STATIC_EXPORT=true
