@@ -166,8 +166,9 @@ jobs:
     if: ${{ !cancelled() && (needs.windows-changes.result != 'success' || needs.windows-changes.outputs.changed == 'true') }}
     runs-on: windows-latest
     env:
-      # python and uv are only needed by the Python connector, and yamllint needs python
-      MISE_DISABLE_TOOLS: python,uv,pipx:yamllint
+      # python and uv are only needed by the Python connector, yamllint needs python,
+      # and the linters and hooks aren't needed to build
+      MISE_DISABLE_TOOLS: python,uv,pipx:yamllint,hk,pkl,npm:markdownlint-cli2,actionlint,shellcheck,golangci-lint
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
