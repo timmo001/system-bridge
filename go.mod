@@ -20,7 +20,7 @@ require (
 	github.com/adrg/xdg v0.5.3
 	github.com/distatus/battery v0.11.0
 	github.com/go-ole/go-ole v1.3.0
-	github.com/go-vgo/robotgo v1.3.8
+	github.com/go-vgo/robotgo v1.3.9
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/google/jsonschema-go v0.4.3

@@ -25,8 +25,8 @@ github.com/gen2brain/shm v0.2.2/go.mod h1:UgIcVtvmOu+aCJpqJX7GOtiN7X2ct+TKLg4RTx
 github.com/go-ole/go-ole v1.2.6/go.mod h1:pprOEPIfldk/42T2oK7lQ4v4JSDwmV0As9GaiUsvbm0=
 github.com/go-ole/go-ole v1.3.0 h1:Dt6ye7+vXGIKZ7Xtk4s6/xVdGDQynvom7xCFEdWr6uE=
 github.com/go-ole/go-ole v1.3.0/go.mod h1:5LS6F96DhAwUc7C+1HLexzMXY1xGRSryjyPPKW6zv78=
-github.com/go-vgo/robotgo v1.3.8 h1:Fq/OodB72k7twGViyeZwdbu7GehKHm0/euolAJ6yiT8=
-github.com/go-vgo/robotgo v1.3.8/go.mod h1:99DJRPR8HBMDY+lYkwTyrsLgFLAhI0VB5PaoOFYDcEs=
+github.com/go-vgo/robotgo v1.3.9 h1:vjQL4aFr+3aRTnrQqzlH9R97+/JQXTywPrHl6KaTwvU=
+github.com/go-vgo/robotgo v1.3.9/go.mod h1:99DJRPR8HBMDY+lYkwTyrsLgFLAhI0VB5PaoOFYDcEs=
 github.com/go-viper/mapstructure/v2 v2.5.0 h1:vM5IJoUAy3d7zRSVtIwQgBj7BiWtMPfmPEgAXnvj1Ro=
 github.com/go-viper/mapstructure/v2 v2.5.0/go.mod h1:oJDH3BJKyqBA2TXFhDsKDGDTlndYOZ6rGS0BRZIxGhM=
 github.com/godbus/dbus/v5 v5.2.4 h1:F2gUCy++NMIxGmo9J+z5le/+ZC8W1OgeR51P4i9ZB/U=
