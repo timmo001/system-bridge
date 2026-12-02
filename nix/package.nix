@@ -95,7 +95,7 @@ buildGoModule {
   # Vendoring drops robotgo's C headers, which sit in directories without Go
   # files, so build from the module cache instead
   proxyVendor = true;
-  vendorHash = "sha256-OAj7v/Kph4/cqJ0SkKZnC7v1daDHefFP8JYKmbKyF+k=";
+  vendorHash = "sha256-5BiAaktNG3JtdjDGHxQ7H2zp5slHn/tYl8OiL3F+A1c=";
 
   subPackages = [ "." ];
 
