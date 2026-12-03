@@ -1,0 +1,25 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Use",
+      "description": "Read and control a computer through System Bridge, and show services in it.",
+      "skills": ["system-bridge", "system-bridge-services"]
+    },
+    {
+      "title": "Contribute",
+      "description": "Change, test, document and release System Bridge and its connectors.",
+      "skills": [
+        "system-bridge-go-backend",
+        "system-bridge-connector-python",
+        "system-bridge-connector-typescript",
+        "system-bridge-testing-workflow",
+        "system-bridge-troubleshooting",
+        "system-bridge-docs-page-workflow",
+        "system-bridge-landing-content-updates",
+        "system-bridge-nix-hashes",
+        "system-bridge-release"
+      ]
+    }
+  ]
+}
