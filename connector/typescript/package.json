@@ -61,7 +61,7 @@
     "effect": "4.2.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typescript": "7.0.2"
   }
 }
