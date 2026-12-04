@@ -399,7 +399,7 @@ jobs:
       - prepare-aur-development
     permissions:
       contents: read
-    uses: timmo001/workflows/.github/workflows/publish-aur.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+    uses: timmo001/workflows/.github/workflows/publish-aur.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
     with:
       package-name: system-bridge-git
       artifact-name: aur-system-bridge-git-${{ github.run_id }}-${{ github.run_attempt }}
@@ -486,7 +486,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:comments
-    uses: timmo001/workflows/.github/workflows/build-arch-package.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+    uses: timmo001/workflows/.github/workflows/build-arch-package.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
     with:
       package-name: system-bridge
       package-files-artifact-name: aur-system-bridge-${{ github.run_id }}-${{ github.run_attempt }}
@@ -503,7 +503,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: timmo001/workflows/.github/workflows/attach-release-arch-package.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+    uses: timmo001/workflows/.github/workflows/attach-release-arch-package.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
     with:
       artifact-name: ${{ needs.build-arch-package-stable.outputs.artifact-name }}
       release-tag: ${{ github.event.release.tag_name }}
@@ -516,7 +516,7 @@ jobs:
       - prepare-aur-stable
     permissions:
       contents: read
-    uses: timmo001/workflows/.github/workflows/publish-aur.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+    uses: timmo001/workflows/.github/workflows/publish-aur.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
     with:
       package-name: system-bridge
       artifact-name: aur-system-bridge-${{ github.run_id }}-${{ github.run_attempt }}
@@ -619,7 +619,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: timmo001/workflows/.github/workflows/publish-npm-package.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+    uses: timmo001/workflows/.github/workflows/publish-npm-package.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
     with:
       package-path: connector/typescript
       # Skip format:check: the release rewrites the version in the manifests
@@ -632,7 +632,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: timmo001/workflows/.github/workflows/publish-jsr-package.yml@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+    uses: timmo001/workflows/.github/workflows/publish-jsr-package.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
     with:
       package-path: connector/typescript
       # Skip format:check as above. JSR publishes the compiled dist, which the
@@ -684,7 +684,7 @@ jobs:
           path: dist/windows
 
       - name: Publish release assets
-        uses: timmo001/workflows/.github/actions/publish-release-assets@959c3945ed9a26f2728c77683a8d42b1d51b5347 # 20261201.0
+        uses: timmo001/workflows/.github/actions/publish-release-assets@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
         with:
           release-tag: ${{ github.event.release.tag_name }}
           subject-patterns: |
