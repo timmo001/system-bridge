@@ -80,6 +80,8 @@ jobs:
   lint-nsis:
     name: Lint nsis script
     runs-on: windows-latest
+    # NSIS comes from Chocolatey, an outside server, so its outages don't fail the lint
+    continue-on-error: true
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -107,6 +109,8 @@ jobs:
   lint-flatpak:
     name: Lint flatpak manifest
     runs-on: ubuntu-latest
+    # The SDK comes from Flathub, so its outages don't fail the lint
+    continue-on-error: true
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
