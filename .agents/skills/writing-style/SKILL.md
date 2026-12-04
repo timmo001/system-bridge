@@ -128,6 +128,13 @@ Write in the first person, as yourself, like a reply to a colleague.
 - Link the release, issue, or line of code instead of describing it. Share findings as logs or code blocks. Quote the part you are replying to with `>` in a busy thread.
 - No stock pleasantries or praise such as "Good catch", "Nice find", "Great question" or "Thanks for flagging", to people or bots. Open with the substance: "Fixed in abc1234, the detached page now keeps the filter's items", "Not changing this, the value is always set by then". Thanks, light humour or the odd emoji only where genuinely meant, such as thanking someone who put real time into a report or fix, and never in replies to bots. No headings or bullet lists unless listing steps or TODOs.
 
+### As you or as the bot
+
+A comment goes up as the user unless they ask for their bot (`github-bot-posts`), with one standing exception: Upkeep's Shepherd. On a pull request it looks after:
+
+- **As the user:** short replies, a line or two, only to turn something down, to explain a fix that differs from what was suggested, or to answer a question. Write them in the user's voice, as above. A fix that does what was asked gets no reply; its thread is just resolved.
+- **As the bot:** evidence, such as the tests that were run and what they showed, with the bot's one-line footnote. Facts only, no opinions or decisions: those are the user's.
+
 Longer examples:
 
 - [Unsure](references/comment-unsure.md): what you tried, what you can't test, and a request for help.
