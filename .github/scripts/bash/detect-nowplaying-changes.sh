@@ -10,7 +10,7 @@ head_sha="${2:?head_sha required}"
 
 changed_files="$(git diff --name-only "${base_sha}" "${head_sha}")"
 
-if printf '%s\n' "${changed_files}" | grep -Eq '^(\.github/workflows/build-and-package-application\.yml|data/module/media/media_windows\.go|\.scripts/windows/(create-installer\.ps1|download-now-playing\.ps1|installer\.nsi\.template))$'; then
+if grep -Eq '^(\.github/workflows/build-and-package-application\.yml|data/module/media/media_windows\.go|\.scripts/windows/(create-installer\.ps1|download-now-playing\.ps1|installer\.nsi\.template))$' <<<"${changed_files}"; then
   echo "changed=true" >>"${GITHUB_OUTPUT}"
 else
   echo "changed=false" >>"${GITHUB_OUTPUT}"
