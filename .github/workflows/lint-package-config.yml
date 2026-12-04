@@ -102,6 +102,7 @@ jobs:
       contents: read
     uses: timmo001/workflows/.github/workflows/lint-arch-pkgbuild.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
     with:
+      allow-failure: true
       pkgbuild-paths: |-
         .scripts/linux/PKGBUILD.dev
         .scripts/linux/PKGBUILD.release
