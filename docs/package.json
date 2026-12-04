@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
-    "@alchemy.run/github": "2.0.0-beta.87",
+    "@alchemy.run/github": "2.0.0-beta.88",
     "@effect/platform-bun": "4.2.0",
     "@oxlint/plugins": "1.96.0",
     "@timmo001/oxlint-rules": "0.7.1",
