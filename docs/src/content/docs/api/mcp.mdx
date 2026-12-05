@@ -376,13 +376,13 @@ Run a command through Hyprland, in its environment. Needs the `desktop.hyprlandC
 
 ### `system_bridge_hyprland_dispatch_raw`
 
-Run any Hyprland dispatch, written as the running config takes it: Lua when the `desktop` module's `hyprland.version.config_provider` is `lua`, otherwise classic. Needs the `desktop.hyprlandCode` setting on.
+Run any Hyprland dispatch, written in Lua. Needs the `desktop.hyprlandCode` setting on.
 
 - `dispatch` (required): The dispatch, such as `hl.dsp.focus({ workspace = "2" })` or `workspace 2`.
 
 ### `system_bridge_hyprland_eval`
 
-Run one line of Lua in Hyprland, with a Lua config. Hyprland only replies whether it ran. Needs the `desktop.hyprlandCode` setting on.
+Run one line of Lua in Hyprland. Hyprland only replies whether it ran. Needs the `desktop.hyprlandCode` setting on.
 
 - `code` (required): The Lua.
 

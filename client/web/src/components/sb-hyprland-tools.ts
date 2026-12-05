@@ -77,7 +77,7 @@ const tools: Readonly<Record<ToolTag, ToolDefinition>> = {
         code: true,
       },
     ],
-    hint: `Written in the config's language. ${codeHint}`,
+    hint: `Written in Lua. ${codeHint}`,
   },
   eval: {
     label: "Run Lua",
@@ -89,7 +89,7 @@ const tools: Readonly<Record<ToolTag, ToolDefinition>> = {
         code: true,
       },
     ],
-    hint: `Needs a Lua config. ${codeHint}`,
+    hint: codeHint,
   },
 };
 

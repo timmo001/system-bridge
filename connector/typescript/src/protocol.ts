@@ -917,9 +917,8 @@ export interface HyprlandExecRequest extends Schema.Schema.Type<
 > {}
 
 /**
- * Runs any dispatch, written as the running config takes it: Lua such as
- * `hl.dsp.focus({ workspace = "2" })` when `hyprland.version.config_provider`
- * is `lua`, otherwise classic such as `workspace 2`. Needs
+ * Runs any dispatch, written in Lua, such as
+ * `hl.dsp.focus({ workspace = "2" })`. Needs
  * `desktop.hyprlandCode` on in the settings.
  */
 export const HyprlandDispatchRawRequest = Schema.Struct({
@@ -931,7 +930,7 @@ export interface HyprlandDispatchRawRequest extends Schema.Schema.Type<
 > {}
 
 /**
- * Runs one line of Lua in Hyprland, with a Lua config. Hyprland only replies
+ * Runs one line of Lua in Hyprland. Hyprland only replies
  * whether it ran. Needs `desktop.hyprlandCode` on in the settings.
  */
 export const HyprlandEvalRequest = Schema.Struct({

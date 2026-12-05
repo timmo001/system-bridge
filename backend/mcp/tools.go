@@ -316,7 +316,7 @@ func registerTools(server *sdkmcp.Server, eventRouter *event.MessageRouter, data
 
 	sdkmcp.AddTool(server, &sdkmcp.Tool{
 		Name:        "system_bridge_hyprland_dispatch_raw",
-		Description: "Run any Hyprland dispatch, written as the running config takes it: Lua such as hl.dsp.focus({ workspace = \"2\" }) when the desktop module's hyprland.version.config_provider is lua, otherwise classic such as workspace 2. Needs desktop.hyprlandCode turned on in the settings.",
+		Description: "Run any Hyprland dispatch, written in Lua, such as hl.dsp.focus({ workspace = \"2\" }). Needs desktop.hyprlandCode turned on in the settings.",
 		InputSchema: objectSchema(map[string]any{
 			"dispatch": map[string]any{"type": "string", "description": "The dispatch"},
 		}, []string{"dispatch"}),
@@ -324,7 +324,7 @@ func registerTools(server *sdkmcp.Server, eventRouter *event.MessageRouter, data
 
 	sdkmcp.AddTool(server, &sdkmcp.Tool{
 		Name:        "system_bridge_hyprland_eval",
-		Description: "Run one line of Lua in Hyprland, with a Lua config. Hyprland only replies whether it ran, not what it returned. Needs desktop.hyprlandCode turned on in the settings.",
+		Description: "Run one line of Lua in Hyprland. Hyprland only replies whether it ran, not what it returned. Needs desktop.hyprlandCode turned on in the settings.",
 		InputSchema: objectSchema(map[string]any{
 			"code": map[string]any{"type": "string", "description": "The Lua, such as hl.config({ general = { layout = \"dwindle\" } })"},
 		}, []string{"code"}),

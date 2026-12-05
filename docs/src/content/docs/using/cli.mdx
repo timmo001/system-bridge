@@ -249,7 +249,7 @@ system-bridge client hyprland reload
 
 `set` takes `--floating` and `--pinned`, each turned off with `=false`, `--x` and `--y` to place the window, and `--width` and `--height` to size it, in pixels. `kill` ends the window's app without asking it to close. The dispatcher is one of `center_window`, `cycle_next_window`, `cycle_previous_window`, `group_next`, `group_previous`, `lock_group`, `lock_groups`, `move_focus`, `swap_window`, `toggle_group`, `toggle_split`, `unlock_group` or `unlock_groups`, and `move_focus` and `swap_window` take `down`, `left`, `right` or `up`. `--window` focuses a window first and runs the dispatcher on it. Shortcut names are in the [`desktop`](/api/data/#desktop) data's `hyprland.global_shortcuts`. `submap` with no name goes back to the default. `option` prints any config option by its name, such as `general.gaps_in` or `general:layout`, and with a value sets it until the config reloads. See [options](/api/websocket/control/#options) for the values each type takes. `cursor` prints the pointer's position, or moves it to x and y in pixels across every display.
 
-With the `desktop.hyprlandCode` setting on, run a command through Hyprland, any dispatch written as the running config takes it, or a line of Lua with a Lua config. See [running code](/api/websocket/control/#running-code):
+With the `desktop.hyprlandCode` setting on, run a command through Hyprland, any dispatch written in Lua, or a line of Lua. See [running code](/api/websocket/control/#running-code):
 
 ```bash
 system-bridge client hyprland exec kitty

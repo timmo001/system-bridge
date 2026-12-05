@@ -295,7 +295,7 @@ func hyprlandCommand() *cli.Command {
 			},
 			{
 				Name:      "raw",
-				Usage:     "Run any dispatch, as the running config writes it, when desktop.hyprlandCode is on in the settings",
+				Usage:     "Run any dispatch, written in Lua, when desktop.hyprlandCode is on in the settings",
 				ArgsUsage: "<dispatch>",
 				Action: func(cmdCtx context.Context, cmd *cli.Command) error {
 					dispatch := strings.Join(cmd.Args().Slice(), " ")
@@ -307,7 +307,7 @@ func hyprlandCommand() *cli.Command {
 			},
 			{
 				Name:      "eval",
-				Usage:     "Run Lua in Hyprland, with a Lua config, when desktop.hyprlandCode is on in the settings",
+				Usage:     "Run Lua in Hyprland, when desktop.hyprlandCode is on in the settings",
 				ArgsUsage: "<code>",
 				Action: func(cmdCtx context.Context, cmd *cli.Command) error {
 					code := strings.Join(cmd.Args().Slice(), " ")

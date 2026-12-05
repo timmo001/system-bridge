@@ -278,7 +278,7 @@ On Hyprland, float, pin, move, resize and kill windows, rename workspaces and mo
 | Event | Data | Response |
 | --- | --- | --- |
 | `HYPRLAND_DISPATCH` | `dispatcher`, a `direction` for `move_focus` and `swap_window`, and optionally the `id` of a window to run it on | `HYPRLAND_DISPATCHED` |
-| `HYPRLAND_DISPATCH_RAW` | `dispatch`, written as the running config takes it | `HYPRLAND_RAW_DISPATCHED` |
+| `HYPRLAND_DISPATCH_RAW` | `dispatch`, written in Lua | `HYPRLAND_RAW_DISPATCHED` |
 | `HYPRLAND_EVAL` | `code`, one line of Lua | `HYPRLAND_EVALUATED` |
 | `HYPRLAND_EXEC` | `command` | `HYPRLAND_EXECUTED` |
 | `HYPRLAND_GET_CURSOR_POSITION` | None | `HYPRLAND_CURSOR_POSITION`, with `x` and `y` |
@@ -391,8 +391,8 @@ The [`desktop`](/api/data/#desktop) data's `hyprland.options` reports `animation
 `HYPRLAND_EXEC`, `HYPRLAND_DISPATCH_RAW` and `HYPRLAND_EVAL` can do anything you can, so they only run with the `desktop.hyprlandCode` setting on. It's off by default, and otherwise they get an `ERROR` with the subtype `INVALID_ACTION`. Turn on **Run commands, dispatches and Lua through Hyprland** on the web client's **Desktop** page, or use [`UPDATE_SETTINGS`](/api/websocket/system/).
 
 - `HYPRLAND_EXEC` runs a command in Hyprland's environment, as a bind to `exec` would.
-- `HYPRLAND_DISPATCH_RAW` runs any dispatch, written as the running config takes it: Lua such as `hl.dsp.focus({ workspace = "2" })` when the `desktop` data's `hyprland.version.config_provider` is `lua`, otherwise classic such as `workspace 2`.
-- `HYPRLAND_EVAL` runs one line of Lua, with a Lua config. Hyprland only replies whether it ran, not what it returned.
+- `HYPRLAND_DISPATCH_RAW` runs any dispatch, written in Lua, such as `hl.dsp.focus({ workspace = "2" })`.
+- `HYPRLAND_EVAL` runs one line of Lua. Hyprland only replies whether it ran, not what it returned.
 
 ```json title="Request"
 {

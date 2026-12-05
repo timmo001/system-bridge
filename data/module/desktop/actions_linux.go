@@ -59,11 +59,7 @@ func FocusWindow(ctx context.Context, id string) error {
 	if data.Compositor == types.DesktopCompositorWayland {
 		return waylandSource.activate(id)
 	}
-	selector := luaString("address:" + id)
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.focus({ window = " + selector + " })",
-		classic: "focuswindow address:" + id,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.focus({ window = "+luaString("address:"+id)+" })")
 }
 
 // CloseWindow asks a window to close, as its close button would
@@ -78,10 +74,7 @@ func CloseWindow(ctx context.Context, id string) error {
 	if data.Compositor == types.DesktopCompositorWayland {
 		return waylandSource.close(id)
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.window.close({ window = " + luaString("address:"+id) + " })",
-		classic: "closewindow address:" + id,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.window.close({ window = "+luaString("address:"+id)+" })")
 }
 
 // SetWindowState makes a window fullscreen, maximised or minimised, or not
@@ -101,16 +94,13 @@ func SetWindowState(ctx context.Context, id string, state WindowState) error {
 	if state.Minimised != nil {
 		return fmt.Errorf("minimising windows: %w", ErrUnsupported)
 	}
-	// The classic fullscreen dispatcher only acts on the focused window
-	focus := hyprlandCommand{classic: "focuswindow address:" + id}
-	var commands []hyprlandCommand
+	var commands []string
 	for _, mode := range []struct {
-		set     *bool
-		lua     string
-		classic string
+		set  *bool
+		name string
 	}{
-		{state.Fullscreen, "fullscreen", "0"},
-		{state.Maximised, "maximized", "1"},
+		{state.Fullscreen, "fullscreen"},
+		{state.Maximised, "maximized"},
 	} {
 		if mode.set == nil {
 			continue
@@ -119,15 +109,9 @@ func SetWindowState(ctx context.Context, id string, state WindowState) error {
 		if *mode.set {
 			action = "set"
 		}
-		if len(commands) == 0 {
-			commands = append(commands, focus)
-		}
-		commands = append(commands, hyprlandCommand{
-			lua:     "hl.dsp.window.fullscreen({ mode = " + luaString(mode.lua) + ", action = " + luaString(action) + ", window = " + luaString("address:"+id) + " })",
-			classic: "fullscreen " + mode.classic + " " + action,
-		})
+		commands = append(commands, "hl.dsp.window.fullscreen({ mode = "+luaString(mode.name)+", action = "+luaString(action)+", window = "+luaString("address:"+id)+" })")
 	}
-	return hyprlandDispatch(ctx, data, commands...)
+	return hyprlandDispatch(ctx, commands...)
 }
 
 // FocusWorkspace shows a workspace and focuses it
@@ -147,15 +131,9 @@ func FocusWorkspace(ctx context.Context, id string) error {
 	// Special workspaces are toggled by name, as they show over another one
 	if workspace.Special != nil && *workspace.Special && workspace.Name != nil {
 		name := strings.TrimPrefix(*workspace.Name, "special:")
-		return hyprlandDispatch(ctx, data, hyprlandCommand{
-			lua:     "hl.dsp.workspace.toggle_special(" + luaString(name) + ")",
-			classic: "togglespecialworkspace " + name,
-		})
+		return hyprlandDispatch(ctx, "hl.dsp.workspace.toggle_special("+luaString(name)+")")
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.focus({ workspace = " + luaString(id) + " })",
-		classic: "workspace " + id,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.focus({ workspace = "+luaString(id)+" })")
 }
 
 // SetKeyboardLayout switches the keyboard to one of its layouts
@@ -169,7 +147,6 @@ func SetKeyboardLayout(ctx context.Context, layout string) error {
 		if index == -1 {
 			return fmt.Errorf("keyboard layout %q: %w", layout, ErrNotFound)
 		}
-		// A request rather than a dispatcher, so the same with either config
 		return hyprlandSend(ctx, "switchxkblayout current "+strconv.Itoa(index))
 	}
 
@@ -200,73 +177,55 @@ func HyprlandDispatch(ctx context.Context, dispatcher types.HyprlandDispatcher, 
 	if err != nil {
 		return err
 	}
-	var commands []hyprlandCommand
-	// Not every classic dispatcher takes a window, so the window is focused
-	// as a bind would find it
+	var commands []string
 	if id != "" {
 		if _, err := findWindow(data, id); err != nil {
 			return err
 		}
-		commands = append(commands, hyprlandCommand{
-			lua:     "hl.dsp.focus({ window = " + luaString("address:"+id) + " })",
-			classic: "focuswindow address:" + id,
-		})
+		commands = append(commands, "hl.dsp.focus({ window = "+luaString("address:"+id)+" })")
 	}
-	var command hyprlandCommand
+	var command string
 	switch dispatcher {
 	case types.HyprlandDispatcherCenterWindow:
-		command = hyprlandCommand{lua: "hl.dsp.window.center()", classic: "centerwindow"}
+		command = "hl.dsp.window.center()"
 	case types.HyprlandDispatcherCycleNextWindow:
-		command = hyprlandCommand{lua: "hl.dsp.window.cycle_next()", classic: "cyclenext"}
+		command = "hl.dsp.window.cycle_next()"
 	case types.HyprlandDispatcherCyclePreviousWindow:
-		command = hyprlandCommand{lua: "hl.dsp.window.cycle_next({ next = false })", classic: "cyclenext prev"}
+		command = "hl.dsp.window.cycle_next({ next = false })"
 	case types.HyprlandDispatcherMoveFocus, types.HyprlandDispatcherSwapWindow:
 		short, ok := hyprlandDirections[direction]
 		if !ok {
 			return fmt.Errorf("direction %q: %w", direction, ErrNotFound)
 		}
 		if dispatcher == types.HyprlandDispatcherMoveFocus {
-			command = hyprlandCommand{lua: "hl.dsp.focus({ direction = " + luaString(short) + " })", classic: "movefocus " + short}
+			command = "hl.dsp.focus({ direction = " + luaString(short) + " })"
 		} else {
-			command = hyprlandCommand{lua: "hl.dsp.window.swap({ direction = " + luaString(short) + " })", classic: "swapwindow " + short}
+			command = "hl.dsp.window.swap({ direction = " + luaString(short) + " })"
 		}
 	case types.HyprlandDispatcherGroupNext:
-		command = hyprlandCommand{lua: "hl.dsp.group.next()", classic: "changegroupactive f"}
+		command = "hl.dsp.group.next()"
 	case types.HyprlandDispatcherGroupPrevious:
-		command = hyprlandCommand{lua: "hl.dsp.group.prev()", classic: "changegroupactive b"}
+		command = "hl.dsp.group.prev()"
 	case types.HyprlandDispatcherLockGroup, types.HyprlandDispatcherUnlockGroup:
-		action, classic := `"on"`, "lockactivegroup lock"
+		action := `"on"`
 		if dispatcher == types.HyprlandDispatcherUnlockGroup {
-			action, classic = `"off"`, "lockactivegroup unlock"
+			action = `"off"`
 		}
-		// Hyprland 0.57 deprecates group.lock_active, as group.lock now
-		// locks the active group. TODO(Omarchy): drop the 0.56 form once
-		// Omarchy ships Hyprland 0.57.
-		lua := "hl.dsp.group.lock_active({ action = " + action + " })"
-		if hyprlandAtLeast(data, 0, 57) {
-			lua = "hl.dsp.group.lock({ action = " + action + " })"
-		}
-		command = hyprlandCommand{lua: lua, classic: classic}
+		command = "hl.dsp.group.lock({ action = " + action + " })"
 	case types.HyprlandDispatcherLockGroups, types.HyprlandDispatcherUnlockGroups:
-		action, classic := `"on"`, "lockgroups lock"
+		action := `"on"`
 		if dispatcher == types.HyprlandDispatcherUnlockGroups {
-			action, classic = `"off"`, "lockgroups unlock"
+			action = `"off"`
 		}
-		// group.lock locks every group before Hyprland 0.57, which needs all.
-		// TODO(Omarchy): drop the 0.56 form once Omarchy ships Hyprland 0.57.
-		lua := "hl.dsp.group.lock({ action = " + action + " })"
-		if hyprlandAtLeast(data, 0, 57) {
-			lua = "hl.dsp.group.lock({ action = " + action + ", all = true })"
-		}
-		command = hyprlandCommand{lua: lua, classic: classic}
+		command = "hl.dsp.group.lock({ action = " + action + ", all = true })"
 	case types.HyprlandDispatcherToggleGroup:
-		command = hyprlandCommand{lua: "hl.dsp.group.toggle()", classic: "togglegroup"}
+		command = "hl.dsp.group.toggle()"
 	case types.HyprlandDispatcherToggleSplit:
-		command = hyprlandCommand{lua: `hl.dsp.layout("togglesplit")`, classic: "layoutmsg togglesplit"}
+		command = `hl.dsp.layout("togglesplit")`
 	default:
 		return fmt.Errorf("dispatcher %q: %w", dispatcher, ErrNotFound)
 	}
-	return hyprlandDispatch(ctx, data, append(commands, command)...)
+	return hyprlandDispatch(ctx, append(commands, command)...)
 }
 
 // HyprlandMoveWindow moves a window to a workspace, leaving the focus where
@@ -287,10 +246,7 @@ func HyprlandMoveWindow(ctx context.Context, id string, workspace string) error 
 	} else if number, err := strconv.Atoi(workspace); err != nil || number < 1 {
 		return fmt.Errorf("workspace %q: %w", workspace, ErrNotFound)
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.window.move({ workspace = " + luaString(target) + ", follow = false, window = " + luaString("address:"+id) + " })",
-		classic: "movetoworkspacesilent " + target + ",address:" + id,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.window.move({ workspace = "+luaString(target)+", follow = false, window = "+luaString("address:"+id)+" })")
 }
 
 // HyprlandSetWindow floats or tiles a window, and pins or unpins it
@@ -303,33 +259,26 @@ func HyprlandSetWindow(ctx context.Context, id string, settings HyprlandWindowSe
 		return err
 	}
 	selector := luaString("address:" + id)
-	var commands []hyprlandCommand
+	var commands []string
 	if settings.Floating != nil {
-		action, classic := "off", "settiled"
+		action := "off"
 		if *settings.Floating {
-			action, classic = "on", "setfloating"
+			action = "on"
 		}
-		commands = append(commands, hyprlandCommand{
-			lua:     "hl.dsp.window.float({ action = " + luaString(action) + ", window = " + selector + " })",
-			classic: classic + " address:" + id,
-		})
+		commands = append(commands, "hl.dsp.window.float({ action = "+luaString(action)+", window = "+selector+" })")
 	}
-	// The classic pin dispatcher only toggles
 	if settings.Pinned != nil && *settings.Pinned != data.Hyprland.Windows[id].Pinned {
 		action := "off"
 		if *settings.Pinned {
 			action = "on"
 		}
-		pin := hyprlandCommand{
-			lua:     "hl.dsp.window.pin({ action = " + luaString(action) + ", window = " + selector + " })",
-			classic: "pin address:" + id,
-		}
+		pin := "hl.dsp.window.pin({ action = " + luaString(action) + ", window = " + selector + " })"
 		// Only floating windows can be pinned, so a window is floated before
 		// it's pinned, and unpinned before it's tiled
 		if *settings.Pinned {
 			commands = append(commands, pin)
 		} else {
-			commands = append([]hyprlandCommand{pin}, commands...)
+			commands = append([]string{pin}, commands...)
 		}
 	}
 	// Sized and placed after it floats, as Hyprland only puts a floating
@@ -337,19 +286,13 @@ func HyprlandSetWindow(ctx context.Context, id string, settings HyprlandWindowSe
 	// it's resized before it's moved.
 	if settings.Width != nil && settings.Height != nil {
 		width, height := strconv.Itoa(*settings.Width), strconv.Itoa(*settings.Height)
-		commands = append(commands, hyprlandCommand{
-			lua:     "hl.dsp.window.resize({ x = " + width + ", y = " + height + ", window = " + selector + " })",
-			classic: "resizewindowpixel exact " + width + " " + height + ",address:" + id,
-		})
+		commands = append(commands, "hl.dsp.window.resize({ x = "+width+", y = "+height+", window = "+selector+" })")
 	}
 	if settings.X != nil && settings.Y != nil {
 		x, y := strconv.Itoa(*settings.X), strconv.Itoa(*settings.Y)
-		commands = append(commands, hyprlandCommand{
-			lua:     "hl.dsp.window.move({ x = " + x + ", y = " + y + ", window = " + selector + " })",
-			classic: "movewindowpixel exact " + x + " " + y + ",address:" + id,
-		})
+		commands = append(commands, "hl.dsp.window.move({ x = "+x+", y = "+y+", window = "+selector+" })")
 	}
-	return hyprlandDispatch(ctx, data, commands...)
+	return hyprlandDispatch(ctx, commands...)
 }
 
 // HyprlandKillWindow forces a window's app off the window, rather than
@@ -362,10 +305,7 @@ func HyprlandKillWindow(ctx context.Context, id string) error {
 	if _, err := findWindow(data, id); err != nil {
 		return err
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.window.kill({ window = " + luaString("address:"+id) + " })",
-		classic: "killwindow address:" + id,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.window.kill({ window = "+luaString("address:"+id)+" })")
 }
 
 // HyprlandRunGlobalShortcut triggers a global shortcut an app registered, as
@@ -380,10 +320,7 @@ func HyprlandRunGlobalShortcut(ctx context.Context, name string) error {
 	}) {
 		return fmt.Errorf("global shortcut %q: %w", name, ErrNotFound)
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.global(" + luaString(name) + ")",
-		classic: "global " + name,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.global("+luaString(name)+")")
 }
 
 // HyprlandRenameWorkspace names a workspace, or gives it back its default
@@ -400,10 +337,7 @@ func HyprlandRenameWorkspace(ctx context.Context, id string, name string) error 
 	if name == "" {
 		name = id
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.workspace.rename({ workspace = " + luaString(id) + ", name = " + luaString(name) + " })",
-		classic: "renameworkspace " + id + " " + name,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.workspace.rename({ workspace = "+luaString(id)+", name = "+luaString(name)+" })")
 }
 
 // HyprlandMoveWorkspace moves a workspace to another display
@@ -418,10 +352,7 @@ func HyprlandMoveWorkspace(ctx context.Context, id string, display string) error
 	if _, ok := data.Hyprland.Displays[display]; !ok {
 		return fmt.Errorf("display %q: %w", display, ErrNotFound)
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.workspace.move({ workspace = " + luaString(id) + ", monitor = " + luaString(display) + " })",
-		classic: "moveworkspacetomonitor " + id + " " + display,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.workspace.move({ workspace = "+luaString(id)+", monitor = "+luaString(display)+" })")
 }
 
 // HyprlandSetSubmap switches binds to a submap one of them names, or back to
@@ -440,34 +371,10 @@ func HyprlandSetSubmap(ctx context.Context, name string) error {
 		}
 		target = name
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.submap(" + luaString(target) + ")",
-		classic: "submap " + target,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.submap("+luaString(target)+")")
 }
 
 var hyprlandOptionName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$`)
-
-// hyprlandUsesLua is whether the running config is Lua rather than classic
-func hyprlandUsesLua(data *types.DesktopData) bool {
-	provider := data.Hyprland.Version.ConfigProvider
-	return provider != nil && *provider == "lua"
-}
-
-// hyprlandAtLeast is whether the running Hyprland is major.minor or newer.
-// An unknown version counts as older.
-func hyprlandAtLeast(data *types.DesktopData, major int, minor int) bool {
-	parts := strings.SplitN(strings.TrimPrefix(data.Hyprland.Version.Version, "v"), ".", 3)
-	if len(parts) < 2 {
-		return false
-	}
-	gotMajor, majorErr := strconv.Atoi(parts[0])
-	gotMinor, minorErr := strconv.Atoi(parts[1])
-	if majorErr != nil || minorErr != nil {
-		return false
-	}
-	return gotMajor > major || gotMajor == major && gotMinor >= minor
-}
 
 // HyprlandGetOption reads any config option by name, such as
 // general.col.active_border or general:layout
@@ -484,7 +391,7 @@ func HyprlandGetOption(ctx context.Context, name string) (*types.HyprlandOptionV
 	if !hyprlandOptionName.MatchString(name) {
 		return nil, fmt.Errorf("option %q: %w", name, ErrNotFound)
 	}
-	// The classic name, which getoption takes with either config
+	// getoption takes the name with colons
 	reply, err := hyprlandRequest(ctx, dir, "j/getoption "+strings.ReplaceAll(name, ".", ":"))
 	if err != nil {
 		return nil, err
@@ -539,18 +446,13 @@ func (r hyprlandGetOptionReply) value(name string) *types.HyprlandOptionValue {
 // is a bool, a number or text, by the option's type. The options in
 // hyprlandOptions only take a whole number of 0 or more for a number.
 func HyprlandSetOption(ctx context.Context, name string, value any) error {
-	data, err := hyprlandCurrent(ctx)
-	if err != nil {
-		return err
-	}
 	current, err := HyprlandGetOption(ctx, name)
 	if err != nil {
 		return err
 	}
 	name = current.Name
 	kind := current.Type
-	lua := hyprlandUsesLua(data)
-	text, err := hyprlandOptionValue(kind, value, lua)
+	text, err := hyprlandOptionValue(kind, value)
 	// Sizes such as the gaps are listed as numbers, though Hyprland reads
 	// them as CSS
 	if err == nil && strings.Contains(text, "-") && slices.ContainsFunc(hyprlandOptions, func(option hyprlandOption) bool {
@@ -562,17 +464,13 @@ func HyprlandSetOption(ctx context.Context, name string, value any) error {
 		return fmt.Errorf("option %q: %w: %w", name, ErrInvalidValue, err)
 	}
 
-	request := "keyword " + strings.ReplaceAll(name, ".", ":") + " " + text
-	if lua {
-		// hl.config({ animations = { enabled = false } })
-		parts := strings.Split(name, ".")
-		config := parts[len(parts)-1] + " = " + text
-		for i := len(parts) - 2; i >= 0; i-- {
-			config = parts[i] + " = { " + config + " }"
-		}
-		request = "eval hl.config({ " + config + " })"
+	// hl.config({ animations = { enabled = false } })
+	parts := strings.Split(name, ".")
+	config := parts[len(parts)-1] + " = " + text
+	for i := len(parts) - 2; i >= 0; i-- {
+		config = parts[i] + " = { " + config + " }"
 	}
-	if err := hyprlandSend(ctx, request); err != nil {
+	if err := hyprlandSend(ctx, "eval hl.config({ "+config+" })"); err != nil {
 		return err
 	}
 	hyprlandSource.forgetConfig()
@@ -580,8 +478,8 @@ func HyprlandSetOption(ctx context.Context, name string, value any) error {
 }
 
 // hyprlandOptionValue checks a value against an option's type and writes it
-// as the running config language takes it
-func hyprlandOptionValue(kind types.HyprlandOptionType, value any, lua bool) (string, error) {
+// as Lua
+func hyprlandOptionValue(kind types.HyprlandOptionType, value any) (string, error) {
 	switch kind {
 	case types.HyprlandOptionTypeBool:
 		switch value := value.(type) {
@@ -627,18 +525,15 @@ func hyprlandOptionValue(kind types.HyprlandOptionType, value any, lua bool) (st
 				return "", errors.New("the value must be two numbers, such as \"5 10\"")
 			}
 		}
-		if lua {
-			return luaString(parts[0] + " " + parts[1]), nil
-		}
-		return parts[0] + " " + parts[1], nil
+		return luaString(parts[0] + " " + parts[1]), nil
 	case types.HyprlandOptionTypeCSS:
-		return hyprlandCSSValue(value, lua)
+		return hyprlandCSSValue(value)
 	case types.HyprlandOptionTypeGradient:
 		text, ok := value.(string)
 		if !ok {
 			return "", errors.New("the value must be colours and an optional angle, such as \"ff33ccff 45deg\"")
 		}
-		return hyprlandGradientValue(text, lua)
+		return hyprlandGradientValue(text)
 	case types.HyprlandOptionTypeString, types.HyprlandOptionTypeCustom:
 		var text string
 		switch value := value.(type) {
@@ -654,10 +549,7 @@ func hyprlandOptionValue(kind types.HyprlandOptionType, value any, lua bool) (st
 		if strings.ContainsAny(text, "\n\r") {
 			return "", errors.New("the value must be one line")
 		}
-		if lua {
-			return luaString(text), nil
-		}
-		return text, nil
+		return luaString(text), nil
 	}
 	return "", fmt.Errorf("unknown option type %q", kind)
 }
@@ -677,8 +569,8 @@ func optionNumber(value any) (float64, bool) {
 }
 
 // hyprlandCSSValue writes sizes for each side, from one number or up to four
-// in CSS order, such as "5 10 5 10". Lua takes them as a table.
-func hyprlandCSSValue(value any, lua bool) (string, error) {
+// in CSS order, such as "5 10 5 10", which Lua takes as a table
+func hyprlandCSSValue(value any) (string, error) {
 	var sides []string
 	switch value := value.(type) {
 	case string:
@@ -698,9 +590,6 @@ func hyprlandCSSValue(value any, lua bool) (string, error) {
 			return "", errors.New("the value must be up to four whole numbers, such as \"5 10\"")
 		}
 	}
-	if !lua {
-		return strings.Join(sides, " "), nil
-	}
 	if len(sides) == 1 {
 		return sides[0], nil
 	}
@@ -713,8 +602,8 @@ func hyprlandCSSValue(value any, lua bool) (string, error) {
 
 // hyprlandGradientValue writes colours and an optional angle, as getoption
 // reports them, such as "ff33ccff 00ff99ee 45deg". getoption gives colours as
-// bare ARGB hex, which the configs take with 0x.
-func hyprlandGradientValue(text string, lua bool) (string, error) {
+// bare ARGB hex, which the config takes with 0x.
+func hyprlandGradientValue(text string) (string, error) {
 	var colours []string
 	angle := ""
 	for _, part := range strings.Fields(text) {
@@ -734,12 +623,6 @@ func hyprlandGradientValue(text string, lua bool) (string, error) {
 	}
 	if len(colours) == 0 {
 		return "", errors.New("the value must have at least one colour")
-	}
-	if !lua {
-		if angle != "" {
-			return strings.Join(colours, " ") + " " + angle + "deg", nil
-		}
-		return strings.Join(colours, " "), nil
 	}
 	quoted := make([]string, len(colours))
 	for i, colour := range colours {
@@ -797,30 +680,22 @@ func HyprlandLog(ctx context.Context) (*types.HyprlandLog, error) {
 
 // HyprlandMoveCursor moves the pointer to a position across every display
 func HyprlandMoveCursor(ctx context.Context, x int, y int) error {
-	data, err := hyprlandCurrent(ctx)
-	if err != nil {
+	if _, err := hyprlandCurrent(ctx); err != nil {
 		return err
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.cursor.move({ x = " + strconv.Itoa(x) + ", y = " + strconv.Itoa(y) + " })",
-		classic: "movecursor " + strconv.Itoa(x) + " " + strconv.Itoa(y),
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.cursor.move({ x = "+strconv.Itoa(x)+", y = "+strconv.Itoa(y)+" })")
 }
 
 // HyprlandSendEvent sends a custom event, as a bind to the event dispatcher
 // would. Listeners, such as System Bridge's own Hyprland events, get it.
 func HyprlandSendEvent(ctx context.Context, name string) error {
-	data, err := hyprlandCurrent(ctx)
-	if err != nil {
+	if _, err := hyprlandCurrent(ctx); err != nil {
 		return err
 	}
 	if strings.ContainsAny(name, "\n\r") {
 		return fmt.Errorf("event %q: %w: must be one line", name, ErrInvalidValue)
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.event(" + luaString(name) + ")",
-		classic: "event " + name,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.event("+luaString(name)+")")
 }
 
 // hyprlandCodeCurrent is the desktop, when running code through Hyprland is
@@ -835,21 +710,17 @@ func hyprlandCodeCurrent(ctx context.Context) (*types.DesktopData, error) {
 // HyprlandExec runs a command through Hyprland, as a bind to exec would, so
 // it starts in Hyprland's environment
 func HyprlandExec(ctx context.Context, command string) error {
-	data, err := hyprlandCodeCurrent(ctx)
-	if err != nil {
+	if _, err := hyprlandCodeCurrent(ctx); err != nil {
 		return err
 	}
 	if strings.ContainsAny(command, "\n\r") {
 		return fmt.Errorf("command: %w: must be one line", ErrInvalidValue)
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.exec_cmd(" + luaString(command) + ")",
-		classic: "exec " + command,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.exec_cmd("+luaString(command)+")")
 }
 
-// HyprlandDispatchRaw runs any dispatch as the running config writes it: Lua,
-// such as hl.dsp.focus({ workspace = "2" }), or classic, such as workspace 2
+// HyprlandDispatchRaw runs any dispatch, written in Lua, such as
+// hl.dsp.focus({ workspace = "2" })
 func HyprlandDispatchRaw(ctx context.Context, dispatch string) error {
 	if _, err := hyprlandCodeCurrent(ctx); err != nil {
 		return err
@@ -860,19 +731,15 @@ func HyprlandDispatchRaw(ctx context.Context, dispatch string) error {
 	return hyprlandSend(ctx, "dispatch "+dispatch)
 }
 
-// HyprlandEval runs Lua in Hyprland. Only a Lua config takes it.
+// HyprlandEval runs Lua in Hyprland
 func HyprlandEval(ctx context.Context, code string) error {
-	data, err := hyprlandCodeCurrent(ctx)
-	if err != nil {
+	if _, err := hyprlandCodeCurrent(ctx); err != nil {
 		return err
-	}
-	if !hyprlandUsesLua(data) {
-		return fmt.Errorf("running Lua without a Lua config: %w", ErrUnsupported)
 	}
 	if strings.ContainsAny(code, "\n\r") {
 		return fmt.Errorf("code: %w: must be one line", ErrInvalidValue)
 	}
-	err = hyprlandSend(ctx, "eval "+code)
+	err := hyprlandSend(ctx, "eval "+code)
 	// Lua can change the config, so read it again
 	hyprlandSource.forgetConfig()
 	return err
@@ -938,10 +805,7 @@ func HyprlandSetDPMS(ctx context.Context, display string, on bool) error {
 	if on {
 		action = "on"
 	}
-	return hyprlandDispatch(ctx, data, hyprlandCommand{
-		lua:     "hl.dsp.dpms({ action = " + luaString(action) + ", monitor = " + luaString(display) + " })",
-		classic: "dpms " + action + " " + display,
-	})
+	return hyprlandDispatch(ctx, "hl.dsp.dpms({ action = "+luaString(action)+", monitor = "+luaString(display)+" })")
 }
 
 func omarchyCurrent(ctx context.Context) (*types.OmarchyData, error) {
@@ -1031,25 +895,10 @@ func hyprlandCurrent(ctx context.Context) (*types.DesktopData, error) {
 	return data, nil
 }
 
-// hyprlandCommand is a dispatch, written for a Lua config and for a classic
-// one. Without a Lua form, it's only needed with a classic config.
-type hyprlandCommand struct {
-	lua     string
-	classic string
-}
-
-// hyprlandDispatch sends dispatches in the form the running config takes
-func hyprlandDispatch(ctx context.Context, data *types.DesktopData, commands ...hyprlandCommand) error {
-	lua := hyprlandUsesLua(data)
+// hyprlandDispatch sends Lua dispatches in order
+func hyprlandDispatch(ctx context.Context, commands ...string) error {
 	for _, command := range commands {
-		dispatch := command.classic
-		if lua {
-			dispatch = command.lua
-		}
-		if dispatch == "" {
-			continue
-		}
-		if err := hyprlandSend(ctx, "dispatch "+dispatch); err != nil {
+		if err := hyprlandSend(ctx, "dispatch "+command); err != nil {
 			return err
 		}
 	}

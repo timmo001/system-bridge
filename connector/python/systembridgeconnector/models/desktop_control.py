@@ -193,9 +193,8 @@ class HyprlandExecRequest:
 class HyprlandDispatchRawRequest:
     """Hyprland Dispatch Raw Request.
 
-    Runs any dispatch, written as the running config takes it: Lua when
-    hyprland.version.config_provider is lua, otherwise classic. Needs the
-    desktop.hyprlandCode setting on.
+    Runs any dispatch, written in Lua. Needs the desktop.hyprlandCode setting
+    on.
     """
 
     dispatch: str
@@ -205,7 +204,7 @@ class HyprlandDispatchRawRequest:
 class HyprlandEvalRequest:
     """Hyprland Eval Request.
 
-    Runs one line of Lua in Hyprland, with a Lua config. Hyprland only replies
+    Runs one line of Lua in Hyprland. Hyprland only replies
     whether it ran. Needs the desktop.hyprlandCode setting on.
     """
 

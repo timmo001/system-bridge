@@ -20,18 +20,11 @@ type hyprlandWorkspaceRef struct {
 	Name    string `json:"name"`
 }
 
-// key identifies the workspace, or is empty for none. From Hyprland 0.57
-// it's the address, as only numbered workspaces still have an ID, and a
-// numbered one's address is its ID. Before 0.57 it's the ID, which no
-// workspace has as 0.
+// key identifies the workspace, or is empty for none. It's the address, as
+// only numbered workspaces have an ID, and a numbered one's address is its
+// ID.
 func (w hyprlandWorkspaceRef) key() string {
-	if w.Address != "" {
-		return w.Address
-	}
-	if w.ID == 0 {
-		return ""
-	}
-	return strconv.Itoa(w.ID)
+	return w.Address
 }
 
 func (w hyprlandWorkspaceRef) special() bool {
@@ -238,7 +231,7 @@ type hyprlandOptionReply struct {
 var hyprlandConfigRequests = func() []string {
 	requests := []string{"version", "configerrors", "globalshortcuts", "binds", "status", "deprecated-config"}
 	for _, option := range hyprlandOptions {
-		// The classic name, which getoption takes with either config
+		// getoption takes the name with colons
 		requests = append(requests, "getoption "+strings.ReplaceAll(option.name, ".", ":"))
 	}
 	return requests

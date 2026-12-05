@@ -62,29 +62,25 @@ func TestHyprlandOptionValues(t *testing.T) {
 
 func TestHyprlandOptionValueFormats(t *testing.T) {
 	for _, tc := range []struct {
-		kind    types.HyprlandOptionType
-		value   any
-		lua     string
-		classic string
+		kind  types.HyprlandOptionType
+		value any
+		lua   string
 	}{
-		{types.HyprlandOptionTypeFloat, 0.85, "0.85", "0.85"},
-		{types.HyprlandOptionTypeString, `dwin"dle`, `"dwin\"dle"`, `dwin"dle`},
-		{types.HyprlandOptionTypeVec2, []any{2.0, -3.0}, `"2 -3"`, "2 -3"},
-		{types.HyprlandOptionTypeCSS, 5.0, "5", "5"},
-		{types.HyprlandOptionTypeCSS, "5 10", "{ top = 5, right = 10, bottom = 5, left = 10 }", "5 10"},
-		{types.HyprlandOptionTypeGradient, "66cccccc rgba(ff0000ff) 45deg", `{ colors = { "0x66cccccc", "rgba(ff0000ff)" }, angle = 45 }`, "0x66cccccc rgba(ff0000ff) 45deg"},
+		{types.HyprlandOptionTypeFloat, 0.85, "0.85"},
+		{types.HyprlandOptionTypeString, `dwin"dle`, `"dwin\"dle"`},
+		{types.HyprlandOptionTypeVec2, []any{2.0, -3.0}, `"2 -3"`},
+		{types.HyprlandOptionTypeCSS, 5.0, "5"},
+		{types.HyprlandOptionTypeCSS, "5 10", "{ top = 5, right = 10, bottom = 5, left = 10 }"},
+		{types.HyprlandOptionTypeGradient, "66cccccc rgba(ff0000ff) 45deg", `{ colors = { "0x66cccccc", "rgba(ff0000ff)" }, angle = 45 }`},
 	} {
-		lua, err := hyprlandOptionValue(tc.kind, tc.value, true)
+		lua, err := hyprlandOptionValue(tc.kind, tc.value)
 		require.NoError(t, err)
 		assert.Equal(t, tc.lua, lua)
-		classic, err := hyprlandOptionValue(tc.kind, tc.value, false)
-		require.NoError(t, err)
-		assert.Equal(t, tc.classic, classic)
 	}
 
-	_, err := hyprlandOptionValue(types.HyprlandOptionTypeInt, 1.5, true)
+	_, err := hyprlandOptionValue(types.HyprlandOptionTypeInt, 1.5)
 	assert.Error(t, err)
-	_, err = hyprlandOptionValue(types.HyprlandOptionTypeString, "a\nb", true)
+	_, err = hyprlandOptionValue(types.HyprlandOptionTypeString, "a\nb")
 	assert.Error(t, err, "a new line would end the request")
 }
 
@@ -92,19 +88,19 @@ func TestBuildHyprland(t *testing.T) {
 	var state hyprlandState
 	replies := []json.RawMessage{
 		json.RawMessage(`{"address":"0x2"}`),
-		json.RawMessage(`{"id":2,"name":"Terminal"}`),
+		json.RawMessage(`{"address":"2","id":2,"name":"Terminal"}`),
 		json.RawMessage(`[
-			{"address":"0x1","mapped":true,"at":[0,24],"size":[800,600],"workspace":{"id":1,"name":"1"},"monitor":0,"class":"firefox","title":"Private","initialTitle":"Mozilla Firefox","pid":10,"fullscreen":1,"grouped":["0x1"],"swallowing":"0x0","contentType":"video","visible":true,"stableId":"1800004b"},
-			{"address":"0x2","mapped":true,"workspace":{"id":2,"name":"Terminal"},"monitor":1,"class":"kitty","title":"Shared","pid":20,"fullscreen":3,"contentType":"none"},
+			{"address":"0x1","mapped":true,"at":[0,24],"size":[800,600],"workspace":{"address":"1","id":1,"name":"1"},"monitor":0,"class":"firefox","title":"Private","initialTitle":"Mozilla Firefox","pid":10,"fullscreen":1,"grouped":["0x1"],"swallowing":"0x0","contentType":"video","visible":true,"stableId":"1800004b"},
+			{"address":"0x2","mapped":true,"workspace":{"address":"2","id":2,"name":"Terminal"},"monitor":1,"class":"kitty","title":"Shared","pid":20,"fullscreen":3,"contentType":"none"},
 			{"address":"0x3","mapped":false,"class":"hidden"}
 		]`),
 		json.RawMessage(`{"keyboards":[{"name":"usb","layout":"gb,us","active_layout_index":1,"active_keymap":"English (US)","main":true}],"mice":[],"tablets":[],"touch":[],"switches":[{"name":"lid"}]}`),
 		json.RawMessage(`{"DP-1":{"levels":{"2":[{"namespace":"bar"}]}}}`),
 		json.RawMessage(`[
-			{"id":0,"name":"DP-1","activeWorkspace":{"id":1},"specialWorkspace":{"id":-98},"reserved":[1,2,3,4],"directScanoutTo":"0","mirrorOf":"none"},
-			{"id":1,"name":"HDMI-A-1","focused":true,"activeWorkspace":{"id":2},"specialWorkspace":{"id":0},"directScanoutTo":"0x5","mirrorOf":"0"}
+			{"id":0,"name":"DP-1","activeWorkspace":{"address":"1","id":1},"specialWorkspace":{"address":"special:magic","type":"special","name":"special:magic"},"reserved":[1,2,3,4],"directScanoutTo":"0","mirrorOf":"none"},
+			{"id":1,"name":"HDMI-A-1","focused":true,"activeWorkspace":{"address":"2","id":2},"specialWorkspace":{},"directScanoutTo":"0x5","mirrorOf":"0"}
 		]`),
-		json.RawMessage(`[{"id":2,"name":"Terminal","monitor":"HDMI-A-1","windows":1,"lastwindow":"0x0"},{"id":1,"name":"1","monitor":"DP-1","windows":1,"tiledLayout":"master","lastwindow":"0x1"}]`),
+		json.RawMessage(`[{"address":"2","id":2,"name":"Terminal","monitor":"HDMI-A-1","windows":1,"lastwindow":"0x0"},{"address":"1","id":1,"name":"1","monitor":"DP-1","windows":1,"tiledLayout":"master","lastwindow":"0x1"}]`),
 	}
 	require.NoError(t, decodeReplies(replies, state.targets(), 0))
 
@@ -142,7 +138,7 @@ func TestBuildHyprland(t *testing.T) {
 	require.NotNil(t, hyprland)
 	assert.Equal(t, "resize", *hyprland.Submap)
 	assert.Equal(t, types.HyprlandReserved{Left: 1, Top: 2, Right: 3, Bottom: 4}, hyprland.Displays["DP-1"].Reserved)
-	assert.Equal(t, "-98", *hyprland.Displays["DP-1"].SpecialWorkspace)
+	assert.Equal(t, "special:magic", *hyprland.Displays["DP-1"].SpecialWorkspace)
 	assert.Equal(t, []string{"bar"}, hyprland.Displays["DP-1"].Layers.Top)
 	assert.Equal(t, "DP-1", *hyprland.Displays["HDMI-A-1"].MirrorOf)
 	assert.True(t, hyprland.Displays["HDMI-A-1"].DirectScanout)
@@ -171,8 +167,8 @@ func TestBuildHyprland(t *testing.T) {
 	assert.Len(t, data.Hyprland.Screencasts, 1)
 }
 
-// Hyprland 0.57 gives every workspace an address, and an ID only to
-// numbered ones
+// Only numbered workspaces have an ID, and every workspace is keyed by its
+// address
 func TestBuildHyprlandWorkspaceAddresses(t *testing.T) {
 	var state hyprlandState
 	replies := []json.RawMessage{
