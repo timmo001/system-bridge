@@ -31,6 +31,15 @@ Rectangle {
   property color detailColor: look.muted
   // Capitals and wide letters, for a panel that wants the older look.
   property bool uppercase: false
+  // A rounded outline and a faint fill, so the heading reads as one; off for
+  // a plain title.
+  property bool outlined: true
+  property color fill: outlined ? Util.alpha(foreground, 0.06) : "transparent"
+  // Stronger than the lines between rows, so the heading stands out on a
+  // card or straight on the panel
+  property color outline: Util.alpha(foreground, 0.25)
+  // Room between the outline and what's inside it.
+  readonly property real inset: outlined ? Style.space(12) : Style.space(4)
   // The refresh button's tooltip, for a panel in another language.
   property string refreshLabel: "Refresh " + title.toLowerCase()
   property string refreshingLabel: "Refreshing " + title.toLowerCase()
@@ -49,9 +58,9 @@ Rectangle {
   width: parent ? parent.width : implicitWidth
   implicitHeight: Math.max(look.controlHeight, titleText.implicitHeight, trailingLoader.implicitHeight) + Style.space(10)
   radius: look.rowRadius
-  color: toggleHasCursor ? look.hover : "transparent"
-  border.width: toggleHasCursor ? 1 : 0
-  border.color: look.cursorBorder
+  color: toggleHasCursor ? look.hover : fill
+  border.width: toggleHasCursor || outlined ? 1 : 0
+  border.color: toggleHasCursor ? look.cursorBorder : outline
 
   // Where the title and detail end: before the trailing control or the
   // refresh button, whichever comes first.
@@ -71,7 +80,7 @@ Rectangle {
   Text {
     id: titleText
     anchors.left: parent.left
-    anchors.leftMargin: Style.space(4)
+    anchors.leftMargin: root.inset
     anchors.right: detailText.visible ? detailText.left : (root.endAnchor ? root.endAnchor.left : parent.right)
     anchors.rightMargin: Style.space(10)
     anchors.verticalCenter: parent.verticalCenter
@@ -91,7 +100,7 @@ Rectangle {
     id: detailText
     visible: root.detail !== ""
     anchors.right: root.endAnchor ? root.endAnchor.left : parent.right
-    anchors.rightMargin: Style.space(root.endAnchor ? 8 : 4)
+    anchors.rightMargin: root.endAnchor ? Style.space(8) : root.inset
     anchors.verticalCenter: parent.verticalCenter
     text: root.detail
     textFormat: Text.PlainText
@@ -104,13 +113,14 @@ Rectangle {
     id: trailingLoader
     sourceComponent: root.trailingControl
     anchors.right: refreshButton.visible ? refreshButton.left : parent.right
-    anchors.rightMargin: refreshButton.visible ? Style.space(4) : 0
+    anchors.rightMargin: refreshButton.visible ? Style.space(4) : (root.outlined ? Style.space(4) : 0)
     anchors.verticalCenter: parent.verticalCenter
   }
 
   PanelButton {
     id: refreshButton
     anchors.right: parent.right
+    anchors.rightMargin: root.outlined ? Style.space(4) : 0
     anchors.verticalCenter: parent.verticalCenter
     visible: root.refreshable
     variant: "plain"

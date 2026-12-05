@@ -17,8 +17,8 @@
     },
     "omarchy-plugin/SectionHeading.qml": {
       "item": "section-heading",
-      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
-      "hash": "9480b9e72d76f0621a55de5acfa164835f365c5131ed15538cff55ac3eba30dd"
+      "sha": "93f7545f27c5be9cd7b75b39b260e5bbd95cca0f",
+      "hash": "c7bae190464187e4a88ca31406e0c91ce25c5bf065365be7cb5389a290b90d4b"
     },
     "client/android/shell/build.gradle.kts": {
       "item": "android-shell",
