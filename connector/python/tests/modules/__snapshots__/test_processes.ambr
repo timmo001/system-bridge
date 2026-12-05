@@ -7,6 +7,7 @@
       id=1234,
       memory_usage=12.3,
       name='name',
+      parent=0,
       path='/path',
       status='running',
       username='username',
