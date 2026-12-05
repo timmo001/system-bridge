@@ -268,7 +268,7 @@ Panel {
                   implicitHeight: statusText.implicitHeight + Style.space(4)
                   color: "transparent"
                   borderSpec: Border.controlSpec("normal", root.contentForeground, Commons.Color.accent)
-                  radius: Style.cornerRadius
+                  radius: Style.space(8)
 
                   Text {
                     id: statusText
@@ -289,6 +289,7 @@ Panel {
                 }
 
                 PanelActionButton {
+                  radius: height / 2
                   anchors.verticalCenter: parent.verticalCenter
                   enabled: root.connected
                   iconText: "󰖟"
@@ -303,6 +304,7 @@ Panel {
                 }
 
                 PanelActionButton {
+                  radius: height / 2
                   anchors.verticalCenter: parent.verticalCenter
                   iconText: root.connected ? "󰩈" : ""
                   tooltipText: root.connected ? "Quit System Bridge" : "Start System Bridge"
@@ -331,6 +333,9 @@ Panel {
                 readonly property bool isHeading: modelData.kind === "toggle"
                 width: contentColumn.width
                 spacing: Style.space(2)
+                // Room above each heading after the first, and a little below it
+                topPadding: isHeading && index > 0 ? Style.space(8) : 0
+                bottomPadding: isHeading ? Style.space(2) : 0
 
                 SectionHeading {
                   visible: rowItem.isHeading
@@ -345,6 +350,7 @@ Panel {
                 }
 
                 CursorSurface {
+                  radius: root.look.rowRadius
                   visible: !rowItem.isHeading
                   width: parent.width
                   implicitHeight: rowColumn.implicitHeight + Style.space(12)
