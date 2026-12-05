@@ -17,8 +17,8 @@
     },
     "omarchy-plugin/SectionHeading.qml": {
       "item": "section-heading",
-      "sha": "108666f70074112c121d0bdcb96e74c91848428a",
-      "hash": "63faf6ea3ab2e2f430778cbfaca33f5822525e2afd103203e4982211f3af0542"
+      "sha": "37a2d6a4f9be0e6a9148dc078d04a069cf2d344b",
+      "hash": "71b4d2a9212e67d056725fe52b60a6cd9e0dfdf8e78d4da039e8645c667ef9f3"
     },
     "client/android/shell/build.gradle.kts": {
       "item": "android-shell",
@@ -134,6 +134,16 @@
       "item": "status-colors",
       "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
       "hash": "168699cb6917fd87463037ebeeaca880bbccce9f549fee4d73fb016f28d6f2d5"
+    },
+    "omarchy-plugin/PanelCard.qml": {
+      "item": "panel-card",
+      "sha": "37a2d6a4f9be0e6a9148dc078d04a069cf2d344b",
+      "hash": "539e5b2074fd0046256f12939c7ba2d1576ca3ba43b111cab7552dad9fbc6c4b"
+    },
+    "omarchy-plugin/EmptyState.qml": {
+      "item": "empty-state",
+      "sha": "37a2d6a4f9be0e6a9148dc078d04a069cf2d344b",
+      "hash": "872808ceea3b201eff22a4fd43cd3b0ed3667d57f9032febaa9cfd77f07bd35d"
     },
     "omarchy-plugin/PanelLook.qml": {
       "item": "panel-look",

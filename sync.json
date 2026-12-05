@@ -6,6 +6,8 @@
     "section-heading": "omarchy-plugin",
     "android-shell": "client/android/shell",
     "lit-effect": "client/web/src/lit-effect",
-    "status-colors": "omarchy-plugin"
+    "status-colors": "omarchy-plugin",
+    "panel-card": "omarchy-plugin",
+    "empty-state": "omarchy-plugin"
   }
 }

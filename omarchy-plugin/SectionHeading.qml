@@ -31,6 +31,8 @@ Rectangle {
   property color detailColor: look.muted
   // Capitals and wide letters, for a panel that wants the older look.
   property bool uppercase: false
+  // Tells a PanelCard to leave the heading at full width.
+  readonly property bool isSectionHeading: true
   // A rounded outline and a faint fill, so the heading reads as one; off for
   // a plain title.
   property bool outlined: true
