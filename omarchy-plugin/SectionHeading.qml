@@ -3,8 +3,9 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// A heading between groups in a panel, with an optional icon, refresh button
-// and collapse toggle.
+// A group's heading, first in its PanelCard: the title, with an optional
+// glyph, detail text, refresh button, collapse toggle and a control of the
+// panel's own at the end. Docs: /desktop/panels#sectionheading
 Rectangle {
   id: root
 
@@ -13,14 +14,23 @@ Rectangle {
   property string icon: ""
   property color foreground: Commons.Color.foreground
   property string fontFamily: Style.font.family
+  property PanelLook look: PanelLook { foreground: root.foreground }
   property bool refreshable: false
   property bool refreshing: false
+  // The panel's keyboard cursor is on the refresh button.
   property bool hasCursor: false
   property Component trailingControl: null
   // Collapsible headings show a chevron and toggle when clicked; the owner keeps the state.
   property bool collapsible: false
   property bool expanded: true
+  // The panel's keyboard cursor is on the heading, to fold or unfold it.
   property bool toggleHasCursor: false
+  // Short text at the end, such as a count or what's chosen ("corner · top").
+  property string detail: ""
+  property color titleColor: foreground
+  property color detailColor: look.muted
+  // Capitals and wide letters, for a panel that wants the older look.
+  property bool uppercase: false
   // The refresh button's tooltip, for a panel in another language.
   property string refreshLabel: "Refresh " + title.toLowerCase()
   property string refreshingLabel: "Refreshing " + title.toLowerCase()
@@ -28,40 +38,25 @@ Rectangle {
   property string refreshIcon: "󰑐"
   property string expandedIcon: "󰅀"
   property string collapsedIcon: "󰅂"
-  // The fill and border's opacity over `foreground`, and the border's under the cursor.
-  property real fillAlpha: 0.06
-  property real borderAlpha: 0.16
-  property real cursorBorderAlpha: 0.4
 
   signal refreshRequested()
   signal refreshHovered()
   signal toggleRequested()
-  // Sends the global pointer position so panels can ignore hover from rows moving under a still pointer.
+  // Sends the global pointer position, so a panel can ignore hover from the
+  // heading moving under a still pointer (FilterablePanel.pointerMovedTo).
   signal toggleHovered(point globalPoint)
 
-  width: parent.width
-  implicitHeight: Math.max(titleText.implicitHeight, refreshButton.implicitHeight, trailingLoader.implicitHeight) + Style.space(12)
-  radius: 0
-  color: toggleHasCursor ? Style.hoverFillFor(foreground, foreground) : Qt.rgba(foreground.r, foreground.g, foreground.b, fillAlpha)
-  border.width: 1
-  border.color: Qt.rgba(foreground.r, foreground.g, foreground.b, toggleHasCursor ? cursorBorderAlpha : borderAlpha)
+  width: parent ? parent.width : implicitWidth
+  implicitHeight: Math.max(look.controlHeight, titleText.implicitHeight, trailingLoader.implicitHeight) + Style.space(10)
+  radius: look.rowRadius
+  color: toggleHasCursor ? look.hover : "transparent"
+  border.width: toggleHasCursor ? 1 : 0
+  border.color: look.cursorBorder
 
-  Text {
-    id: titleText
-    anchors.left: parent.left
-    anchors.leftMargin: Style.space(12)
-    anchors.right: trailingLoader.item && trailingLoader.item.visible ? trailingLoader.left : (refreshButton.visible ? refreshButton.left : parent.right)
-    anchors.rightMargin: Style.space(12)
-    anchors.verticalCenter: parent.verticalCenter
-    text: (root.collapsible ? (root.expanded ? root.expandedIcon : root.collapsedIcon) + " " : "") + (root.icon ? root.icon + "  " : "") + root.title.toUpperCase()
-    textFormat: Text.PlainText
-    elide: Text.ElideRight
-    color: Qt.darker(root.foreground, 1.15)
-    font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
-    font.bold: true
-    font.letterSpacing: 1.2
-  }
+  // Where the title and detail end: before the trailing control or the
+  // refresh button, whichever comes first.
+  readonly property Item endAnchor: trailingLoader.item ? trailingLoader
+    : (refreshButton.visible ? refreshButton : null)
 
   MouseArea {
     id: toggleArea
@@ -73,27 +68,61 @@ Rectangle {
     onClicked: root.toggleRequested()
   }
 
+  Text {
+    id: titleText
+    anchors.left: parent.left
+    anchors.leftMargin: Style.space(4)
+    anchors.right: detailText.visible ? detailText.left : (root.endAnchor ? root.endAnchor.left : parent.right)
+    anchors.rightMargin: Style.space(10)
+    anchors.verticalCenter: parent.verticalCenter
+    text: (root.collapsible ? (root.expanded ? root.expandedIcon : root.collapsedIcon) + " " : "")
+      + (root.icon ? root.icon + "  " : "")
+      + (root.uppercase ? root.title.toUpperCase() : root.title)
+    textFormat: Text.PlainText
+    elide: Text.ElideRight
+    color: root.titleColor
+    font.family: root.fontFamily
+    font.pixelSize: root.uppercase ? Style.font.caption : Style.font.body
+    font.bold: true
+    font.letterSpacing: root.uppercase ? 1.2 : 0
+  }
+
+  Text {
+    id: detailText
+    visible: root.detail !== ""
+    anchors.right: root.endAnchor ? root.endAnchor.left : parent.right
+    anchors.rightMargin: Style.space(root.endAnchor ? 8 : 4)
+    anchors.verticalCenter: parent.verticalCenter
+    text: root.detail
+    textFormat: Text.PlainText
+    color: root.detailColor
+    font.family: root.fontFamily
+    font.pixelSize: Style.font.caption
+  }
+
   Loader {
     id: trailingLoader
     sourceComponent: root.trailingControl
     anchors.right: refreshButton.visible ? refreshButton.left : parent.right
-    anchors.rightMargin: Style.space(refreshButton.visible ? 4 : 8)
+    anchors.rightMargin: refreshButton.visible ? Style.space(4) : 0
     anchors.verticalCenter: parent.verticalCenter
   }
 
-  PanelActionButton {
+  PanelButton {
     id: refreshButton
     anchors.right: parent.right
-    anchors.rightMargin: Style.space(8)
     anchors.verticalCenter: parent.verticalCenter
     visible: root.refreshable
-    enabled: !root.refreshing
-    iconText: root.refreshIcon
+    variant: "plain"
+    icon: root.refreshIcon
     tooltipText: root.refreshing ? root.refreshingLabel : root.refreshLabel
-    foreground: Qt.darker(root.foreground, 1.15)
-    fontFamily: root.fontFamily
     hasCursor: root.hasCursor
-    onHovered: function(hovered) { if (hovered) root.refreshHovered() }
-    onClicked: root.refreshRequested()
+    pending: root.refreshing
+    foreground: root.foreground
+    fontFamily: root.fontFamily
+    look: root.look
+    onHovered: function(isHovered) { if (isHovered) root.refreshHovered() }
+    // It pulses while refreshing and a press then does nothing
+    onClicked: if (!root.refreshing) root.refreshRequested()
   }
 }

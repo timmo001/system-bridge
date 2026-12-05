@@ -2,23 +2,23 @@
   "copies": {
     "omarchy-plugin/FilterablePanel.qml": {
       "item": "filterable-panel",
-      "sha": "90bbc3ac86833b38f25cefb4c843137b95c5ec9a",
-      "hash": "c96e8fbb4deac69087d448e0c489113681a56d0e17dd9c49785711d2a4b8f1c1"
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "e95750d2223d1a57e05db79dc3810f7cd6136c3acfb09bfcd74ce539fe64d038"
     },
     "omarchy-plugin/PanelFlickable.qml": {
       "item": "panel-flickable",
-      "sha": "0969862b88540de9f8f7cc8e1e33b4c5172d8b4b",
-      "hash": "81d38ae8379da73a851fe863d9f4fc09ba21f33ba4ebaf7586a032a1012e9ee4"
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "dd69137ac7d6cdbaf2aa7323eef6ba824fa75665009a2dc8f17a8d94a6c25023"
     },
     "omarchy-plugin/PanelHeader.qml": {
       "item": "panel-header",
-      "sha": "06e32ffc8b94f097a550e3ea450b505fe1603b31",
-      "hash": "ac62ff9ca8844277b0120399abf0c0c25de43d69fb56d54c2bb26f8a1f55afd1"
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "38d1c5969e7acc5cf546ad7162d04c6e5354597b9d82cada2a4e134b55d49b8c"
     },
     "omarchy-plugin/SectionHeading.qml": {
       "item": "section-heading",
-      "sha": "06e32ffc8b94f097a550e3ea450b505fe1603b31",
-      "hash": "8a83dfe4a3af2ee082bad15cc639975f5c3b4d623e42a074bafbc08aa3d1aa81"
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "9480b9e72d76f0621a55de5acfa164835f365c5131ed15538cff55ac3eba30dd"
     },
     "client/android/shell/build.gradle.kts": {
       "item": "android-shell",
@@ -129,6 +129,21 @@
       "item": "lit-effect",
       "sha": "dd855809377cfeda97077b0637456e4890d0b889",
       "hash": "6f2f3fa47ca98c8b2fa07325e7245eb7570e33327eb91b4975082b49adbe5925"
+    },
+    "omarchy-plugin/PanelLook.qml": {
+      "item": "panel-look",
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "e55f3e34c4dad9a025f86e031655f4e858a4e78385452c1647c8d1633765baf1"
+    },
+    "omarchy-plugin/PanelButton.qml": {
+      "item": "panel-button",
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "b25b43c0d9cefd90a060a13371b188ee3ac91b4e4d92f72db68b57e559b734e3"
+    },
+    "omarchy-plugin/PanelChip.qml": {
+      "item": "panel-chip",
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "1e3b12a1c9c2172f6e75c5c8d719620387a9b675ba6a9d7279f969f55e8c4997"
     }
   }
 }

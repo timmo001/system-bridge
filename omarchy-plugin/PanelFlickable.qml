@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Commons
 
 // A panel's scrolling body, smooth on the wheel and touchpad.
 Flickable {
@@ -21,7 +22,8 @@ Flickable {
     id: wheelAnimation
     target: root
     property: "contentY"
-    duration: root.wheelDuration
+    // Through Style.duration, so turning animations off stops it too
+    duration: Style.duration(root.wheelDuration)
     easing.type: Easing.OutCubic
   }
 
