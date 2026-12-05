@@ -130,6 +130,11 @@
       "sha": "dd855809377cfeda97077b0637456e4890d0b889",
       "hash": "6f2f3fa47ca98c8b2fa07325e7245eb7570e33327eb91b4975082b49adbe5925"
     },
+    "omarchy-plugin/StatusColors.qml": {
+      "item": "status-colors",
+      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
+      "hash": "168699cb6917fd87463037ebeeaca880bbccce9f549fee4d73fb016f28d6f2d5"
+    },
     "omarchy-plugin/PanelLook.qml": {
       "item": "panel-look",
       "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",

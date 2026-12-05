@@ -16,7 +16,9 @@ Panel {
   readonly property var barIdentity: hostWidget || root
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color warningColor: "#e5c07b"
+  readonly property StatusColors status: StatusColors {}
+  readonly property PanelLook look: PanelLook { foreground: root.contentForeground }
+  readonly property color warningColor: status.warning
   readonly property color dangerColor: bar ? bar.urgent : Commons.Color.urgent
   readonly property var viewInfo: view === "" ? null : rowBuilder.moduleInfo(view)
   // The service action row whose question is showing, run on a second select.
@@ -273,7 +275,7 @@ Panel {
                     textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: root.connected ? "ONLINE" : "OFFLINE"
-                    color: Qt.darker(root.contentForeground, 1.4)
+                    color: root.look.muted
                     font.family: root.contentFontFamily
                     font.pixelSize: Style.font.body
                     font.bold: true
@@ -387,7 +389,7 @@ Panel {
                         visible: text !== ""
                         width: parent.width
                         text: rowItem.modelData.secondaryText
-                        color: Qt.darker(root.contentForeground, 1.4)
+                        color: root.look.muted
                         font.family: root.contentFontFamily
                         font.pixelSize: Style.font.caption
                         elide: Text.ElideRight
@@ -416,7 +418,7 @@ Panel {
                       visible: rowItem.modelData.kind === "module" || rowItem.modelData.kind === "web" || rowItem.modelData.kind === "url"
                       anchors.verticalCenter: parent.verticalCenter
                       text: rowItem.modelData.kind === "module" ? "󰅂" : "󰏌"
-                      color: Qt.darker(root.contentForeground, 1.4)
+                      color: root.look.muted
                       font.family: root.contentFontFamily
                       font.pixelSize: Style.font.caption
                     }
@@ -440,7 +442,7 @@ Panel {
             text: filterController.filterText
               ? "No matches for “" + filterController.filterText + "”"
               : (root.connected ? "No data available" : "System Bridge is offline")
-            color: Qt.darker(root.contentForeground, 1.4)
+            color: root.look.muted
             font.family: root.contentFontFamily
             font.pixelSize: Style.font.body
             horizontalAlignment: Text.AlignHCenter

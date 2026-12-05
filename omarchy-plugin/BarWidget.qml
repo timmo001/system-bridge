@@ -48,10 +48,12 @@ BarWidget {
     var memory = systemBridge.memoryPercent === null ? "--" : Math.round(systemBridge.memoryPercent)
     return " " + cpu + "%   " + memory + "%"
   }
+  // The theme's status colors: no connection as muted, high use as warning
+  readonly property StatusColors status: StatusColors {}
   readonly property color displayColor: {
-    if (!systemBridge || !systemBridge.connected) return "#9b9b9b"
+    if (!systemBridge || !systemBridge.connected) return status.muted
     if (danger) return bar ? bar.urgent : Commons.Color.urgent
-    if (warning) return "#e5c07b"
+    if (warning) return status.warning
     return bar ? bar.barForeground : Commons.Color.foreground
   }
   readonly property string tooltipText: buildTooltip()
