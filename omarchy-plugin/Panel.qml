@@ -368,12 +368,22 @@ Panel {
                 width: parent ? parent.width : 0
                 implicitHeight: rowSurface.implicitHeight
 
+                // The line between rows, as a PanelRow draws it
+                Rectangle {
+                  visible: rowItem.index > 0 && !rowSurface.hasCursor
+                  x: rowItem.indent
+                  width: rowSurface.width
+                  height: 1
+                  color: root.look.line
+                }
+
+                // Sized as a PanelRow, so it lines up with the other panels' rows
                 CursorSurface {
                   id: rowSurface
                   radius: root.look.rowRadius
                   x: rowItem.indent
                   width: parent.width - rowItem.indent * 2
-                  implicitHeight: rowColumn.implicitHeight + Style.space(12)
+                  implicitHeight: Math.max(root.look.controlHeight + Style.space(8), rowColumn.implicitHeight + Style.space(16))
                   hasCursor: filterController.cursorIndex === filterController.indexForKey(rowItem.modelData.key)
                   foreground: root.contentForeground
                   accent: root.contentForeground
@@ -407,7 +417,6 @@ Panel {
                         color: root.contentForeground
                         font.family: root.contentFontFamily
                         font.pixelSize: Style.font.body
-                        font.bold: true
                         elide: Text.ElideRight
                       }
 
