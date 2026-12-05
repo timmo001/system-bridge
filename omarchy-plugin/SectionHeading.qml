@@ -38,8 +38,9 @@ Rectangle {
   // Stronger than the lines between rows, so the heading stands out on a
   // card or straight on the panel
   property color outline: Util.alpha(foreground, 0.25)
-  // Room between the outline and what's inside it.
-  readonly property real inset: outlined ? Style.space(12) : Style.space(4)
+  // Room between the outline and what's inside it, the same as a PanelRow's,
+  // so the title lines up with the rows under it.
+  readonly property real inset: Style.space(8)
   // The refresh button's tooltip, for a panel in another language.
   property string refreshLabel: "Refresh " + title.toLowerCase()
   property string refreshingLabel: "Refreshing " + title.toLowerCase()
@@ -56,7 +57,7 @@ Rectangle {
   signal toggleHovered(point globalPoint)
 
   width: parent ? parent.width : implicitWidth
-  implicitHeight: Math.max(look.controlHeight, titleText.implicitHeight, trailingLoader.implicitHeight) + Style.space(10)
+  implicitHeight: Math.max(look.controlHeight, titleText.implicitHeight, trailingLoader.implicitHeight) + Style.space(6)
   radius: look.rowRadius
   color: toggleHasCursor ? look.hover : fill
   border.width: toggleHasCursor || outlined ? 1 : 0
