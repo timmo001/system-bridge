@@ -2,6 +2,7 @@ package keys
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -16,7 +17,11 @@ func TestStore(t *testing.T) {
 	if info, ok := store.Authenticate(first); !ok || info.ID != "phone" || info.LastUsed == "" {
 		t.Fatalf("authenticate: %+v %v", info, ok)
 	}
-	if _, ok := store.Authenticate(first[:len(first)-1] + "0"); ok {
+	last := "0"
+	if strings.HasSuffix(first, last) {
+		last = "1"
+	}
+	if _, ok := store.Authenticate(first[:len(first)-1] + last); ok {
 		t.Error("a key with a bad checksum was accepted")
 	}
 	if info, ok := store.AuthenticateFromURL(first); !ok || info.UsedInURL == "" {
