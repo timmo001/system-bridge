@@ -2,8 +2,9 @@
 # Tool releases System Bridge was last reviewed against, which Upkeep's drift
 # job compares with each tool's latest release, and the sources it keeps up
 # with beyond GitHub releases, which Upkeep's sources job watches: PipeWire,
-# PulseAudio and the Wayland protocols, released on GitLab, the MPRIS D-Bus
-# spec, and Home Assistant's developer blog.
+# PulseAudio (both followed through their GitHub mirrors' tags, as freedesktop
+# GitLab blocks feed readers) and the Wayland protocols, released on GitLab,
+# the MPRIS D-Bus spec, and Home Assistant's contributors blog.
 assignee: timmo001
 dispatch:
   - lint-general.yml
@@ -52,31 +53,35 @@ tools:
 sources:
   - name: PipeWire
     links:
-      - https://gitlab.freedesktop.org/pipewire/pipewire/-/tags?format=atom
+      - https://github.com/PipeWire/pipewire/tags.atom
     follow: feed
     look:
-      - Changes to pw-dump's JSON, or to pipewire-pulse's pactl compatibility, that data/module/audio and data/module/system read
+      - Changes to pw-dump's JSON (the node and link objects' info.state, info.props media.class, media.role, stream.capture.sink, application.name, application.process.binary and node.name, and a link's output-node-id and input-node-id) that data/module/system and data/module/cameras read, or to pipewire-pulse's pactl compatibility (default source and sink names, sink-input listing) that data/module/audio reads
+      - The release notes are the NEWS file of each tag in the PipeWire/pipewire GitHub mirror. The GitLab tags feed sits behind an Anubis challenge that feed readers can't pass.
   - name: PulseAudio
     links:
-      - https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/tags?format=atom
+      - https://github.com/pulseaudio/pulseaudio/tags.atom
     follow: feed
     look:
-      - Changes to pactl --format=json, list sink-inputs, set-sink-input-volume, move-sink-input or pactl subscribe, which data/module/audio and data/module/system use
+      - Changes to pactl --format=json (the info, list sinks, list sources and list sink-inputs fields data/module/audio decodes, which needs 16 or later), set-sink-volume, set-sink-input-volume, set-*-mute, set-default-*, move-sink-input or pactl subscribe, which data/module/audio and data/module/system use
+      - The GitLab tags feed sits behind an Anubis challenge that feed readers can't pass, so this follows the GitHub mirror of the tags. PulseAudio releases are rare, and 17.0 was the latest at the first review.
   - name: Wayland protocols
     links:
       - https://gitlab.freedesktop.org/wayland/wayland-protocols/-/tags?format=atom
+      - https://wayland.app/protocols/
     follow: feed
     look:
-      - Changes to ext-workspace, ext-idle-notify or a successor to wlr-foreign-toplevel-management that the desktop and system modules speak
+      - Changes to ext-workspace-v1 (bound at version 1 in data/module/desktop/wayland_linux.go), ext-idle-notify-v1 (bound up to version 2 in data/module/system/idle_wayland_linux.go) or a successor to wlr-foreign-toplevel-management (bound up to version 3) that the desktop and system modules speak. ext-foreign-toplevel-list-v1 is a staging list of toplevels with an identifier, title and app_id only, so a successor needs state and control (activate, close, minimise) too
       - New staging or stable protocols the desktop module could use to read or control windows and workspaces
+      - The GitLab tags feed sits behind an Anubis challenge that feed readers can't pass. If the follow job can't read it, use wayland.app/protocols for the current protocol list and compositor support instead.
   - name: MPRIS
     links:
       - https://specifications.freedesktop.org/mpris-spec/latest/
     look:
-      - Changes to the MediaPlayer2 and Player interfaces' methods, properties and signals that data/module/media reads and calls
+      - Changes to the MediaPlayer2 and Player interfaces' methods, properties and signals that data/module/media reads and calls (data/module/media/mpris_linux.go reads Player's properties through Properties.GetAll, calls its methods, sets Volume and others, and watches PropertiesChanged and NameOwnerChanged). The spec has been at version 2.2 since 2012 and has no feed, so look for a new version number or a new section in its Changes list
   - name: Home Assistant developer blog
     links:
-      - https://developers.home-assistant.io/blog/rss.xml
+      - https://contributors.home-assistant.io/blog/rss.xml
     look:
-      - Integration and entity API changes the system_bridge integration and the Python connector need to follow
-      - New entity platforms, features or dashboard strategy changes the Home Assistant client in client/home-assistant could use
+      - Integration and entity API changes the system_bridge integration and the Python connector need to follow, such as the coordinator's UpdateFailed, the device registry (DeviceInfo, child devices), config flows and config entry functions
+      - New entity platforms, features or dashboard strategy changes the Home Assistant client in client/home-assistant could use, such as window.customStrategies, getStubConfig, getConfigElement and the Marketplace's ZIP and hacs.json handling
