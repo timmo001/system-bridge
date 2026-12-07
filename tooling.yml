@@ -76,7 +76,6 @@ sources:
   - name: Wayland protocols
     links:
       - https://gitlab.freedesktop.org/wayland/wayland-protocols/-/tags?format=atom
-      - https://wayland.app/protocols/
     follow: feed
     look:
       - Changes to ext-workspace-v1 (bound at version 1 in data/module/desktop/wayland_linux.go), ext-idle-notify-v1 (bound up to version 2 in data/module/system/idle_wayland_linux.go) or a successor to wlr-foreign-toplevel-management (bound up to version 3) that the desktop and system modules speak. ext-foreign-toplevel-list-v1 is a staging list of toplevels with an identifier, title and app_id only, so a successor needs state and control (activate, close, minimise) too
