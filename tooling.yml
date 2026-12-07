@@ -2,8 +2,8 @@
 # Tool releases System Bridge was last reviewed against, which Upkeep's drift
 # job compares with each tool's latest release, and the sources it keeps up
 # with beyond GitHub releases, which Upkeep's sources job watches: PipeWire,
-# PulseAudio (both followed through their GitHub mirrors' tags, as freedesktop
-# GitLab blocks feed readers) and the Wayland protocols, released on GitLab,
+# WirePlumber, PulseAudio (all followed through their GitHub mirrors' tags, as
+# freedesktop GitLab blocks feed readers) and the Wayland protocols, released on GitLab,
 # the MPRIS D-Bus spec, and Home Assistant's contributors blog.
 assignee: timmo001
 dispatch:
@@ -57,14 +57,22 @@ sources:
     follow: feed
     look:
       - Changes to pw-dump's JSON (the node and link objects' info.state, info.props media.class, media.role, stream.capture.sink, application.name, application.process.binary and node.name, and a link's output-node-id and input-node-id) that data/module/system and data/module/cameras read, or to pipewire-pulse's pactl compatibility (default source and sink names, sink-input listing) that data/module/audio reads
+      - Changes to pipewire-pulse that data/module/audio sees, listed under "pulse-server" in the NEWS (default source and sink choice, source and sink names, sink-input properties such as node.virtual and node.passive, and the events pactl subscribe prints), and to the v4l2 plugin under "SPA" (the Video/Source nodes, api.v4l2.path and node.name that data/module/cameras/capture_linux.go matches to pick the node for pipewiresrc target-object)
       - The release notes are the NEWS file of each tag in the PipeWire/pipewire GitHub mirror. The GitLab tags feed sits behind an Anubis challenge that feed readers can't pass.
+  - name: WirePlumber
+    links:
+      - https://github.com/PipeWire/wireplumber/tags.atom
+    follow: feed
+    look:
+      - Changes to the session manager's linking policy for camera and audio streams that data/module/cameras and data/module/system rely on. capture_linux.go starts gst-launch-1.0 pipewiresrc target-object=<node.name> with caps so WirePlumber links a camera another app is already streaming, and system_linux.go reads the links and their media.role through pw-dump
+      - The release notes are the NEWS.rst of each tag in the PipeWire/wireplumber GitHub mirror
   - name: PulseAudio
     links:
       - https://github.com/pulseaudio/pulseaudio/tags.atom
     follow: feed
     look:
       - Changes to pactl --format=json (the info, list sinks, list sources and list sink-inputs fields data/module/audio decodes, which needs 16 or later), set-sink-volume, set-sink-input-volume, set-*-mute, set-default-*, move-sink-input or pactl subscribe, which data/module/audio and data/module/system use
-      - The GitLab tags feed sits behind an Anubis challenge that feed readers can't pass, so this follows the GitHub mirror of the tags. PulseAudio releases are rare, and 17.0 was the latest at the first review.
+      - The GitLab tags feed sits behind an Anubis challenge that feed readers can't pass, so this follows the GitHub mirror of the tags. PulseAudio releases are rare, and 17.0 was the latest at the first review. The feed also lists a v16.2 tag with no release or NEWS entry, so read the NEWS file on master for the real latest release. pactl comes from the PulseAudio client package even when PipeWire's pipewire-pulse is the server, so a pactl change applies to both.
   - name: Wayland protocols
     links:
       - https://gitlab.freedesktop.org/wayland/wayland-protocols/-/tags?format=atom
