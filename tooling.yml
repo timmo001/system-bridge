@@ -1,17 +1,9 @@
 ---
-# Tool releases System Bridge was last reviewed against. The tooling-drift
-# tool (mise run tooling:status / tooling:publish) compares each with the
-# latest release and opens a pull request for review when it moves; its
-# README documents this file.
-#
-# PipeWire and PulseAudio (pw-dump, pactl --format=json, including list
-# sink-inputs, set-sink-input-volume and move-sink-input, and pactl subscribe in
-# data/module/audio and data/module/system) and the Wayland protocols the
-# desktop and system modules speak (wlr-foreign-toplevel-management,
-# ext-workspace, ext-idle-notify) are released on GitLab, which the tool can't
-# follow, so check those by hand. The media module speaks the MPRIS D-Bus
-# spec (data/module/media), which freedesktop.org changes rarely and doesn't
-# release.
+# Tool releases System Bridge was last reviewed against, which Upkeep's drift
+# job compares with each tool's latest release, and the sources it keeps up
+# with beyond GitHub releases, which Upkeep's sources job watches: PipeWire,
+# PulseAudio and the Wayland protocols, released on GitLab, the MPRIS D-Bus
+# spec, and Home Assistant's developer blog.
 assignee: timmo001
 dispatch:
   - lint-general.yml
@@ -57,3 +49,34 @@ tools:
   - repo: microsoft/winget-cli
     reviewed: v1.29.380
     review: Check the Windows package update count in data/module/system/updates_windows.go, which runs winget upgrade --accept-source-agreements --disable-interactivity, counts the rows of its first table in wingetTableRows, and takes exit code 0x8A150014 (APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND) as no updates, against changed flags, table layout, progress output and exit codes.
+sources:
+  - name: PipeWire
+    links:
+      - https://gitlab.freedesktop.org/pipewire/pipewire/-/tags?format=atom
+    follow: feed
+    look:
+      - Changes to pw-dump's JSON, or to pipewire-pulse's pactl compatibility, that data/module/audio and data/module/system read
+  - name: PulseAudio
+    links:
+      - https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/tags?format=atom
+    follow: feed
+    look:
+      - Changes to pactl --format=json, list sink-inputs, set-sink-input-volume, move-sink-input or pactl subscribe, which data/module/audio and data/module/system use
+  - name: Wayland protocols
+    links:
+      - https://gitlab.freedesktop.org/wayland/wayland-protocols/-/tags?format=atom
+    follow: feed
+    look:
+      - Changes to ext-workspace, ext-idle-notify or a successor to wlr-foreign-toplevel-management that the desktop and system modules speak
+      - New staging or stable protocols the desktop module could use to read or control windows and workspaces
+  - name: MPRIS
+    links:
+      - https://specifications.freedesktop.org/mpris-spec/latest/
+    look:
+      - Changes to the MediaPlayer2 and Player interfaces' methods, properties and signals that data/module/media reads and calls
+  - name: Home Assistant developer blog
+    links:
+      - https://developers.home-assistant.io/blog/rss.xml
+    look:
+      - Integration and entity API changes the system_bridge integration and the Python connector need to follow
+      - New entity platforms, features or dashboard strategy changes the Home Assistant client in client/home-assistant could use
