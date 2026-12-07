@@ -2,38 +2,47 @@ import "@timmo001/groundwork-ui/define/gw-app-bar.ts";
 import "@timmo001/groundwork-ui/define/gw-banner.ts";
 import "@timmo001/groundwork-ui/define/gw-button.ts";
 import "@timmo001/groundwork-ui/define/gw-chip.ts";
-import type { GwCommandMenu } from "@timmo001/groundwork-ui/gw-command-menu.ts";
+import "@timmo001/groundwork-ui/define/gw-command-button.ts";
 import "@timmo001/groundwork-ui/define/gw-command-menu.ts";
 import "@timmo001/groundwork-ui/define/gw-install-banner.ts";
-import type { OptionItem } from "@timmo001/groundwork-ui/gw-option-list.ts";
 import {
   mdiBookOpenVariant,
   mdiDevices,
-  mdiMagnify,
   mdiPaletteOutline,
   mdiServerNetwork,
 } from "@mdi/js";
-import { Option } from "effect";
+import { MediaAction, type ModuleName } from "@timmo001/effect-system-bridge";
+import { Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, query } from "lit/decorators.js";
+import { customElement, state } from "lit/decorators.js";
 
 import "./styles/tokens.css";
 import "./components/sb-share-dialog";
-import { icon, shared } from "./components/shared-styles";
+import { shared } from "./components/shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import {
   connectionSettings,
   connectionStatus,
   latestModuleData,
+  mediaControl,
+  registry,
 } from "./lib/atoms";
 import { watchInstall } from "./lib/install";
 import { DOCS_URL } from "./lib/links";
 import { type NavItem, navigation } from "./lib/navigation";
 import { currentLocation, href, type Location, navigate } from "./lib/router";
+import {
+  linkOptions,
+  needsYouCount,
+  type SearchLinks,
+  type SearchPage,
+  searchChips,
+  searchOptions,
+} from "./lib/search";
 import { visitPage } from "./lib/shortcuts";
 // Applies the stored theme and registers its WebMCP tools on every page
-import "./lib/theme";
+import { setTheme, setThemeMode, themeList } from "./lib/theme";
 // Connects to the Android app's shell, or the PWA's pieces outside it
 import { inApp, mobileConnection, openComputers } from "./lib/mobile";
 import { update, versionStale, watchForUpdates } from "./lib/update";
@@ -53,19 +62,60 @@ import "./pages/page-whats-new";
  * navigation, grouped by area. The Android app keeps its computers' addresses
  * and tokens itself, so it has no connection page.
  */
-const jumpItems: readonly (NavItem & { readonly group: string })[] =
+const jumpItems: readonly (NavItem & { readonly section: string })[] =
   navigation.flatMap((section) =>
     section.items
       .filter((item) => !(inApp && item.href === href("connection")))
-      .map((item) => ({ ...item, group: section.label || "Pages" })),
+      .map((item) => ({ ...item, section: section.label })),
   );
 
-const jumpOptions: readonly OptionItem[] = jumpItems.map((item) => ({
-  value: item.href,
-  label: item.label,
-  icon: item.icon,
-  group: item.group,
-}));
+const searchPages: readonly SearchPage[] = jumpItems.map(
+  ({ id, label, icon, href: page, section }) => ({
+    id,
+    label,
+    icon,
+    href: page,
+    section,
+  }),
+);
+
+const searchLinks: SearchLinks = {
+  module: (module: ModuleName, q?: string) =>
+    href("module", {
+      params: { module },
+      ...(q !== undefined && q !== "" && { search: { q } }),
+    }),
+};
+
+const isMediaAction = Schema.is(MediaAction);
+
+/** Does what a command menu option's value says: `go:`, `ext:` or `act:`. */
+const runCommand = (value: string) => {
+  const [kind = "", ...rest] = value.split(":");
+  const target = rest.join(":");
+
+  if (kind === "go") {
+    navigate(target);
+
+    return;
+  }
+
+  if (kind === "ext") {
+    window.open(target, "_blank", "noopener,noreferrer");
+
+    return;
+  }
+
+  const [action = "", ...args] = target.split(":");
+  const [control = "", ...player] = args;
+
+  if (action === "theme") setTheme(args.join(":"));
+  else if (action === "mode") setThemeMode(args.join(":"));
+  else if (action === "computers") openComputers();
+  else if (action === "media" && isMediaAction(control)) {
+    registry.set(mediaControl, { action: control, player: player.join(":") });
+  }
+};
 
 registerPageTools();
 
@@ -145,43 +195,10 @@ export class SbApp extends LitElement {
         object-fit: cover;
       }
 
-      .jump {
-        display: flex;
-        flex: 1 1 24rem;
-        gap: var(--gw-space-2);
-        align-items: center;
+      gw-command-button {
+        flex: 0 1 26rem;
         min-width: 0;
-        max-width: 26rem;
-        height: 2.25rem;
         margin-inline: var(--gw-space-4) auto;
-        padding: 0 var(--gw-space-2) 0 var(--gw-space-3);
-        font: inherit;
-        color: var(--gw-color-text-primary);
-        text-align: start;
-        cursor: pointer;
-        background: var(--gw-color-surface-lower);
-        border: 1px solid var(--gw-color-border-normal);
-        border-radius: var(--gw-radius-m);
-        transition: border-color var(--gw-motion-fast) var(--gw-motion-easing);
-      }
-
-      .jump:hover {
-        border-color: var(--gw-color-border-loud);
-      }
-
-      .jump .current {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      /* Phones rarely have a keyboard, and the page name needs the room */
-      @media (width < 40rem) {
-        .jump kbd {
-          display: none;
-        }
       }
 
       /* The connection's status as a dot, sized like the icon buttons
@@ -223,7 +240,7 @@ export class SbApp extends LitElement {
       }
 
       @media (max-width: 64rem) {
-        .jump {
+        gw-command-button {
           margin-inline-start: 0;
         }
       }
@@ -248,17 +265,17 @@ export class SbApp extends LitElement {
 
   readonly #data = new AtomController(this, () => latestModuleData);
 
-  @query(".commands") private commands?: GwCommandMenu;
+  @state() private query = "";
 
   /** The last page counted towards the app's shortcuts, so each visit counts once. */
   #visited: string | undefined;
 
-  #openCommands = () => {
-    this.commands?.show();
+  #onPick = (event: CustomEvent<{ readonly value: string }>) => {
+    runCommand(event.detail.value);
   };
 
-  #onJump = (event: CustomEvent<{ readonly value: string }>) => {
-    navigate(event.detail.value);
+  #onSearch = (event: CustomEvent<{ readonly query: string }>) => {
+    this.query = event.detail.query;
   };
 
   /**
@@ -346,6 +363,24 @@ export class SbApp extends LitElement {
 
     const active = jumpItems.find((item) => item.matches(location));
 
+    const modules = this.#data.value;
+    const { host, port } = this.#settings.value;
+
+    const data = {
+      pages: searchPages,
+      modules,
+      address: inApp ? undefined : `${host}:${port}`,
+      inApp,
+      themes: themeList,
+    };
+
+    const options = [
+      ...linkOptions(this.query, data, searchLinks),
+      ...searchOptions(data, searchLinks, active?.id),
+    ];
+
+    const needsYou = needsYouCount(modules);
+
     return html`
       <div class="banners">
         <!-- A page from another version than the backend's, such as one the
@@ -375,25 +410,37 @@ export class SbApp extends LitElement {
           />
           <span>System Bridge</span>
         </a>
-        <button
+        <gw-command-button
           slot="actions"
-          class="jump"
-          type="button"
-          aria-haspopup="dialog"
-          @click=${this.#openCommands}
+          menu="commands"
+          label=${active?.label ?? "Go to…"}
+          icon=${active?.icon ?? nothing}
+          >${
+            needsYou === 0
+              ? nothing
+              : html`<gw-chip
+                  size="xs"
+                  tone="danger"
+                  title=${
+                    needsYou === 1
+                      ? "1 thing needs you"
+                      : `${needsYou} things need you`
+                  }
+                  >${needsYou}</gw-chip
+                >`
+          }</gw-command-button
         >
-          ${icon(active?.icon ?? mdiMagnify)}
-          <span class="current">${active?.label ?? "Go to…"}</span>
-          <kbd>${navigator.userAgent.includes("Mac") ? "⌘ K" : "Ctrl K"}</kbd>
-        </button>
         <gw-command-menu
           slot="actions"
-          class="commands"
-          label="Go to page"
-          placeholder="Search pages"
-          .options=${jumpOptions}
-          value=${active?.href ?? ""}
-          @pick=${this.#onJump}
+          id="commands"
+          label="Go to"
+          placeholder="Search pages, devices, processes and actions"
+          history-key="system-bridge"
+          .options=${options}
+          .chips=${searchChips}
+          value=${active === undefined ? "" : `go:${active.href}`}
+          @pick=${this.#onPick}
+          @search=${this.#onSearch}
         ></gw-command-menu>
         ${this.#renderBusy()}
         <span slot="actions">${this.#renderStatus()}</span>

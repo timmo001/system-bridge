@@ -104,6 +104,25 @@ const modes: readonly ThemeMode[] = ["auto", "light", "dark", "darker"];
 /** Offers the phone's dynamic colour, inside the Android app. */
 export const setAndroidTheme = page.setAndroidTheme;
 
+/** The themes offered, by id and full name, for the command menu. */
+export const themeList: readonly {
+  readonly id: string;
+  readonly label: string;
+}[] = themeChoices.map(({ id, name, group }) => ({
+  id,
+  label: group === undefined ? name : `${group} ${name}`,
+}));
+
+/** Uses the theme `id`, as picking it in the theme picker does. */
+export const setTheme = (id: string) => page.setTheme(id);
+
+/** Switches to `mode`, if it's one the theme picker offers. */
+export const setThemeMode = (mode: string) => {
+  const known = modes.find((candidate) => candidate === mode);
+
+  if (known !== undefined) page.setMode(known);
+};
+
 const choices = (custom: string | null, android: ThemeChoice | null) => [
   ...themeChoices.map(({ id, name, group }) => ({
     value: id,
