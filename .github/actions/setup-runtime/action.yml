@@ -15,7 +15,7 @@ runs:
     # Rerunning mise-action on Windows fails when it self-updates the locked mise.exe.
     - name: Set up mise
       if: env.SYSTEM_BRIDGE_RUNTIME_READY != 'true'
-      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       with:
         # CI container images already ship the tools in /mise
         cache: ${{ job.container.id == '' }}
