@@ -65,7 +65,8 @@ sources:
     follow: feed
     look:
       - Changes to the session manager's linking policy for camera and audio streams that data/module/cameras and data/module/system rely on. capture_linux.go starts gst-launch-1.0 pipewiresrc target-object=<node.name> with caps so WirePlumber links a camera another app is already streaming, and system_linux.go reads the links and their media.role through pw-dump
-      - The release notes are the NEWS.rst of each tag in the PipeWire/wireplumber GitHub mirror
+      - Changes to the camera nodes WirePlumber's V4L2 and libcamera monitors create (one per physical camera, which can lack api.v4l2.path, and none while the logind session is inactive) and to its permission manager (config, flatpak, snap, portal, default) that decides whether a client may see or link them. System Bridge's own capture runs unsandboxed, but .scripts/linux/dev.timmo.system-bridge.yml gives the Flatpak build only the PulseAudio socket, so check any change to that against these permissions
+      - The release notes are the NEWS.rst of each tag in the PipeWire/wireplumber GitHub mirror. The file on master can lag a new tag, so read it at the tag, such as raw.githubusercontent.com/PipeWire/wireplumber/0.5.20/NEWS.rst
   - name: PulseAudio
     links:
       - https://github.com/pulseaudio/pulseaudio/tags.atom
@@ -91,4 +92,5 @@ sources:
       - https://contributors.home-assistant.io/blog/rss.xml
     look:
       - Integration and entity API changes the system_bridge integration and the Python connector need to follow, such as the coordinator's UpdateFailed, the device registry (DeviceInfo, child devices), config flows and config entry functions
+      - Repair issue and diagnostics changes for homeassistant/components/system_bridge (issue.py, the unsupported_version issue in __init__.py and diagnostics.py's TO_REDACT). Its issues aren't persistent, so ISSUE_KEYS_TO_REDACT only matters if one becomes persistent or carries the host
       - New entity platforms, features or dashboard strategy changes the Home Assistant client in client/home-assistant could use, such as window.customStrategies, getStubConfig, getConfigElement and the Marketplace's ZIP and hacs.json handling
