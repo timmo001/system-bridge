@@ -30,7 +30,7 @@ require (
 	github.com/jezek/xgb v1.3.1
 	github.com/mdlayher/wifi v0.10.0
 	github.com/miekg/dns v1.1.74
-	github.com/modelcontextprotocol/go-sdk v1.9.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/moutend/go-wca v0.3.0
 	github.com/phsym/console-slog v0.3.1
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
