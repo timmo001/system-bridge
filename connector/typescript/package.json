@@ -55,11 +55,11 @@
   },
   "devDependencies": {
     "@effect/tsgo": "0.76.0",
-    "@oxlint/plugins": "1.96.0",
+    "@oxlint/plugins": "1.97.0",
     "@timmo001/oxlint-rules": "0.7.1",
     "@types/bun": "1.4.5",
     "effect": "4.2.1",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.10.2",
     "typescript": "7.0.2"
