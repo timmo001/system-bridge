@@ -47,7 +47,13 @@ object Push {
       main.post {
         if (key == null) return@post done("default")
 
-        prefs(activity).edit().putString(service, params.toString()).apply()
+        // Subscribing again keeps the endpoint until the new one arrives, so
+        // `state` stays subscribed meanwhile and `unsubscribe` can still reach
+        // the service
+        val endpoint = saved(activity, service)?.optString("endpoint")?.ifEmpty { null }
+        val record = JSONObject(params.toString()).apply { endpoint?.let { put("endpoint", it) } }
+
+        prefs(activity).edit().putString(service, record.toString()).apply()
         waiting[service] = done
         UnifiedPush.tryUseCurrentOrDefaultDistributor(activity) { found ->
           // No distributor app on the phone: use the one embedded in the app
