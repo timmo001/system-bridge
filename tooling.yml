@@ -48,8 +48,8 @@ tools:
     reviewed: v26.04
     review: Check the keyboard layouts in data/module/desktop/keyboard_compositor_linux.go, which use niri's IPC through NIRI_SOCKET or niri.*.sock, the KeyboardLayouts request and its names and current_idx, the SwitchLayout action with an Index, and the EventStream's KeyboardLayoutsChanged and KeyboardLayoutSwitched events, against changed requests, actions, replies and events.
   - repo: microsoft/winget-cli
-    reviewed: v1.29.380
-    review: Check the Windows package update count in data/module/system/updates_windows.go, which runs winget upgrade --accept-source-agreements --disable-interactivity, counts the rows of its first table in wingetTableRows, and takes exit code 0x8A150014 (APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND) as no updates, against changed flags, table layout, progress output and exit codes.
+    reviewed: v1.30.320
+    review: Check the Windows package update count in data/module/system/updates_windows.go, which runs winget upgrade --accept-source-agreements --disable-interactivity, reads the rows of its first table in wingetUpdates in data/module/system/winget.go, and takes exit code 0x8A150014 (APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND) as no updates, against changed flags, table layout, progress output and exit codes.
 sources:
   - name: PipeWire
     links:
