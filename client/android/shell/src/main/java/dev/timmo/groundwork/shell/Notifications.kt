@@ -1,9 +1,9 @@
 /**
  * The shell's notification channels, the `notify` request and pushes: a
  * Notice from the view or a `PushPayload` becomes a system notification that
- * opens its link on a tap, and its actions' on their buttons, and ongoing
- * work becomes a Live Update on Android
- * 16 and a plain ongoing notification below it.
+ * opens its link on a tap, and its actions' on their buttons, with its
+ * picture shown large once fetched, and ongoing work becomes a Live Update
+ * on Android 16 and a plain ongoing notification below it.
  */
 package dev.timmo.groundwork.shell
 
@@ -15,10 +15,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
+import android.webkit.CookieManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 import org.json.JSONObject
 
 class Notifications(private val context: Context, private val config: ShellConfig) {
@@ -64,26 +70,95 @@ class Notifications(private val context: Context, private val config: ShellConfi
       tag = notice.optString("tag").ifEmpty { null },
       link = notice.optString("link").ifEmpty { null },
       silent = false,
-    )
+    ) != null
 
   /**
    * Shows a push's `PushPayload`: its ongoing work when it has some,
    * otherwise a notification. False when it isn't a payload or can't show.
+   * `service` is the base URL the push came from, which a relative `image`
+   * resolves against; it falls back to `config.url`.
+   *
+   * A notification with an `image` shows at once, then gains the picture
+   * once it's fetched, with the WebView's cookies and the subscription's
+   * headers so it can sit behind the service's sign-in.
    */
-  fun showPush(payload: JSONObject): Boolean {
+  fun showPush(payload: JSONObject, service: String? = null): Boolean {
     val title = payload.optString("title").ifEmpty { return false }
     val link = payload.optString("link").ifEmpty { null }
 
     payload.optJSONObject("ongoing")?.let { return showOngoing(title, it, link) }
 
-    return post(
-      heading = title,
-      body = payload.optString("body").ifEmpty { null },
-      tag = payload.optString("tag").ifEmpty { null },
-      link = link,
-      silent = payload.optString("level") == "passive",
-      actions = actionsOf(payload),
-    )
+    val body = payload.optString("body").ifEmpty { null }
+    val tag = payload.optString("tag").ifEmpty { null }
+    val silent = payload.optString("level") == "passive"
+    val actions = actionsOf(payload)
+    val id = post(title, body, tag, link, silent, actions) ?: return false
+    val image = imageUrl(payload.optString("image"), service) ?: return true
+
+    pictures.execute {
+      val picture = fetchPicture(image, service) ?: return@execute
+
+      // Don't bring back a notification the person already swiped away
+      val showing =
+        context.getSystemService(NotificationManager::class.java).activeNotifications.any {
+          it.tag == tag && it.id == id
+        }
+
+      if (showing) post(title, body, tag, link, silent, actions, picture, id)
+    }
+
+    return true
+  }
+
+  /** The payload's `image` as a full URL, or null when it has none or nothing to resolve it against. */
+  private fun imageUrl(image: String, service: String?): String? {
+    if (image.isEmpty()) return null
+
+    val base = service ?: config.url
+
+    return runCatching { if (base == null) URL(image) else URL(URL(base), image) }.getOrNull()?.toString()
+  }
+
+  /** Downloads a picture, scaled down to fit a notification, or null on any failure. */
+  private fun fetchPicture(url: String, service: String?): Bitmap? =
+    runCatching {
+        val connection = URL(url).openConnection() as HttpURLConnection
+
+        try {
+          connection.connectTimeout = 10_000
+          connection.readTimeout = 10_000
+
+          service?.let { Push.headers(context, it) }?.let { headers ->
+            headers.keys().forEach { connection.setRequestProperty(it, headers.getString(it)) }
+          }
+
+          // The WebView's cookies are fresher than any saved with the subscription
+          runCatching { CookieManager.getInstance().getCookie(url) }
+            .getOrNull()
+            ?.let { connection.setRequestProperty("Cookie", it) }
+
+          if (connection.responseCode !in 200..299) return@runCatching null
+
+          decodePicture(connection.inputStream.use { it.readBytes() })
+        } finally {
+          connection.disconnect()
+        }
+      }
+      .getOrNull()
+
+  /** Decodes a picture at no more than [PICTURE_WIDTH] wide, keeping the notification's parcel small. */
+  private fun decodePicture(bytes: ByteArray): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+
+    if (bounds.outWidth <= 0) return null
+
+    var sample = 1
+
+    while (bounds.outWidth / (sample * 2) >= PICTURE_WIDTH) sample *= 2
+
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
   }
 
   /** A payload's `actions`, each a button's title and the page it opens. */
@@ -159,10 +234,13 @@ class Notifications(private val context: Context, private val config: ShellConfi
     link: String?,
     silent: Boolean,
     actions: List<Pair<String, String>> = emptyList(),
-  ): Boolean {
-    if (!allowed || heading.isEmpty()) return false
+    picture: Bitmap? = null,
+    id: Int? = null,
+  ): Int? {
+    if (!allowed || heading.isEmpty()) return null
 
     val key = tag ?: heading
+    val number = id ?: if (tag == null) nextId++ else 0
 
     val notification =
       NotificationCompat.Builder(context, CHANNEL_NOTICES)
@@ -177,14 +255,23 @@ class Notifications(private val context: Context, private val config: ShellConfi
             addAction(0, title, tapIntent(page, "$key#$index"))
           }
         }
+        .apply {
+          // Its first post already made a sound, so adding the picture stays quiet
+          picture?.let {
+            setLargeIcon(it)
+            setStyle(NotificationCompat.BigPictureStyle().bigPicture(it).bigLargeIcon(null as Bitmap?))
+            setOnlyAlertOnce(true)
+            setSilent(true)
+          }
+        }
         .setAutoCancel(true)
-        .setSilent(silent)
+        .apply { if (picture == null) setSilent(silent) }
         .build()
 
     @Suppress("MissingPermission")
-    NotificationManagerCompat.from(context).notify(tag, if (tag == null) nextId++ else 0, notification)
+    NotificationManagerCompat.from(context).notify(tag, number, notification)
 
-    return true
+    return number
   }
 
   /** Opens the app's launcher activity, at `link` when there is one. */
@@ -211,6 +298,8 @@ class Notifications(private val context: Context, private val config: ShellConfi
     const val CHANNEL_ONGOING = "groundwork.ongoing"
 
     private const val ONGOING_TAG = "groundwork.ongoing."
+    private const val PICTURE_WIDTH = 1024
     private var nextId = 1
+    private val pictures = Executors.newSingleThreadExecutor()
   }
 }

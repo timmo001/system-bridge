@@ -52,13 +52,13 @@
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/Notifications.kt": {
       "item": "android-shell",
-      "sha": "29f12fd15c966d7f7d2f2f81037513dbf1e7bfee",
-      "hash": "957189db2f3a99d1628c235938fc4d121e68b9b9dbd951d5cc66725dd888fe63"
+      "sha": "881d9b9b3a2410aadb104c04f23b28a3bc802c1f",
+      "hash": "a55b6f27a0e1ede1e407d7227b78e90161a42563074bd03b5aecc2eaa22b081e"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/Push.kt": {
       "item": "android-shell",
-      "sha": "4dc3e278d686a7619ed217a07bc877b662e1414a",
-      "hash": "ea2c4dd77a46cbc3639f5a0c017c2337cbf25ee0638ba9978c8c523bcb422fa9"
+      "sha": "881d9b9b3a2410aadb104c04f23b28a3bc802c1f",
+      "hash": "221a2be958e8294235320b33f2d860f9e3efb51e7301682f55d387f77193d64f"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ScanActivity.kt": {
       "item": "android-shell",

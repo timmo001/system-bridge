@@ -109,6 +109,9 @@ object Push {
     }
   }
 
+  /** The headers a service's subscription was made with, such as its sign-in, or null when it has none. */
+  fun headers(context: Context, service: String): JSONObject? = saved(context, service)?.optJSONObject("headers")
+
   internal fun onFailed(service: String) = finish(service, "default")
 
   internal fun onUnregistered(context: Context, service: String) {
@@ -183,7 +186,7 @@ open class ShellPushService : PushService() {
 
     val payload = runCatching { JSONObject(message.content.decodeToString()) }.getOrNull() ?: return
 
-    Notifications(this, ShellConfig.load(this)).showPush(payload)
+    Notifications(this, ShellConfig.load(this)).showPush(payload, instance)
   }
 
   override fun onRegistrationFailed(reason: FailedReason, instance: String) = Push.onFailed(instance)
