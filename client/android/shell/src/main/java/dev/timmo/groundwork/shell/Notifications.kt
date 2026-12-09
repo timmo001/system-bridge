@@ -1,7 +1,8 @@
 /**
  * The shell's notification channels, the `notify` request and pushes: a
  * Notice from the view or a `PushPayload` becomes a system notification that
- * opens its link on a tap, and ongoing work becomes a Live Update on Android
+ * opens its link on a tap, and its actions' on their buttons, and ongoing
+ * work becomes a Live Update on Android
  * 16 and a plain ongoing notification below it.
  */
 package dev.timmo.groundwork.shell
@@ -81,7 +82,21 @@ class Notifications(private val context: Context, private val config: ShellConfi
       tag = payload.optString("tag").ifEmpty { null },
       link = link,
       silent = payload.optString("level") == "passive",
+      actions = actionsOf(payload),
     )
+  }
+
+  /** A payload's `actions`, each a button's title and the page it opens. */
+  private fun actionsOf(payload: JSONObject): List<Pair<String, String>> {
+    val actions = payload.optJSONArray("actions") ?: return emptyList()
+
+    return (0 until actions.length()).mapNotNull { index ->
+      val action = actions.optJSONObject(index) ?: return@mapNotNull null
+      val title = action.optString("title").ifEmpty { return@mapNotNull null }
+      val link = action.optString("link").ifEmpty { return@mapNotNull null }
+
+      title to link
+    }
   }
 
   /**
@@ -137,8 +152,17 @@ class Notifications(private val context: Context, private val config: ShellConfi
     return true
   }
 
-  private fun post(heading: String, body: String?, tag: String?, link: String?, silent: Boolean): Boolean {
+  private fun post(
+    heading: String,
+    body: String?,
+    tag: String?,
+    link: String?,
+    silent: Boolean,
+    actions: List<Pair<String, String>> = emptyList(),
+  ): Boolean {
     if (!allowed || heading.isEmpty()) return false
+
+    val key = tag ?: heading
 
     val notification =
       NotificationCompat.Builder(context, CHANNEL_NOTICES)
@@ -146,7 +170,13 @@ class Notifications(private val context: Context, private val config: ShellConfi
         .setColor(accent)
         .setContentTitle(heading)
         .apply { body?.let(::setContentText) }
-        .setContentIntent(tapIntent(link, tag ?: heading))
+        .setContentIntent(tapIntent(link, key))
+        .apply {
+          // Android shows the first three
+          actions.take(3).forEachIndexed { index, (title, page) ->
+            addAction(0, title, tapIntent(page, "$key#$index"))
+          }
+        }
         .setAutoCancel(true)
         .setSilent(silent)
         .build()
