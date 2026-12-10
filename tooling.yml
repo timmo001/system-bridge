@@ -66,7 +66,7 @@ sources:
     look:
       - Changes to the session manager's linking policy for camera and audio streams that data/module/cameras and data/module/system rely on. capture_linux.go starts gst-launch-1.0 pipewiresrc target-object=<node.name> with caps so WirePlumber links a camera another app is already streaming, and system_linux.go reads the links and their media.role through pw-dump
       - Changes to the camera nodes WirePlumber's V4L2 and libcamera monitors create (one per physical camera, which can lack api.v4l2.path, and none while the logind session is inactive) and to its permission manager (config, flatpak, snap, portal, default) that decides whether a client may see or link them. System Bridge's own capture runs unsandboxed, but .scripts/linux/dev.timmo.system-bridge.yml gives the Flatpak build only the PulseAudio socket, so check any change to that against these permissions
-      - The release notes are the NEWS.rst of each tag in the PipeWire/wireplumber GitHub mirror. The file on master can lag a new tag, so read it at the tag, such as raw.githubusercontent.com/PipeWire/wireplumber/0.5.20/NEWS.rst
+      - The release notes are the NEWS.rst of each tag in the PipeWire/wireplumber GitHub mirror. The file on master can lag a new tag, so read it at the tag, such as raw.githubusercontent.com/PipeWire/wireplumber/0.5.21/NEWS.rst, where the newest release comes first and older ones sit under "Past releases"
   - name: PulseAudio
     links:
       - https://github.com/pulseaudio/pulseaudio/tags.atom
