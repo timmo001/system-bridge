@@ -42,6 +42,10 @@ For Home Assistant rendering or picker work, load both `lit-rendering` and `home
 - Handle child `spawn` and `error` events, and treat null or unknown exit codes as failures.
 - Reject contradictory or malformed CLI and configuration values with a positive grammar rather than permissive suffix checks.
 
+### Pull Request Descriptions
+
+- Never add a **UX review requested** section to a pull request description, and don't flag one as missing in a review, even where `ha-frontend-component-records` or `ha-frontend-ux-readiness` ask for it. This overrides those skills. The rest of them still applies, such as marking undecided statements `[open]` in a component record.
+
 ### Test Boundaries
 
 - Apply `testing` alongside `ha-frontend-testing`.

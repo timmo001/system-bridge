@@ -40,10 +40,10 @@
       "sourceType": "github"
     },
     "home-assistant-frontend": {
-      "commit": "4b26e5f7c3c4a9710ef0af7a39af6be63d445748",
-      "computedHash": "ef54fd6fc7d0dbf33e5cc19acec6ea925dac4198fd5a3b90a564f1bb637b2c6d",
+      "commit": "b51b864e686d3688a371b360976918d8d00e8b6f",
+      "computedHash": "b42d89579be08d77a1703ad49397f3128439e0fd8f4cd5d3eb4db931bca95828",
       "installMode": "copy",
-      "ref": "4b26e5f7c3c4a9710ef0af7a39af6be63d445748",
+      "ref": "b51b864e686d3688a371b360976918d8d00e8b6f",
       "skillPath": "home-assistant-frontend/SKILL.md",
       "source": "timmo001/skills",
       "sourceType": "github"
