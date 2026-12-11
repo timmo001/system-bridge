@@ -509,6 +509,25 @@ jobs:
       release-tag: ${{ github.event.release.tag_name }}
       package-name: system-bridge
 
+  # The signed APT and RPM repositories at packages.timmo.dev, published by
+  # timmo001/arch-repo
+  publish-linux-packages-stable:
+    name: Publish deb and rpm (system-bridge)
+    if: github.event_name == 'release' && github.event.action == 'published' && github.event.release.prerelease == false
+    needs:
+      - build-linux
+      - package-linux
+    permissions:
+      contents: read
+    # yamllint disable-line rule:comments
+    uses: timmo001/workflows/.github/workflows/publish-linux-packages.yml@95b27068f7fb522e9cf6055f2edb0a21e74b918c # 20261211.0
+    with:
+      package-name: system-bridge
+      deb-artifact-name: system-bridge-linux-packages-deb-${{ needs.build-linux.outputs.version }}
+      rpm-artifact-name: system-bridge-linux-packages-rpm-${{ needs.build-linux.outputs.version }}
+    secrets:
+      ARCH_REPO_DISPATCH_TOKEN: ${{ secrets.ARCH_REPO_DISPATCH_TOKEN }}
+
   update-aur-stable:
     name: Update AUR (system-bridge)
     if: github.event_name == 'release' && github.event.action == 'published' && github.event.release.prerelease == false
