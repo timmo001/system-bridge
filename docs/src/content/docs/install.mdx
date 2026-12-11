@@ -29,9 +29,10 @@ Install the package that matches your distribution's package manager, or use mis
 <Tabs syncKey="distro">
 <Tab title="Arch Linux">
 
-Install from the `timmo` pacman repository, which has ready-built, signed packages, or build from the AUR.
+Install from the `timmo` pacman repository, which has ready-built, signed packages, build from the AUR, or install a release.
 
-**From the pacman repository**
+<Tabs syncKey="source">
+<Tab title="Repository">
 
 Add its signing key, check the fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`, then trust it:
 
@@ -64,7 +65,8 @@ sudo pacman -Syu system-bridge-git
 
 `pacman -Syu` keeps it up to date with the rest of your system. These are unofficial packages, not supported by Arch Linux.
 
-**From the AUR**
+</Tab>
+<Tab title="AUR">
 
 The same packages build from source with an AUR helper such as [yay](https://github.com/Jguer/yay). For the latest stable release, use the [system-bridge](https://aur.archlinux.org/packages/system-bridge) package:
 
@@ -78,7 +80,8 @@ For the development branch, use the [system-bridge-git](https://aur.archlinux.or
 yay -S system-bridge-git
 ```
 
-**From a release**
+</Tab>
+<Tab title="Release">
 
 Install the `.pkg.tar.zst` from the releases page or downloaded workflow asset directly:
 
@@ -87,11 +90,15 @@ sudo pacman -U system-bridge-*-x86_64.pkg.tar.zst
 ```
 
 </Tab>
+</Tabs>
+
+</Tab>
 <Tab title="Debian / Ubuntu">
 
 Install from the `timmo` APT repository, which has ready-built, signed packages of the latest stable release, or install the `.deb` from a release.
 
-**From the APT repository**
+<Tabs syncKey="source">
+<Tab title="Repository">
 
 Add its signing key, check the fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`, then add the repository:
 
@@ -111,7 +118,8 @@ sudo apt install system-bridge
 
 `sudo apt upgrade` keeps it up to date with the rest of your packages.
 
-**From a release**
+</Tab>
+<Tab title="Release">
 
 Install the `.deb` asset with `apt` so dependencies are resolved automatically:
 
@@ -126,11 +134,15 @@ sudo dpkg -i system-bridge_<version>_<arch>.deb
 ```
 
 </Tab>
+</Tabs>
+
+</Tab>
 <Tab title="Fedora / RHEL">
 
 Install from the `timmo` RPM repository, which has ready-built, signed packages of the latest stable release, or install the `.rpm` from a release. The repository's key is ed25519, which RHEL 8 can't check, so install from a release there.
 
-**From the RPM repository**
+<Tabs syncKey="source">
+<Tab title="Repository">
 
 Add the repository, then install `system-bridge`. The first install asks you to import the signing key: check its fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`.
 
@@ -141,7 +153,8 @@ sudo dnf install system-bridge
 
 Later upgrades come with `sudo dnf upgrade`, like any other package.
 
-**From a release**
+</Tab>
+<Tab title="Release">
 
 Install the `.rpm` asset with `dnf`:
 
@@ -154,6 +167,9 @@ You can also install it straight from the release:
 ```bash
 sudo dnf install https://github.com/timmo001/system-bridge/releases/download/<version>/system-bridge-<version>-1.x86_64.rpm
 ```
+
+</Tab>
+</Tabs>
 
 </Tab>
 <Tab title="Flatpak">
