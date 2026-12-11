@@ -1,0 +1,126 @@
+---
+# Publishes the latest stable RPM to a DNF/YUM repository on GitHub Pages.
+# After the first successful run, enable Pages for this repository: Settings >
+# Pages > Build and deployment > Deploy from a branch > gh-pages / root.
+name: Publish Fedora Pages repository
+
+# yamllint disable-line rule:truthy
+on:
+  workflow_run:
+    workflows:
+      - Build and package application
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: Stable release tag to publish, such as 5.32.1
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-fedora-pages-repo
+  cancel-in-progress: false
+
+jobs:
+  publish-fedora-pages-repo:
+    name: Publish Fedora Pages yum repository
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'release'
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: >-
+            ${{
+              github.event_name == 'workflow_dispatch' && 'dev' ||
+              github.event.workflow_run.head_sha
+            }}
+
+      - name: Resolve release tag
+        id: release_tag
+        shell: bash
+        env:
+          DISPATCH_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release-tag || '' }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+        run: |
+          if [[ -n "${DISPATCH_TAG}" ]]; then
+            echo "tag=${DISPATCH_TAG}" >>"${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          git fetch --tags --force origin
+          mapfile -t tags < <(git tag --points-at "${HEAD_SHA}")
+          if ((${#tags[@]} == 0)); then
+            echo "::error::No tag points at ${HEAD_SHA}"
+            exit 1
+          fi
+          if ((${#tags[@]} > 1)); then
+            echo "::warning::Multiple tags at ${HEAD_SHA}; using ${tags[0]}"
+          fi
+          echo "tag=${tags[0]}" >>"${GITHUB_OUTPUT}"
+
+      - name: Check prerelease status
+        id: prerelease
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          prerelease="$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)"
+          echo "prerelease=${prerelease}" >>"${GITHUB_OUTPUT}"
+
+      - name: Download RPM from release
+        if: >-
+          github.event_name == 'workflow_dispatch' ||
+          steps.prerelease.outputs.prerelease == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/rpm"
+          gh release download "$TAG" -p 'system-bridge-*.rpm' -D "${RUNNER_TEMP}/rpm"
+
+      - name: Install createrepo_c
+        if: >-
+          github.event_name == 'workflow_dispatch' ||
+          steps.prerelease.outputs.prerelease == 'false'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y createrepo-c
+
+      - name: Build Pages repository tree
+        if: >-
+          github.event_name == 'workflow_dispatch' ||
+          steps.prerelease.outputs.prerelease == 'false'
+        env:
+          PAGES_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          chmod +x .github/scripts/bash/publish-fedora-pages-repo.sh
+          .github/scripts/bash/publish-fedora-pages-repo.sh \
+            "${RUNNER_TEMP}/rpm" \
+            "${PAGES_BASE_URL}" \
+            "${RUNNER_TEMP}/pages" \
+            "${TAG}"
+
+      - name: Push gh-pages branch
+        if: >-
+          github.event_name == 'workflow_dispatch' ||
+          steps.prerelease.outputs.prerelease == 'false'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          chmod +x .github/scripts/bash/publish-fedora-pages-git.sh
+          .github/scripts/bash/publish-fedora-pages-git.sh \
+            "${RUNNER_TEMP}/pages" \
+            "rpm: ${TAG}"

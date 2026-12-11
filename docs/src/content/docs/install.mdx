@@ -104,10 +104,32 @@ sudo dpkg -i system-bridge_<version>_<arch>.deb
 </Tab>
 <Tab title="Fedora / RHEL">
 
+Each stable release also updates a DNF/YUM repository on GitHub Pages. It holds only the latest stable RPM, so `dnf upgrade` keeps System Bridge current with the rest of your packages.
+
+**From the GitHub Pages repository**
+
+Enable the repository once, then install:
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/system-bridge.repo \
+  https://timmo001.github.io/system-bridge/system-bridge.repo
+sudo dnf install system-bridge
+```
+
+Later upgrades use `sudo dnf upgrade` like any other package. The repository file sets `metadata_expire=1h`, so DNF picks up a new release within about an hour of it being published.
+
+**From a release**
+
 Install the `.rpm` asset with `dnf`:
 
 ```bash
 sudo dnf install ./system-bridge-<version>.<arch>.rpm
+```
+
+You can also install from the release URL:
+
+```bash
+sudo dnf install https://github.com/timmo001/system-bridge/releases/download/<version>/system-bridge-<version>-1.x86_64.rpm
 ```
 
 </Tab>
@@ -257,7 +279,7 @@ Please do not submit feedback or bug reports for macOS, as it is not supported. 
 
 ## Updating
 
-On Linux, System Bridge restarts itself within a minute of a package update replacing it, so the new version runs without you restarting it. Flatpak keeps running the version it started with, so restart System Bridge after updating it there.
+On Linux, System Bridge restarts itself within a minute of a package update replacing it, so the new version runs without you restarting it. The same applies to the Fedora GitHub Pages repository when you upgrade with `dnf`. Flatpak keeps running the version it started with, so restart System Bridge after updating it there.
 
 The same goes for replacing the Linux executable from an archive by hand. mise installs each version to its own folder instead, so restart System Bridge after `mise upgrade`, and after updating from the Windows archive.
 

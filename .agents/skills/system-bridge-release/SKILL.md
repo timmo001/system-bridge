@@ -68,6 +68,7 @@ To fix notes after publishing, `gh release edit <version> --notes-file notes.md`
 All of this comes from the `release` jobs in `build-and-package-application.yml`:
 
 - **Release assets**: the deb, rpm, Flatpak, Windows installer and the Linux and Windows archives that mise installs, with a sigstore bundle (`update-release`)
+- **Fedora GitHub Pages**: the latest stable rpm republished to the `gh-pages` branch for DNF (`publish-fedora-pages-repo.yml`, after **Build and package application** on a stable release). Turn on **Pages** for the repository once: deploy from the `gh-pages` branch at `/`. Republish by hand with the workflow's `release-tag` input
 - **Arch**: the `system-bridge` package (epoch `2:`), built and attached to the release with its own sigstore bundle, then dispatched to `timmo001/arch-repo` for the signed `timmo` pacman repository (`build-arch-package-stable`, `attach-arch-package-stable`)
 - **AUR**: `system-bridge` (`update-aur-stable`)
 - **PyPI**: `systembridgeconnector`, built from `connector/python` with the tag as its version (`build-connector-python`, `publish-connector-python`)
