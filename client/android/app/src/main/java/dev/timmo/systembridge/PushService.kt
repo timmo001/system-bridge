@@ -22,6 +22,13 @@ import dev.timmo.groundwork.shell.ShellPushService
 import org.json.JSONObject
 import org.unifiedpush.android.connector.data.PushMessage
 
+/**
+ * A push tag belonging to one computer. Notification ids start at 1 on every
+ * computer, so the tag a computer sends, such as `notification-1`, would
+ * otherwise be the same notification on the phone for every computer.
+ */
+internal fun pushTag(serverId: String, tag: String) = "$serverId:$tag"
+
 class PushService : ShellPushService() {
   override fun onMessage(message: PushMessage, instance: String) {
     val payload = runCatching { JSONObject(message.content.decodeToString()) }.getOrNull()
@@ -48,9 +55,13 @@ class PushService : ShellPushService() {
       return
     }
 
-    // The notification closed on the computer, so it goes from here too
+    // The notification closed on the computer, so it goes from here too.
+    // Cancel the scoped tag, and the unscoped one a notification shown
+    // before tags were scoped per computer still uses.
     payload.optString("dismiss").ifEmpty { null }?.let { tag ->
-      NotificationManagerCompat.from(this).cancel(tag, 0)
+      val manager = NotificationManagerCompat.from(this)
+      manager.cancel(pushTag(server.id, tag), 0)
+      manager.cancel(tag, 0)
       return
     }
 
@@ -62,7 +73,12 @@ class PushService : ShellPushService() {
     fun show(context: Context, server: Server, payload: JSONObject) {
       val notices = Notifications(context, ShellConfig.load(context))
       val title = payload.optString("title").ifEmpty { return }
-      val tag = payload.optString("tag").ifEmpty { "${server.id}:$title" }
+      // A computer's own tag, such as notification-1, is only unique on that
+      // computer. Two paired computers would otherwise replace each other's
+      // notifications, and dismissing one would clear the other.
+      val tag =
+        payload.optString("tag").ifEmpty { null }?.let { pushTag(server.id, it) }
+          ?: "${server.id}:$title"
 
       if (
         !notices.allowed ||
