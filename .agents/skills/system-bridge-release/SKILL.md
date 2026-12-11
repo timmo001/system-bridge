@@ -68,8 +68,8 @@ To fix notes after publishing, `gh release edit <version> --notes-file notes.md`
 All of this comes from the `release` jobs in `build-and-package-application.yml`:
 
 - **Release assets**: the deb, rpm, Flatpak, Windows installer and the Linux and Windows archives that mise installs, with a sigstore bundle (`update-release`)
-- **Arch**: the `system-bridge` package (epoch `2:`), built and attached to the release with its own sigstore bundle, then dispatched to `timmo001/arch-repo` for the signed `timmo` pacman repository (`build-arch-package-stable`, `attach-arch-package-stable`)
-- **APT and RPM**: the release's deb and rpm, dispatched to `timmo001/arch-repo` for the signed `timmo` APT and RPM repositories at `packages.timmo.dev/apt` and `packages.timmo.dev/rpm`, through the shared `publish-linux-packages.yml` (`publish-linux-packages-stable`)
+- **Arch**: the `system-bridge` package (epoch `2:`), built and attached to the release with its own sigstore bundle, then dispatched to `timmo001/packages` for the signed `timmo` pacman repository (`build-arch-package-stable`, `attach-arch-package-stable`)
+- **APT and RPM**: the release's deb and rpm, dispatched to `timmo001/packages` for the signed `timmo` APT and RPM repositories at `packages.timmo.dev/apt` and `packages.timmo.dev/rpm`, through the shared `publish-linux-packages.yml` (`publish-linux-packages-stable`)
 - **AUR**: `system-bridge` (`update-aur-stable`)
 - **PyPI**: `systembridgeconnector`, built from `connector/python` with the tag as its version (`build-connector-python`, `publish-connector-python`)
 - **npm and JSR**: `@timmo001/effect-system-bridge`, from `connector/typescript` with the tag as its version, through the shared `timmo001/workflows` publish workflows (`publish-connector-typescript-npm`, `publish-connector-typescript-jsr`)
@@ -86,7 +86,7 @@ gh release view <version> -R timmo001/system-bridge --json assets -q '.assets[].
 curl -s https://pypi.org/pypi/systembridgeconnector/json | jq -r .info.version
 npm view @timmo001/effect-system-bridge version
 curl -s https://jsr.io/@timmo001/effect-system-bridge/meta.json | jq -r .latest
-gh run list -R timmo001/arch-repo --limit 4                         # "Publish system-bridge" dispatches: Arch, deb and rpm
+gh run list -R timmo001/packages --limit 4                          # "Publish system-bridge" dispatches: Arch, deb and rpm
 curl -s https://packages.timmo.dev/apt/dists/stable/main/binary-amd64/Packages | grep '^Version:'   # the two listed versions
 curl -s https://aur.archlinux.org/rpc/v5/info/system-bridge | jq -r '.results[0].Version'
 ```

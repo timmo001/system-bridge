@@ -510,7 +510,7 @@ jobs:
       package-name: system-bridge
 
   # The signed APT and RPM repositories at packages.timmo.dev, published by
-  # timmo001/arch-repo
+  # timmo001/packages
   publish-linux-packages-stable:
     name: Publish deb and rpm (system-bridge)
     if: github.event_name == 'release' && github.event.action == 'published' && github.event.release.prerelease == false
