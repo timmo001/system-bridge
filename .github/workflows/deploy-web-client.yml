@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: timmo001/workflows/.github/workflows/deploy-alchemy.yml@95b27068f7fb522e9cf6055f2edb0a21e74b918c # 20261211.0
+    uses: timmo001/workflows/.github/workflows/deploy-alchemy.yml@2be6b43084f8272f7f4e63eb46b0378c1ddbb598 # 20261211.1
     with:
       task: deploy:client:web
       smoke-check: |
