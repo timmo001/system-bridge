@@ -89,6 +89,30 @@ sudo pacman -U system-bridge-*-x86_64.pkg.tar.zst
 </Tab>
 <Tab title="Debian / Ubuntu">
 
+Install from the `timmo` APT repository, which has ready-built, signed packages of the latest stable release, or install the `.deb` from a release.
+
+**From the APT repository**
+
+Add its signing key, check the fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`, then add the repository:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/timmo.asc https://packages.timmo.dev/timmo-arch-repo.asc
+gpg --show-keys /etc/apt/keyrings/timmo.asc
+sudo curl -fsSL -o /etc/apt/sources.list.d/timmo.sources https://packages.timmo.dev/apt/timmo.sources
+```
+
+Then install `system-bridge`:
+
+```bash
+sudo apt update
+sudo apt install system-bridge
+```
+
+`sudo apt upgrade` keeps it up to date with the rest of your packages.
+
+**From a release**
+
 Install the `.deb` asset with `apt` so dependencies are resolved automatically:
 
 ```bash
@@ -104,10 +128,31 @@ sudo dpkg -i system-bridge_<version>_<arch>.deb
 </Tab>
 <Tab title="Fedora / RHEL">
 
+Install from the `timmo` RPM repository, which has ready-built, signed packages of the latest stable release, or install the `.rpm` from a release. The repository's key is ed25519, which RHEL 8 can't check, so install from a release there.
+
+**From the RPM repository**
+
+Add the repository, then install `system-bridge`. The first install asks you to import the signing key: check its fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`.
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/timmo.repo https://packages.timmo.dev/rpm/timmo.repo
+sudo dnf install system-bridge
+```
+
+Later upgrades come with `sudo dnf upgrade`, like any other package.
+
+**From a release**
+
 Install the `.rpm` asset with `dnf`:
 
 ```bash
 sudo dnf install ./system-bridge-<version>.<arch>.rpm
+```
+
+You can also install it straight from the release:
+
+```bash
+sudo dnf install https://github.com/timmo001/system-bridge/releases/download/<version>/system-bridge-<version>-1.x86_64.rpm
 ```
 
 </Tab>
