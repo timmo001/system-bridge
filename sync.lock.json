@@ -7,8 +7,8 @@
     },
     "omarchy-plugin/PanelFlickable.qml": {
       "item": "panel-flickable",
-      "sha": "0727fdc23d4e989cea6cf8b87d10b315cd659925",
-      "hash": "dd69137ac7d6cdbaf2aa7323eef6ba824fa75665009a2dc8f17a8d94a6c25023"
+      "sha": "10c53598908fa5f984020e581cb94df275139032",
+      "hash": "b073e6a296d7fa0ba50413ae5c67f07c030947179656e55d4ce99ed61142e5cd"
     },
     "omarchy-plugin/PanelHeader.qml": {
       "item": "panel-header",
