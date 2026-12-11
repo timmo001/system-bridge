@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   build:
-    uses: timmo001/workflows/.github/workflows/build-android.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
+    uses: timmo001/workflows/.github/workflows/build-android.yml@95b27068f7fb522e9cf6055f2edb0a21e74b918c # 20261211.0
     with:
       working-directory: client/android
       mise-install-args: bun android-sdk java gradle
@@ -59,7 +59,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.release-tag != '')
     permissions:
       contents: write
-    uses: timmo001/workflows/.github/workflows/publish-android-release.yml@ab8e8772a62449c23e9ac80b4e63945a6e6f87cb # 20261204.0
+    uses: timmo001/workflows/.github/workflows/publish-android-release.yml@95b27068f7fb522e9cf6055f2edb0a21e74b918c # 20261211.0
     with:
       release-tag: ${{ github.event.release.tag_name || inputs.release-tag }}
       working-directory: client/android
