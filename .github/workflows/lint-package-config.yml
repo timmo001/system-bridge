@@ -100,7 +100,7 @@ jobs:
     name: Lint arch pkgbuild
     permissions:
       contents: read
-    uses: timmo001/workflows/.github/workflows/lint-arch-pkgbuild.yml@2be6b43084f8272f7f4e63eb46b0378c1ddbb598 # 20261211.1
+    uses: timmo001/workflows/.github/workflows/lint-arch-pkgbuild.yml@a510c560e40be4a2d03cccb602aabaf15dbd3fef # 20261211.2
     with:
       allow-failure: true
       pkgbuild-paths: |-
