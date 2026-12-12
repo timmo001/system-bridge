@@ -91,6 +91,11 @@
         "tailwind-merge",
         "postcss"
       ]
+    },
+    {
+      "description": "@astrojs/cloudflare 15 no longer writes dist/server/wrangler.json, which Blume 2.3.0 (peer ^14) and docs-kit's blumeWorker need, so the docs deploy fails. Hold until Blume supports 15.",
+      "matchPackageNames": ["@astrojs/cloudflare"],
+      "allowedVersions": "<15"
     }
   ]
 }
