@@ -11,10 +11,10 @@
     "client/android/page": {
       "name": "@system-bridge/android-page",
       "dependencies": {
-        "@timmo001/groundwork-mobile": "0.64.0",
-        "@timmo001/groundwork-pwa": "0.64.0",
-        "@timmo001/groundwork-tokens": "0.64.0",
-        "@timmo001/groundwork-ui": "0.64.0",
+        "@timmo001/groundwork-mobile": "0.65.0",
+        "@timmo001/groundwork-pwa": "0.65.0",
+        "@timmo001/groundwork-tokens": "0.65.0",
+        "@timmo001/groundwork-ui": "0.65.0",
         "effect": "4.2.1",
       },
       "devDependencies": {
@@ -55,11 +55,11 @@
         "@mdi/js": "7.4.47",
         "@tanstack/charts": "1.5.0",
         "@timmo001/effect-system-bridge": "workspace:*",
-        "@timmo001/groundwork-auth": "0.64.0",
-        "@timmo001/groundwork-mobile": "0.64.0",
-        "@timmo001/groundwork-pwa": "0.64.0",
-        "@timmo001/groundwork-tokens": "0.64.0",
-        "@timmo001/groundwork-ui": "0.64.0",
+        "@timmo001/groundwork-auth": "0.65.0",
+        "@timmo001/groundwork-mobile": "0.65.0",
+        "@timmo001/groundwork-pwa": "0.65.0",
+        "@timmo001/groundwork-tokens": "0.65.0",
+        "@timmo001/groundwork-ui": "0.65.0",
         "effect": "4.2.1",
         "lit": "^3.3.2",
       },
@@ -105,7 +105,7 @@
         "@astrojs/cloudflare": "14.4.11",
         "@fontsource-variable/inter": "5.3.1",
         "@fontsource-variable/jetbrains-mono": "5.3.1",
-        "@timmo001/docs-kit": "0.64.0",
+        "@timmo001/docs-kit": "0.65.0",
         "blume": "2.3.0",
         "sharp": "0.35.6",
       },
@@ -347,7 +347,7 @@
 
     "@codemirror/streamparser": ["@codemirror/streamparser@6.0.0", "", {}, "sha512-JTFPF6xrfjt0mnfGPgzcLiMwYmvIyNaoizp8BYzv8FE8KrT6GBGDZ190rtt+O7Wke3gG/MFHyiY9YGNeimof4w=="],
 
-    "@codemirror/view": ["@codemirror/view@6.44.2", "", { "dependencies": { "@codemirror/state": "^6.7.0", "crelt": "^1.0.6", "style-mod": "^4.1.0", "w3c-keyname": "^2.2.4" } }, "sha512-7yxTh7+iCbxIV9QCJAVlkYjWV/TCHD0zmLIaIR3NOb47YpCWwVUuFUnHwkRC3z+8cXNgeJzrCy4QtlR3fVt5kg=="],
+    "@codemirror/view": ["@codemirror/view@6.44.3", "", { "dependencies": { "@codemirror/state": "^6.7.0", "crelt": "^1.0.6", "style-mod": "^4.1.0", "w3c-keyname": "^2.2.4" } }, "sha512-mPhbIjcKO7ZM87ewSWnpQzatJgteDP9MQ8SFUtn0rluXiCPPot18Cu1PNlcrg+Ckt0+1uO2L0/2HqTC0eboi+g=="],
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
 
@@ -967,21 +967,21 @@
 
     "@tanstack/table-core": ["@tanstack/table-core@9.3.1", "", { "dependencies": { "@tanstack/store": "^0.11.2" } }, "sha512-zQvlxSNi2qGM3L4jh85Z6hqMfdIR5qOfD9KHOU32nuKFJGN0RlJ7UvV1lsPb1fPVhpFYI0VP3jJGxLdLDpTKjQ=="],
 
-    "@tanstack/virtual-core": ["@tanstack/virtual-core@3.19.17", "", {}, "sha512-oPqgWxdEaEVPdksi76yQ0IuLWA/mPv/ThES3pbTVicrnHOhDAYJMWOrigfPwgTZO0LrebMM/TEW8/VqZWpNCrw=="],
+    "@tanstack/virtual-core": ["@tanstack/virtual-core@3.20.0", "", {}, "sha512-rCoZM0eKlBOwhpZu9Ai/RRyGV4E8z4IrPRYB4wikodOAm70Ty322FEILocX/ZFC8x4AwUBbD7nC4DSDO0gZ93A=="],
 
-    "@timmo001/docs-kit": ["@timmo001/docs-kit@0.64.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.64.0", "@timmo001/groundwork-ui": "0.64.0", "sharp": "0.35.6" }, "peerDependencies": { "blume": "^2.2.6" } }, "sha512-obqrwqGj2S9FzHo0cryt35o3tfhBQ0bAQv6wOfS5kGgCmbqH4CkR67DwVq+5Wy/1tJdxn3IgY2RtJ/SzhStm7g=="],
+    "@timmo001/docs-kit": ["@timmo001/docs-kit@0.65.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.65.0", "@timmo001/groundwork-ui": "0.65.0", "sharp": "0.35.6" }, "peerDependencies": { "blume": "^2.2.6" } }, "sha512-f3t4mQqN7SjIVsLOtw1x4B2P+2YmLqd4u8EobsC5OEKHJumHMfvTNd80DErl5AnihNCjMShHV1XBcOxxR4Woig=="],
 
     "@timmo001/effect-system-bridge": ["@timmo001/effect-system-bridge@workspace:connector/typescript"],
 
-    "@timmo001/groundwork-auth": ["@timmo001/groundwork-auth@0.64.0", "", { "dependencies": { "effect": "4.2.1" } }, "sha512-tK0rStfQH4BxwF8WDq5PzpJ8OkXUg0t/Pkk0Zbdpt/zhF1ijxLK0hnGJULLNJ7Uc9l/fcwpfw28BVXBu33CrpA=="],
+    "@timmo001/groundwork-auth": ["@timmo001/groundwork-auth@0.65.0", "", { "dependencies": { "effect": "4.2.1" } }, "sha512-CEfgs6XXozauYUxD0FQG2+dDaTrANeTzxjdV4hQsoGYMyN162TYTXdOTDkK42geNttujRSs6vdk4ThYi7FP2zw=="],
 
-    "@timmo001/groundwork-mobile": ["@timmo001/groundwork-mobile@0.64.0", "", { "dependencies": { "@timmo001/groundwork-pwa": "0.64.0", "@timmo001/groundwork-tokens": "0.64.0", "effect": "4.2.1" } }, "sha512-gVH+hMrtTAKTRn2DdLSZlcuficDb4vPtP8R4drMwGdJeVAhJOr2fk+6wijDf9HM22N4r5XkVEaNjGOwjg8SQpA=="],
+    "@timmo001/groundwork-mobile": ["@timmo001/groundwork-mobile@0.65.0", "", { "dependencies": { "@timmo001/groundwork-pwa": "0.65.0", "@timmo001/groundwork-tokens": "0.65.0", "effect": "4.2.1" } }, "sha512-M48y9AF3OHZIBKhup6t8VRFvCXR1mo2EZRtZxbASpoF9n/HyvZAgURnZSE8XtR/FJWDF88Drd/ybU1w6E4m/gg=="],
 
-    "@timmo001/groundwork-pwa": ["@timmo001/groundwork-pwa@0.64.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.64.0", "effect": "4.2.1", "sharp": "0.35.6" }, "peerDependencies": { "vite": "^8.0.0" }, "optionalPeers": ["vite"] }, "sha512-6kQQ1huytRuUHDPGb50vQl0A+FTrvr0wGZ3duPt+ZaFHHH9zhk6I+7KKsqWVLvcCUVeYRiJAGMGRIjbLXTSGQw=="],
+    "@timmo001/groundwork-pwa": ["@timmo001/groundwork-pwa@0.65.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.65.0", "effect": "4.2.1", "sharp": "0.35.6" }, "peerDependencies": { "vite": "^8.0.0" }, "optionalPeers": ["vite"] }, "sha512-r3HvdGKcKMxkMYn7RhSlEbPczKJnsMV547e++2K7anod+GLQb7ei/pdvRZzcSdZeFxtDwxbuVQmspOCeuuO66g=="],
 
-    "@timmo001/groundwork-tokens": ["@timmo001/groundwork-tokens@0.64.0", "", { "dependencies": { "@effect/platform-node": "4.2.1", "@types/culori": "4.0.1", "culori": "4.0.2", "effect": "4.2.1" }, "bin": { "groundwork-tokens": "src/bin.ts" } }, "sha512-8DZCOqz575fYRJRxBluQwp5wptI2wXn/dGRiz+vriGViH+9Q85twyG+M0vNmDrJPySdcvonGbEFuGsjcQ5I/tw=="],
+    "@timmo001/groundwork-tokens": ["@timmo001/groundwork-tokens@0.65.0", "", { "dependencies": { "@effect/platform-node": "4.2.1", "@types/culori": "4.0.1", "culori": "4.0.2", "effect": "4.2.1" }, "bin": { "groundwork-tokens": "src/bin.ts" } }, "sha512-aEU5Hege3qaPUpC2Ubyd7nbX0a4y4StQqUNkQBSk0pC5MjA713aFjQNiUfS7FhIYQiiMcKdGdHPOwVsEqpezQQ=="],
 
-    "@timmo001/groundwork-ui": ["@timmo001/groundwork-ui@0.64.0", "", { "dependencies": { "@codemirror/lang-json": "6.0.2", "@codemirror/language": "6.13.1", "@codemirror/search": "6.7.3", "@codemirror/state": "6.7.6", "@codemirror/view": "6.44.2", "@lezer/highlight": "1.2.5", "@tanstack/table-core": "9.3.1", "@tanstack/virtual-core": "3.19.17", "micromark": "4.0.3", "micromark-extension-gfm": "3.0.0", "uqr": "0.1.3" } }, "sha512-UfX//W21+jI5+U2RXbgLxl55rJPYRWBEKlGGUacyn8rDqqnyZNFni8NpfmXCfhjYfoJvhYwEfgHqrnJATfuTrw=="],
+    "@timmo001/groundwork-ui": ["@timmo001/groundwork-ui@0.65.0", "", { "dependencies": { "@codemirror/lang-json": "6.0.2", "@codemirror/language": "6.13.1", "@codemirror/search": "6.7.3", "@codemirror/state": "6.7.6", "@codemirror/view": "6.44.3", "@lezer/highlight": "1.2.5", "@tanstack/table-core": "9.3.1", "@tanstack/virtual-core": "3.20.0", "micromark": "4.0.3", "micromark-extension-gfm": "3.0.0", "uqr": "0.1.3" }, "peerDependencies": { "mermaid": "^12.4.1" }, "optionalPeers": ["mermaid"] }, "sha512-ILU60t0W8wVdQD33jbn6D4x7QQn884w9SO9oLsiYOSIO20lipePLIy7RMsxgnxRobyQDVkSaR9Sb4e08uv8kAw=="],
 
     "@timmo001/oxlint-rules": ["@timmo001/oxlint-rules@0.7.1", "", { "peerDependencies": { "@oxlint/plugins": "^1.91.0", "oxlint": "^1.91.0" }, "bin": { "oxlint-rules": "dist/cli.js" } }, "sha512-d4ZmZ03tWs4l0AKhrDWOaKayLC56HH0EtmhFb2GGMD1kOxN7Nkzo3p1wSNJFpJ06O9rj8TF7VJThYdpmTprxLg=="],
 
@@ -2546,7 +2546,6 @@
     "@cloudflare/workers-utils/dotenv": ["dotenv@16.3.1", "", {}, "sha512-IPzF4w4/Rd94bA9imS68tZBaYyBWSCE47V1RGuMrB94iyTOIEwRmVL2x/4An+6mETpLrKJ5hQkB8W4kFAadeIQ=="],
 
     "@effect/platform-node/undici": ["undici@8.14.1", "", {}, "sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ=="],
-
 
     "@eslint-community/eslint-utils/eslint-visitor-keys": ["eslint-visitor-keys@3.4.3", "", {}, "sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag=="],
 
