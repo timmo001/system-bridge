@@ -25,8 +25,6 @@ const result = await Bun.build({
   target: "browser",
   minify: true,
   naming: { entry: "[name].[ext]", asset: "assets/[name]-[hash].[ext]" },
-  // Groundwork's optional diagram library, which the page doesn't use
-  external: ["mermaid"],
 });
 
 if (!result.success) {
