@@ -474,6 +474,12 @@ depends = ["generate:schemas"]
 dir = "connector/typescript"
 run = "bun run test"
 
+[tasks."test:connector:typescript:tear"]
+description = "Run the TypeScript connector's tear model tests"
+depends = ["generate:schemas"]
+dir = "connector/typescript"
+run = "bun run test:tear"
+
 [tasks."typecheck:opencode-plugin"]
 description = "Type check the OpenCode plugin"
 depends = ["install:js"]

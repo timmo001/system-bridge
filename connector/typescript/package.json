@@ -45,6 +45,7 @@
     "lint": "oxlint .",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "test": "bun test",
+    "test:tear": "tear test test/websocket.tear.ts --runs 200",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "effect-tsgo patch --force=false",
@@ -54,6 +55,7 @@
     "effect": "^4.1.2"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.3.1",
     "@effect/tsgo": "0.78.0",
     "@oxlint/plugins": "1.97.0",
     "@timmo001/oxlint-rules": "0.7.1",
