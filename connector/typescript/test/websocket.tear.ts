@@ -1,11 +1,4 @@
-import {
-  assert,
-  choice,
-  host,
-  knownBug,
-  test,
-  type Choice,
-} from "@anomaly/tear/mbt";
+import { assert, choice, host, test, type Choice } from "@anomaly/tear/mbt";
 import {
   Effect,
   Layer,
@@ -357,13 +350,6 @@ export default test<Act, undefined, { bridge: typeof bridge }>({
 
     if (dropped) {
       const waiting = calls.filter((call) => call.outcome === "waiting");
-
-      // collectModules waits out dataTimeout instead of watching for the
-      // socket to close, so getData ends with DataMissingError, not
-      // ConnectionError, once its acknowledgement has arrived
-      if (waiting.length > 0 && waiting.every((call) => call.kind === "data")) {
-        knownBug("get-data-waits-after-drop");
-      }
 
       assert(
         waiting.length === 0,

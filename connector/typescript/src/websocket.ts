@@ -969,7 +969,13 @@ export const make = Effect.fnUntraced(function* (options: WebSocketOptions) {
       ignoreReply,
     );
 
-    return yield* collectModules(subscription, modules);
+    // The module data comes after the reply, so a socket that closes in
+    // between fails the call at once rather than after dataTimeout
+    return yield* Effect.raceAllFirst([
+      collectModules(subscription, modules),
+      Deferred.await(signInFailed),
+      Deferred.await(closed),
+    ]);
   }, Effect.scoped);
 
   const registerDataListener = Effect.fn(
