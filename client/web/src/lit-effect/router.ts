@@ -85,7 +85,12 @@ const matchParams = (pattern: readonly string[], path: readonly string[]) => {
     const actual = path[index] ?? "";
 
     if (part.startsWith(":")) {
-      params.set(part.slice(1), decodeURIComponent(actual));
+      // A stray `%` doesn't decode, so the address matches nothing
+      try {
+        params.set(part.slice(1), decodeURIComponent(actual));
+      } catch {
+        return undefined;
+      }
     } else if (part !== actual) {
       return undefined;
     }
@@ -140,14 +145,17 @@ export const makeRouter = <const R extends AnyRoutes>(
     pattern: segments(definition.path),
   }));
 
-  const pathOf = (url: URL) =>
-    url.pathname.startsWith(basePath)
-      ? url.pathname.slice(basePath.length)
-      : url.pathname;
+  /** Whether a path is the app's: the base path itself or under it, not `/apples` beside `/app`. */
+  const inApp = (pathname: string) =>
+    basePath === "" ||
+    pathname === basePath ||
+    pathname.startsWith(`${basePath}/`);
 
-  /** The location a URL points at. */
+  /** The location a URL points at, or `notFound` outside the base path. */
   const parse = (url: URL): Location<R> => {
-    const path = pathOf(url);
+    if (!inApp(url.pathname)) return { name: "notFound", path: url.pathname };
+
+    const path = url.pathname.slice(basePath.length);
     const parts = segments(path);
 
     for (const { name, definition, pattern } of compiled) {
@@ -169,7 +177,11 @@ export const makeRouter = <const R extends AnyRoutes>(
     return { name: "notFound", path };
   };
 
-  /** A link to a route, with its params and search encoded. */
+  /**
+   * A link to a route, with its params and search encoded. A param that is
+   * `.` or `..` can't round-trip, since the browser resolves it as a step in
+   * the path, even as `%2E`.
+   */
   const href = <K extends keyof R & string>(
     name: K,
     { params, search, hash }: HrefOptions<ParamsOf<R, K>, SearchOf<R, K>> = {},
@@ -387,7 +399,7 @@ export const makeRouter = <const R extends AnyRoutes>(
       link?.target !== "" ||
       link.hasAttribute("download") ||
       link.origin !== location.origin ||
-      !link.pathname.startsWith(basePath)
+      !inApp(link.pathname)
     ) {
       return undefined;
     }
