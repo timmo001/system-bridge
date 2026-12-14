@@ -17,7 +17,7 @@ Showing something in System Bridge is optional.
 
 ## Choose the route
 
-Read what's already set up first: the providers in `services.providers` of `settings.json` in the [settings directory](https://system-bridge.timmo.dev/running/#file-locations), and the items they report (below).
+Read what's already set up first: the providers in `services.providers` of `settings.json` in the [settings directory](https://system-bridge.timmo.dev/running/configuration#file-locations), and the items they report (below).
 
 1. **An existing provider can take it.** Some providers register items themselves, such as dot, where each job adds a YAML descriptor to `~/.config/dot/services.d/` (`dot services --help` has the fields). Register the new item there, shipped with whatever owns the job. This needs no settings change.
 2. **The tool already reports its own status.** If it can print the provider document, or a short wrapper can turn its status output into one, use that as the provider.

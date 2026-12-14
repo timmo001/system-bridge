@@ -15,21 +15,22 @@ Use when changing the docs home page at `/`.
 
 ## Patterns
 
-- Group links into sections of `Card`s in a `CardGroup`. Every card links somewhere, usually a feature or using page.
-- Icons are Lucide names, such as `gauge`, `terminal` or `headphones`.
-- Use a table for lists that don't link anywhere, such as the modules.
+- The home page is the hub for the whole site: "Get started" for the Start pages, then "Everything here" with a `### [Section](/section)` heading, a sentence, and `PageCards` for each section's pages.
+- `PageCards` shows each page's title and description from its frontmatter, so change a card's text on the page itself, not here.
+- Use `Card` and `CardGroup` only for links off the site, such as Discussions and Issues. Icons are Lucide names, such as `gauge`, `terminal` or `headphones`.
+- Don't list things that a section page already lists, such as the data modules: link to the page instead.
 
 ```mdx
-<CardGroup cols={3}>
-  <Card title="Monitoring" href="/features/monitoring" icon="gauge">
-    Watch CPU, memory, disks, networks, sensors and more.
-  </Card>
-</CardGroup>
+### [Features](/features)
+
+What it reads from your computer, and what it can do on it.
+
+<PageCards paths={["/features/monitoring", "/features/remote-control"]} cols={3} />
 ```
 
 ## Copy
 
-- Keep each card to a sentence about what the reader can do.
+- Keep each section's sentence to what the reader finds there.
 - Write in plain UK English, with no em-dashes or marketing tone.
 
 ## Check it

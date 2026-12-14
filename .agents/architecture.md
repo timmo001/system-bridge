@@ -78,7 +78,7 @@ data/module/
    - Model Context Protocol server for AI assistant integration
    - Exposes system capabilities as standardized tools
    - Streamable HTTP and WebSocket transports, signed in with a key
-   - See `backend/mcp/README.md` for detailed documentation
+   - See [Developing the MCP server](https://system-bridge.timmo.dev/developing/mcp-server) and `backend/mcp/README.md`
 
 4. **Event Handlers** (`event/handler/`):
    - Each handler registers itself and processes specific event types
