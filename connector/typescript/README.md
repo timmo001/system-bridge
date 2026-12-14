@@ -5,6 +5,9 @@ An [Effect](https://effect.website) v4 connector for
 backend over HTTP and WebSocket, with Effect schemas generated from the
 backend's Go types.
 
+See the [connector documentation](https://system-bridge.timmo.dev/api/connectors)
+for installation and usage.
+
 ## Install
 
 ```sh
