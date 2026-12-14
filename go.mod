@@ -37,7 +37,7 @@ require (
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
-	github.com/urfave/cli/v3 v3.15.0
+	github.com/urfave/cli/v3 v3.15.2
 	github.com/vcaesar/screenshot v0.40.1
 	github.com/yusufpapurcu/wmi v1.2.4
 	golang.org/x/net v0.65.0
