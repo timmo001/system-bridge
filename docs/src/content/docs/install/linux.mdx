@@ -1,0 +1,251 @@
+---
+title: Linux
+description: Install System Bridge from a package repository, the AUR, a release, a Nix flake or an archive.
+search:
+  keywords:
+    - Arch Linux
+    - pacman
+    - AUR
+    - Debian
+    - Ubuntu
+    - apt
+    - Fedora
+    - RHEL
+    - dnf
+    - rpm
+    - Flatpak
+    - NixOS
+    - mise
+    - aqua
+    - tar.gz
+---
+
+Choose your distribution or install from a [release](https://github.com/timmo001/system-bridge/releases). You can use mise or the archive on any distribution.
+
+<Tabs syncKey="distro">
+<Tab title="Arch Linux">
+
+Install a signed package from the `timmo` pacman repository, build from the AUR or install a release.
+
+<Tabs syncKey="source">
+<Tab title="Repository">
+
+Add the signing key, check the fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`, then trust it:
+
+```bash
+curl -fsSLO https://packages.timmo.dev/timmo-arch-repo.asc
+sudo pacman-key --add timmo-arch-repo.asc
+sudo pacman-key --finger F94469C08E3B717014E2815FA026A3671E9151DA
+sudo pacman-key --lsign-key F94469C08E3B717014E2815FA026A3671E9151DA
+```
+
+Add the repository to `/etc/pacman.conf`, above the other repositories:
+
+```ini title="/etc/pacman.conf"
+[timmo]
+SigLevel = PackageRequired DatabaseOptional TrustedOnly
+Server = https://packages.timmo.dev/$arch
+```
+
+For the latest stable release, install `system-bridge`:
+
+```bash
+sudo pacman -Syu system-bridge
+```
+
+For the development branch, install `system-bridge-git`. It's built from `dev` and rebuilt on every commit that changes the app:
+
+```bash
+sudo pacman -Syu system-bridge-git
+```
+
+`pacman -Syu` keeps it up to date with the rest of your system. These are unofficial packages, not supported by Arch Linux.
+
+</Tab>
+<Tab title="AUR">
+
+Build from source with an AUR helper such as [yay](https://github.com/Jguer/yay). For the latest stable release, use the [system-bridge](https://aur.archlinux.org/packages/system-bridge) package:
+
+```bash
+yay -S system-bridge
+```
+
+To build and install from the latest `dev` branch, use [system-bridge-git](https://aur.archlinux.org/packages/system-bridge-git):
+
+```bash
+yay -S system-bridge-git
+```
+
+</Tab>
+<Tab title="Release">
+
+Install the `.pkg.tar.zst` from a stable release or a downloaded workflow build:
+
+```bash
+sudo pacman -U system-bridge-*-x86_64.pkg.tar.zst
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab title="Debian / Ubuntu">
+
+Install a signed package of the latest stable release from the `timmo` APT repository, or install the `.deb` from a release.
+
+<Tabs syncKey="source">
+<Tab title="Repository">
+
+Add the signing key, check the fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`, then add the repository:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/timmo.asc https://packages.timmo.dev/timmo-arch-repo.asc
+gpg --show-keys /etc/apt/keyrings/timmo.asc
+sudo curl -fsSL -o /etc/apt/sources.list.d/timmo.sources https://packages.timmo.dev/apt/timmo.sources
+```
+
+Then install `system-bridge`:
+
+```bash
+sudo apt update
+sudo apt install system-bridge
+```
+
+`sudo apt upgrade` keeps it up to date with the rest of your packages.
+
+</Tab>
+<Tab title="Release">
+
+Install the `.deb` with `apt` to install dependencies automatically:
+
+```bash
+sudo apt install ./system-bridge_<version>_<arch>.deb
+```
+
+You can also install it with `dpkg`:
+
+```bash
+sudo dpkg -i system-bridge_<version>_<arch>.deb
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab title="Fedora / RHEL">
+
+Install a signed package of the latest stable release from the `timmo` RPM repository, or install the `.rpm` from a release. The repository's key is ed25519, which RHEL 8 can't check, so install from a release there.
+
+<Tabs syncKey="source">
+<Tab title="Repository">
+
+Add the repository, then install `system-bridge`. The first install asks you to import the signing key: check its fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`.
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/timmo.repo https://packages.timmo.dev/rpm/timmo.repo
+sudo dnf install system-bridge
+```
+
+Later upgrades come with `sudo dnf upgrade`, like any other package.
+
+</Tab>
+<Tab title="Release">
+
+Install the `.rpm` with `dnf`:
+
+```bash
+sudo dnf install ./system-bridge-<version>.<arch>.rpm
+```
+
+You can also install it straight from the release:
+
+```bash
+sudo dnf install https://github.com/timmo001/system-bridge/releases/download/<version>/system-bridge-<version>-1.x86_64.rpm
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab title="Flatpak">
+
+Install the `.flatpak` bundle:
+
+```bash
+flatpak install system-bridge-<version>.flatpak
+```
+
+Then run it with:
+
+```bash
+flatpak run dev.timmo.system-bridge
+```
+
+</Tab>
+<Tab title="NixOS">
+
+The repository is a Nix flake that builds System Bridge from the latest `dev` branch on x86_64 Linux. Run it without installing:
+
+```bash
+nix run github:timmo001/system-bridge -- backend --open-web-client
+```
+
+Or add it to your NixOS configuration as a flake input:
+
+```nix
+{
+  inputs.system-bridge.url = "github:timmo001/system-bridge";
+
+  outputs = { nixpkgs, system-bridge, ... }: {
+    nixosConfigurations.<host> = nixpkgs.lib.nixosSystem {
+      modules = [
+        {
+          environment.systemPackages = [
+            system-bridge.packages.x86_64-linux.default
+          ];
+        }
+      ];
+    };
+  };
+}
+```
+
+`system-bridge-full` adds most of the [optional dependencies](/install/optional-dependencies) to the package's `PATH`: `lm_sensors`, `pciutils`, `pipewire`, `pulseaudio` (for `pactl` and `paplay`, which work with PipeWire's `pipewire-pulse` too), `alsa-utils`, `zenity` and `ddcutil`. Use `system-bridge.packages.x86_64-linux.system-bridge-full` instead of `default` to get them, or add whichever you want to `environment.systemPackages` with the plain package.
+
+With either package, set these NixOS options for the hardware you use:
+
+- `nvidia-smi` comes with the NVIDIA driver, from `hardware.nvidia` and `services.xserver.videoDrivers = [ "nvidia" ]`, so it always matches the driver that's running.
+- Bluetooth devices need `hardware.bluetooth.enable = true`.
+- `ddcutil` needs `hardware.i2c.enable = true`, with your user in the `i2c` group.
+
+If you run System Bridge from `systemd.user.services` in your configuration, NixOS gives the service a minimal `PATH`, so it won't find tools from `environment.systemPackages`. Use `system-bridge-full`, or list the tools in the service's `path`.
+
+</Tab>
+<Tab title="mise">
+
+[mise](https://mise.jdx.dev) installs the Linux archive from the latest release through the [aqua registry](https://github.com/aquaproj/aqua-registry):
+
+```bash
+mise use -g aqua:timmo001/system-bridge
+```
+
+You can also [pin a version or use aqua directly](/install#mise-and-aqua).
+
+</Tab>
+<Tab title="Archive">
+
+Download the archive with the [GitHub CLI](https://cli.github.com), check it and put `system-bridge` somewhere on your `PATH`:
+
+```bash
+gh release download -R timmo001/system-bridge -p '*-linux-x86_64.tar.gz'
+gh attestation verify system-bridge-*-linux-x86_64.tar.gz -R timmo001/system-bridge
+tar -xzf system-bridge-*-linux-x86_64.tar.gz -C ~/.local/bin system-bridge
+```
+
+</Tab>
+</Tabs>
+
+If you use mise or the archive, install `libx11`, `libxtst`, `libxkbcommon` and `libxkbcommon-x11` (`libx11-6`, `libxtst6`, `libxkbcommon0` and `libxkbcommon-x11-0` on Debian / Ubuntu), even without a desktop. Neither method sets up a service or autostart entry.
+
+You can [start System Bridge](/running/linux) from the desktop, a terminal or a service. See [optional dependencies](/install/optional-dependencies) for extra tools and [power readings on Linux](/install/optional-dependencies#power-readings-on-linux).

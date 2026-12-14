@@ -1,13 +1,30 @@
 ---
 title: Data
-description: Request module data, subscribe to live updates, and handle the data messages over the WebSocket API.
+description: Request readings, subscribe to live updates and get history and diagnostics.
+search:
+  keywords:
+    - GET_DATA
+    - DATA_GET
+    - DATA_UPDATE
+    - REGISTER_DATA_LISTENER
+    - DATA_LISTENER_REGISTERED
+    - UNREGISTER_DATA_LISTENER
+    - DATA_LISTENER_UNREGISTERED
+    - HYPRLAND_SEND_EVENT
+    - HYPRLAND_EVENT
+    - GET_HISTORY
+    - HISTORY
+    - GET_DIAGNOSTICS
+    - DIAGNOSTICS
+    - listener
+    - subscription
 ---
 
-Request system data on demand, subscribe to live updates, and handle the messages the backend sends back.
+Request [module data](/api/data) on demand or subscribe to changes over the [WebSocket](/api/websocket).
 
 ## Requesting data
 
-To request data, send a message with the `GET_DATA` event listing each module to receive data from.
+Send `GET_DATA` with the modules you want. The backend acknowledges the request with `DATA_GET` and sends the readings in separate [`DATA_UPDATE` messages](/api/websocket/data#receiving-data).
 
 ```json title="Request"
 {
@@ -31,7 +48,7 @@ To receive data whenever it changes, send the `REGISTER_DATA_LISTENER` event wit
 }
 ```
 
-The backend replies with a `DATA_LISTENER_REGISTERED` response, then sends a [`DATA_UPDATE`](#receiving-data) message whenever a subscribed module changes.
+The backend replies with `DATA_LISTENER_REGISTERED`, then sends a [`DATA_UPDATE`](/api/websocket/data#receiving-data) message whenever a subscribed module changes.
 
 Most modules refresh once a minute. These also update as soon as something changes on the system:
 
@@ -61,13 +78,11 @@ To stop receiving updates, send the `UNREGISTER_DATA_LISTENER` event. It takes n
 
 ## Receiving data
 
-After a `GET_DATA` request or while registered as a listener, you receive messages with the `DATA_UPDATE` type.
-
-This will look something like this:
+Each `DATA_UPDATE` has the `id` `system`. Check `module` to see which readings it contains. For example, here's part of an update for the [`system` module](/api/data/system#system):
 
 ```json title="Response"
 {
-    "id": "abc123",
+    "id": "system",
     "type": "DATA_UPDATE",
     "subtype": "NONE",
     "data": {
@@ -84,20 +99,19 @@ This will look something like this:
         "version_latest": "5.0.7",
         "version_newer_available": false
     },
-    "message": "Data received",
     "module": "system"
 }
 ```
 
 ## Hyprland events
 
-While registered as a listener for the `desktop` module on Hyprland, you also receive each custom event Hyprland sends. A bind sends one with Hyprland's event dispatcher, so a key can trigger an automation:
+While registered as a listener for the [`desktop` module](/api/data/desktop#desktop) on Hyprland, you also receive each custom event Hyprland sends. A bind sends one with Hyprland's event dispatcher, so a key can trigger an automation:
 
 ```lua title="hyprland.lua"
 hl.bind("SUPER + F12", hl.dsp.event("dock"))
 ```
 
-Send one from a script with `hyprctl dispatch 'hl.dsp.event("dock")'`. A client can send one with [`HYPRLAND_SEND_EVENT`](/api/websocket/control/#hyprland-control). Each arrives with the `HYPRLAND_EVENT` type, and `data` is what the bind passed:
+Send one from a script with `hyprctl dispatch 'hl.dsp.event("dock")'`. A client can send one with [`HYPRLAND_SEND_EVENT`](/api/websocket/desktop#hyprland-control). Each arrives with the `HYPRLAND_EVENT` type, and `data` is what the bind passed:
 
 ```json title="Response"
 {
@@ -188,7 +202,7 @@ It responds with the `HISTORY` type. Each series is a list of readings, oldest f
 }
 ```
 
-To save the history to a file, use [`system-bridge client history export`](/using/cli/#export-history) or the web client's Export menu, on the overview or a module's page. The TypeScript connector's `historyToCsv` and the Python connector's `MetricHistory.to_csv()` write the same CSV.
+To save the history to a file, use [`system-bridge client history export`](/using/cli/data#export-history) or the web client's Export menu, on the overview or a module's page. The TypeScript connector's `historyToCsv` and the Python connector's `MetricHistory.to_csv()` write the same CSV.
 
 ## Getting diagnostics
 
@@ -263,4 +277,4 @@ It responds with the `DIAGNOSTICS` type:
 }
 ```
 
-The [`system-bridge client diagnostics`](/using/cli/#diagnostics) command prints the same, and the connectors have it as `getDiagnostics` in TypeScript and `get_diagnostics()` in Python.
+The [`system-bridge client diagnostics`](/using/cli/data#diagnostics) command prints the same, and the [connectors](/api/connectors) have it as `getDiagnostics` in TypeScript and `get_diagnostics()` in Python.

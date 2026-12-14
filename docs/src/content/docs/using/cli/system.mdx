@@ -1,0 +1,70 @@
+---
+title: System and processes
+description: Switch power profiles, keep a computer awake, stop processes, send notifications and use the clipboard.
+search:
+  keywords:
+    - power-profile
+    - keep-awake
+    - process kill
+    - force
+    - notification
+    - notify
+    - action-url
+    - clipboard
+    - paste
+---
+
+## System
+
+On Linux, choose a [power profile](/features/power#power-profiles) from `power_profiles` in the [system module](/api/data/system#system):
+
+```bash
+system-bridge client system power-profile performance
+```
+
+To [keep the computer awake](/features/power#keeping-awake), use `on` with a duration, or leave out `--for` to keep it awake until you turn it off:
+
+```bash
+system-bridge client system keep-awake on --for 2h
+system-bridge client system keep-awake off
+```
+
+## Processes
+
+To [stop a process](/features/power#processes), use its ID from the [processes module](/api/data/system#processes). By default the process has a chance to save first. Add `--force` to end it straight away:
+
+```bash
+system-bridge client process kill 12345
+system-bridge client process kill 12345 --force
+```
+
+## Notification
+
+Send a [desktop notification](/features/notifications):
+
+```bash
+system-bridge client notification --title "Title" --message "Message" --icon "icon-name"
+```
+
+| Flag | What it sets | Default |
+| --- | --- | --- |
+| `--title` | Notification title | `System Bridge` |
+| `--message` | Notification text | `Hello, world!` |
+| `--icon` | Icon | `system-bridge` |
+
+On Linux, use `--sound` with the path to a sound file to play. Use `--action-url` to open a URL when you click the notification, or `--action-path` to open a file or folder.
+
+## Clipboard
+
+Read the clipboard on the computer running System Bridge:
+
+```bash
+system-bridge client clipboard get
+```
+
+On Linux you can also set the text, as an argument or piped in. See [Clipboard](/features/remote-control#clipboard) for the tools you need on Wayland and X11.
+
+```bash
+system-bridge client clipboard set "Some text"
+echo "Some text" | system-bridge client clipboard set
+```

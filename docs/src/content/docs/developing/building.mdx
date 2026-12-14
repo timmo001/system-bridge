@@ -1,0 +1,94 @@
+---
+title: Building and running
+description: Set up a checkout, run the backend and web client locally and try a data module on its own.
+search:
+  keywords:
+    - mise install
+    - build:all
+    - Go
+    - Bun
+    - Vite
+    - pitchfork
+    - serve:all
+    - data module
+    - build tags
+---
+
+## Prerequisites
+
+Install [mise](https://mise.jdx.dev/installing-mise.html), then clone the [repository](https://github.com/timmo001/system-bridge) and install the tools and dependencies:
+
+```bash
+git clone https://github.com/timmo001/system-bridge.git
+cd system-bridge
+mise install
+mise run deps
+```
+
+`mise.toml` pins the tools, including Go, Bun and Node. `deps` installs the Bun workspaces from the shared `bun.lock` and runs `go mod tidy`. Run `mise tasks` from the repository root to see all the tasks. Set up the [Git hooks](/developing/checks#git-hooks) once per checkout.
+
+:::note
+If you can't install mise, put compatible versions of Go, Bun and Node on your `PATH`. Follow the commands and dependencies in the `[tasks]` entries in `mise.toml`.
+:::
+
+## Build
+
+```bash
+mise run build:all
+```
+
+This builds the [web client](/developing/clients#web-client) into `client/web/dist/` first. Go embeds those files in the executable at the repository root: `system-bridge-linux` on Linux or `system-bridge.exe` on Windows. Use `mise run build:client:web` to build just the client and its [generated schemas](/developing/checks#schema-and-type-changes).
+
+On a Linux host, `mise run package:all` builds the DEB, RPM, Arch and Flatpak packages. On Windows, use `mise run package:windows-installer` for the installer.
+
+## Run during development
+
+`main.go` starts the backend. `backend/backend.go` sets up the [HTTP](/api/http), [WebSocket](/api/websocket) and [MCP](/developing/mcp-server) servers on one port. To follow a command from a client, start in `backend/http/`, `backend/websocket/` or `backend/mcp/`. All three share the event router and the handlers in `event/handler/`.
+
+The development backend uses the same [settings, keys and logs](/running/configuration#file-locations) as an installed copy. To keep them separate or change the default port, see [Environment variables](/running/configuration#environment-variables).
+
+### Foreground (all platforms)
+
+Use `mise run run` for live reload and logs from both processes in one terminal.
+
+| Task | What it starts |
+| --- | --- |
+| `mise run run` | Builds the project and starts Vite and the backend together with `concurrently` |
+| `mise run run:client:web` | Vite only, on port `5173` by default |
+| `mise run run:backend` | Builds and runs the backend only, on port `9170` by default |
+| `mise run run:backend-dev` | Builds and runs the backend with console output |
+
+Open `http://localhost:5173` and connect to `localhost:9170`. [Create a key](/using/cli/keys#keys) for the client with `system-bridge client key create "Dev web client"`.
+
+### Background with pitchfork (Linux)
+
+To keep servers running between edits, install [pitchfork](https://pitchfork.jdx.dev) once with `mise use -g pitchfork`. The `serve:*` tasks use the servers in `pitchfork.toml`.
+
+:::warning
+The development backend takes over port `9170`. Before it starts, `.scripts/linux/pitchfork-backend-prep.sh` stops the installed service or instance using that port, including one started by the desktop or a shell. When you stop the development backend, `.scripts/linux/pitchfork-backend-restore.sh` brings it back. It skips this step on a restart.
+:::
+
+| Task | What it does |
+| --- | --- |
+| `mise run serve:all` | Starts all the local servers, including the [docs site](/developing/docs) |
+| `mise run serve:backend` | Starts the backend at `https://backend.system-bridge.localhost` |
+| `mise run serve:web` | Starts Vite at `https://web.system-bridge.localhost` |
+| `mise run serve:status` | Shows process IDs, ports and server status |
+| `mise run serve:logs` | Follows the backend logs |
+| `mise run serve:restart` | Restarts the backend and web client |
+| `mise run serve:stop` | Stops the backend and web client |
+
+Connect the web client to `localhost:9170`. Without the pitchfork proxy, use the web server's local address, `http://127.0.0.1:7680` or the next free port. If the proxy shows `:8443`, check the port 443 redirect with `pitchfork proxy doctor` and restore it with `pitchfork proxy setup -y`.
+
+## Test data modules locally
+
+The [data commands](/using/cli/data#data) can run a module in the CLI process without starting the backend. The `cli` task builds the executable and already supplies `client`:
+
+```bash
+mise run cli -- data list
+mise run cli -- data run --module cpu --pretty
+```
+
+Once the web client is built, you can also run `go run . client data run --module cpu --pretty` without building a separate executable.
+
+Put shared code in `data/module/` and operating system code in a subpackage. For example, `data/module/system.go` calls the `system` package, where `data/module/system/system_linux.go` starts with `//go:build linux`. See the [architecture notes](https://github.com/timmo001/system-bridge/blob/dev/.agents/architecture.md) for the layout.

@@ -1,0 +1,53 @@
+---
+title: The MCP server
+description: Follow a request through the Go server and add or change a tool, its schema and its tests.
+search:
+  keywords:
+    - Model Context Protocol
+    - Streamable HTTP
+    - WebSocket
+    - JSON-RPC
+    - tools.go
+    - handlers.go
+    - readOnly
+    - getDataOutputSchema
+    - Code Mode
+---
+
+The backend's [Model Context Protocol](https://modelcontextprotocol.io/) server lives in `backend/mcp/`. For client setup and the full tool list, see the [MCP reference](/api/mcp).
+
+## Architecture
+
+`backend/backend.go` mounts `MCPServer` at `/api/mcp`. `NewMCPServer` in `server.go` creates one [Go MCP SDK](https://github.com/modelcontextprotocol/go-sdk) server for both transports and passes the backend's event router and data store to `registerTools`.
+
+## Authentication
+
+`MCPServer.ServeHTTP` calls `authenticated` in `transport.go` before choosing a transport. It returns `401 Unauthorized` if none of the supplied credentials are valid.
+
+Both transports use `keys.Auth` to check the [Bearer header](/api#authentication). This route alone also calls `KeyInURL` for clients that [only accept a URL](/api/mcp/connecting). It records when a key first arrived in the `key` query parameter as `usedInUrl`, shown under **Settings > Devices**. The old shared token still works as a Bearer token or in the `token` query parameter. Never log the request URL.
+
+## Transports
+
+- **Streamable HTTP** is the default. The SDK handler runs in stateless mode and returns JSON responses.
+- **Legacy WebSocket** upgrades on the same route go through `webSocketTransport` and `webSocketConnection` in `transport.go`. These adapters decode and encode SDK JSON-RPC messages and serialise writes to the socket. This supports [older clients and stdio bridges](/api/mcp/connecting#legacy-websocket-transport).
+
+## Add or change a tool
+
+1. In `tools.go`, use `sdkmcp.AddTool` in `registerTools` to give the tool a `system_bridge_` name, a description, an input schema and a handler. Set `Annotations: readOnly` only for tools that read without making changes. The [OpenCode plugin](/developing/clients#opencode-plugin) uses this hint to distinguish reads from writes.
+2. In `handlers.go`, match the input struct's JSON fields to the schema. If the input maps directly to an existing event, use `eventTool` for an action or `queryTool` to return the reply's data. For a custom result, add a method on `toolHandlers`.
+3. Return a typed result. `toolResult` also supplies indented JSON text for clients that don't read structured content. Camera capture sends image content instead. See [Results and Code Mode](/api/mcp/code-mode).
+4. Update the relevant [tool reference](/api/mcp#tools) in `docs/src/content/docs/api/mcp/*.mdx` alongside the code.
+
+Leave shutdown and restart out of the tools. An assistant could trigger them by mistake.
+
+### Output schemas
+
+The SDK infers the output schema from the Go type and checks results against it. `system_bridge_get_data` needs `getDataOutputSchema` in `tools.go` because Windows sensor hardware can contain more hardware of the same type. The schema leaves the elements of `subhardware` untyped and accepts `null` for maps, as Go encodes a nil map as `null`.
+
+## Testing
+
+`server_test.go` tests authentication and runs SDK clients against both transports. When you add or remove a tool, update the expected count and names in `assertToolsAndGetData`. Check the schema and handler results for the inputs you changed, then run the Go tests from the repository root:
+
+```bash
+mise run test
+```

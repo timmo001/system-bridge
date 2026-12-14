@@ -1,0 +1,87 @@
+---
+title: Remote control
+description: Use your phone as a keyboard and trackpad, share clipboard text and open links or files on your computer.
+search:
+  keywords:
+    - trackpad
+    - keyboard
+    - mouse
+    - shortcuts
+    - clipboard
+    - OPEN
+    - KEYBOARD_TEXT
+    - KEYBOARD_KEYPRESS
+    - GET_INPUT_STATUS
+    - CLIPBOARD_GET_TEXT
+    - CLIPBOARD_SET_TEXT
+---
+
+<MovedSections />
+
+## The Remote page
+
+Open **Remote** in the [web client](/using/web-client#remote) on your phone or another computer. It puts these controls on one page:
+
+- A trackpad with left and right buttons underneath.
+- A box to type into, with Enter, Backspace, Tab, Delete and the arrow keys.
+- Shortcuts: Alt+Tab, Super, Esc, copy, paste, cut, undo, select all and F1 to F12. On a Mac they use Cmd.
+- Open [windows and workspaces](/features/desktop). Select one to switch to it.
+- The clipboard, to send or get text.
+- **Open**, for a URL or a file.
+- Your saved [commands](/features/commands), the result of each run and a link to edit them.
+
+Under **More controls**, open [Media](/features/media), [Audio](/features/media#audio), [Displays](/features/devices#displays), [Desktop](/features/desktop), [Bluetooth](/features/devices#bluetooth) or [System](/features/power). Each page links back to **Remote**.
+
+If System Bridge can't send keyboard or mouse input, the trackpad, keyboard and shortcuts say why and show **Try again**. The rest of the page still works.
+
+## Opening a URL or file
+
+### In the web client
+
+1. On **Remote** or **System**, scroll to **Open**.
+2. Choose **URL** or **Path**.
+3. Enter a URL, such as `https://example.com`, or a path to a file or folder on the computer running System Bridge.
+4. Select **Open**.
+
+A URL opens in the default browser, a file in its usual app and a folder in the file manager. If the path doesn't exist, you'll see an error.
+
+### Elsewhere
+
+Use a [Home Assistant action](/using/home-assistant#actions) to open a dashboard on a wall display each morning, for example. An agent can use the [MCP open tool](/api/mcp/system#system_bridge_open). From your own code, send `OPEN` with a [path](/api/websocket/files#open-a-path) or a [URL](/api/websocket/files#open-a-url).
+
+## Typing and pressing keys
+
+The **Remote** page, [Home Assistant](/using/home-assistant#actions) and the [MCP input tools](/api/mcp/input) send text and key presses to whichever window has focus.
+
+From your own code, [type text](/api/websocket/input#keyboard-text), such as a search or a message, or [press a key](/api/websocket/input#keyboard-keypress) with or without `shift`, `ctrl`, `alt` or `cmd`. For example, press Space to pause a video or Ctrl+L to focus a browser's address bar. Both events take an optional `delay` in milliseconds if you need to wait for an app to open.
+
+## Moving and clicking the mouse
+
+Use the trackpad on **Remote** to move the pointer, click, hold a button to drag, or scroll. Moves are relative to the pointer's current position, so they work across any number of displays. You can do the same with the [mouse events](/api/websocket/input#mouse) or [MCP mouse tools](/api/mcp/input#system_bridge_mouse_move).
+
+## How input reaches the desktop
+
+The first time you use the keyboard or mouse, System Bridge picks the first backend that works. Check which one with [`GET_INPUT_STATUS`](/api/websocket/input#input-status) or the [MCP input status tool](/api/mcp/input#system_bridge_input_status).
+
+| Backend | Used on |
+| --- | --- |
+| `wayland` | Wayland desktops with the wlroots virtual keyboard and pointer, such as Hyprland and Sway |
+| `libei` | Other Wayland desktops with the RemoteDesktop portal, such as GNOME and KDE Plasma |
+| `x11` | X11 desktops |
+| `robotgo` | Windows and macOS |
+
+- **GNOME and KDE Plasma** ask you to allow remote control the first time input is needed, such as when you open **Remote**. Allow it on the computer. System Bridge remembers your choice.
+- **On `wayland`**, typed text uses a US keyboard layout and only plain ASCII characters, whatever layout the computer uses.
+- **On macOS**, allow System Bridge under **Privacy & Security > Accessibility**.
+
+## Clipboard
+
+Read the computer's clipboard text on **Remote** or with [`system-bridge client clipboard get`](/using/cli/system#clipboard). This works on Linux, Windows and macOS.
+
+On Linux you can also put text on the clipboard ready to paste, either from **Remote** or by passing or piping text to `system-bridge client clipboard set`. Both reading and writing need `wl-clipboard` on Wayland, or `xclip` or `xsel` on X11.
+
+See the [clipboard events](/api/websocket/input#clipboard) and the MCP tools to [read](/api/mcp/input#system_bridge_get_clipboard) and [set](/api/mcp/input#system_bridge_set_clipboard) text.
+
+## Security
+
+Any client with a [key](/keys) can use the controls described here and on the other [feature pages](/features), including shutting down the computer. Keep keys private and remove those you no longer use under **Settings > Devices** in the web client. See [what a client with a key can do](/privacy#what-a-client-with-a-key-can-do).

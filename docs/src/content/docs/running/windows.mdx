@@ -1,0 +1,33 @@
+---
+title: Windows
+description: Start System Bridge from the Start Menu or PowerShell and turn on autostart.
+search:
+  keywords:
+    - Start Menu
+    - PowerShell
+    - system-bridge.exe
+    - backend
+    - terminal
+    - autostart
+---
+
+If you used the [Windows installer](/install/windows), open **System Bridge** from the Start Menu. The shortcut starts the backend and opens the [web client](/using/web-client).
+
+:::note
+The shortcut may take a while to appear as Windows indexes it. Try searching for **System Bridge** in the Start Menu or restarting Windows Explorer.
+:::
+
+To start the backend from PowerShell with the default installation folder, run:
+
+```powershell
+cd "C:\Program Files\System Bridge"
+.\system-bridge.exe backend
+```
+
+If you used mise or added the archive's folder to your `PATH`, run `system-bridge backend` instead.
+
+:::warning
+Double-clicking `system-bridge.exe` won't start the app visibly. Use the `backend` command or the Start Menu shortcut.
+:::
+
+To start System Bridge when you sign in, enable autostart in the settings. You may need to restart System Bridge for the change to take effect.

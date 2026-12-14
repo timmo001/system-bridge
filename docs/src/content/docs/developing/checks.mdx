@@ -1,0 +1,62 @@
+---
+title: Checks
+description: Run the linters and tests, regenerate schemas and check both connectors against the backend.
+search:
+  keywords:
+    - mise run check
+    - lint:all
+    - format:go
+    - golangci-lint
+    - generate:schemas
+    - drift:connectors
+    - install:hooks
+    - hk
+    - Nix hashes
+---
+
+Run these tasks from the [repository root](/developing/building#prerequisites).
+
+## Git hooks
+
+```bash
+mise run install:hooks
+```
+
+Run this once per checkout. It installs the `hk` hooks in `hk.pkl`:
+
+- After a commit that changes Go or Bun dependencies, the post-commit hook refreshes the Nix package's dependency hashes and commits any changes. If it can't update `nix/package.nix`, run `mise run nix:hashes` and review the result.
+- Before a push, the pre-push hook checks Markdown, YAML, GitHub Actions and shell scripts, then runs `lint:go` and `generate:schemas:check`.
+
+## Schema and type changes
+
+After changing Go types in `types/`, regenerate the TypeScript connector's Effect schemas:
+
+```bash
+mise run generate:schemas
+```
+
+`tools/generate-schemas/` reads Go structs and string enums and writes schemas and matching types to `connector/typescript/src/generated/modules.ts`. Never edit that file by hand. The web client build also runs the generator when its inputs change.
+
+Review and stage the generated changes with the Go changes. `mise run generate:schemas:check` runs the generation task and fails if the output differs from the Git index.
+
+After adding or changing an event, reply or model, and before every release, run:
+
+```bash
+mise run drift:connectors
+```
+
+This runs the schema check first. Then `tools/check-connector-drift/` compares the [Python and TypeScript connectors](/developing/connectors) with the backend. It checks events, replies, error subtypes, modules and fields in handwritten models, including which messages the clients send or handle.
+
+## Quality checks
+
+| Task | What it does |
+| --- | --- |
+| `mise run format:go` | Formats Go code. Run this after editing Go files. |
+| `mise run lint:go` | Checks formatting without rewriting files and runs `go vet` and `golangci-lint`. |
+| `mise run test` | Builds the web client if needed, then runs `go test ./...`. |
+| `mise run lint:all` | Checks Go, the web client, the Home Assistant dashboard, both connectors and the OpenCode plugin. |
+| `mise run check` | Runs `lint:all` alongside the Go, connector and dashboard tests. |
+
+Use `:::` to run independent tasks together, for example `mise run check ::: build:all`. Mise skips schema generation and the web client build when their inputs haven't changed.
+
+For a smaller change, see the checks for [clients and plugins](/developing/clients), [connectors](/developing/connectors) or [the docs site](/developing/docs).

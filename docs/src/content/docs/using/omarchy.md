@@ -1,22 +1,31 @@
 ---
 title: Omarchy
-description: Show System Bridge in the Omarchy bar, with a panel for every module.
+description: Install the bar plugin, check live readings and control System Bridge from the Omarchy panel.
+search:
+  keywords:
+    - Quattro
+    - bar widget
+    - plugin
+    - panel
+    - omarchy-shell
+    - timmo.system-bridge
+    - toggleView
+    - primaryOnly
+    - primaryOutput
 ---
 
-The System Bridge Omarchy plugin shows CPU and memory usage in the bar. Select
-the widget to open a panel with an overview of the system and a view for every
-module the web client has a page for, with audio, desktop, Discord, display and
-media controls.
+The System Bridge plugin shows CPU and memory usage in the Omarchy bar. Select
+the widget to open a panel with an overview and a view for each [data module](/features/monitoring#what-it-reports).
 
 ## Requirements
 
 - Omarchy Quattro
-- System Bridge installed with the `system-bridge` executable available on
-  `PATH`, in a version with the `client audio`, `client bluetooth`,
+- [System Bridge installed](/install/linux) with `system-bridge` on `PATH`,
+  in a version with the `client audio`, `client bluetooth`, `client command`,
   `client desktop`, `client discord`, `client display`, `client hyprland`,
   `client media`, `client open --path` and `client quit --yes`
-  [CLI commands](/using/cli/)
-- A running local System Bridge service
+  [CLI commands](/using/cli)
+- A [running local System Bridge service](/running/linux#systemd)
 
 ## Install
 
@@ -38,19 +47,19 @@ omarchy plugin add https://github.com/timmo001/omarchy-system-bridge.git --enabl
 The panel starts on the overview: CPU, memory, GPU, CPU temperature and battery
 meters, storage, network traffic, what's playing, and a row for each module.
 
-Select a reading or a module to open its view. Each view has the module's
-readings, and links to the matching part of the web client for anything you set
-up there, such as commands, disk mounts, media directories or Discord. The
-Bluetooth view connects or disconnects a paired device when you select it; the
-desktop view focuses a window or workspace when you select it, switches the
-keyboard layout, reloads Hyprland's config, and centres, groups or splits the
-focused window or cycles to the next or previous one; the Discord view has mute,
-deafen and leave call; the displays view has brightness for each display that
-supports it; the media view has previous, play or pause, and next; and the
-system view lists your [commands](/features/commands/), running one when you
-select it.
+Select a reading or module to open its view. Each view links to the matching
+part of the [web client](/using/web-client#modules) for settings such as commands,
+disk mounts, media directories or Discord. You can use these controls in the panel:
 
-With a version of System Bridge that has the [services](/features/services/)
+- **Audio**: change the volume or mute the default input or output, or choose a different default.
+- **Bluetooth**: select a paired device to connect or disconnect it.
+- **Desktop**: focus a window or workspace, change keyboard layout or reload Hyprland's config. You can also centre, group or split the focused window or cycle to the next or previous one.
+- **Discord**: mute, deafen or leave a call.
+- **Displays**: adjust brightness on supported displays.
+- **Media**: go to the previous or next track, play or pause.
+- **System**: select a [saved command](/features/commands) to run it.
+
+With a version of System Bridge that has the [services](/features/services)
 module, the overview lists what's busy, providers that can't be read and items
 that failed, and the Services view shows each item under its own heading with
 its health, summary, times, stats, notes and lists. Selecting one of its actions
@@ -63,11 +72,11 @@ Type to filter the rows, use Up and Down to move through them, and press Enter
 to select one. Backspace or the back button returns to the overview, and Escape
 clears the filter or closes the panel.
 
-The header has two buttons: one opens the current view in the web client, and
-the other quits System Bridge, or starts it while it's not running.
+The header has two buttons. One opens the current view in the web client. The
+other [quits System Bridge straight away](/using/desktop#confirmation), or starts
+it if it isn't running.
 
-The plugin has no System Bridge settings of its own. Change those in the
-[web client](/using/web-client/).
+Change System Bridge settings in the [web client](/using/web-client#settings).
 
 The plugin exposes the `timmo.system-bridge` shell IPC target. `toggle` opens
 or closes the panel, and `toggleView` does the same on one module's view, such
@@ -103,8 +112,9 @@ omarchy plugin remove timmo.system-bridge
 Omarchy plugins run as unsandboxed code inside `omarchy-shell`. Review the
 source before installing it.
 
-This plugin starts `system-bridge client data watch` and reads System Bridge's
-local settings and owner key through that client. Its buttons run
+This plugin starts [`system-bridge client data watch`](/using/cli/data#watch-modules)
+and reads System Bridge's local settings and [owner key](/keys#the-owner-key)
+through that client. Its buttons run
 `system-bridge client` commands to open the web client, control the desktop,
 media, Discord and displays, run your allowlisted commands and services
 actions, and quit or start System Bridge. It checks once with

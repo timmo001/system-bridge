@@ -1,0 +1,60 @@
+---
+title: Windows
+description: Install System Bridge with the signed installer, mise or a zip archive.
+search:
+  keywords:
+    - setup.exe
+    - installer
+    - mise
+    - aqua
+    - zip
+    - now-playing
+    - SignPath Foundation
+    - code signing policy
+---
+
+Use the installer from the [releases page](https://github.com/timmo001/system-bridge/releases) for a Start Menu shortcut. If you use mise or the archive, you'll need to [start System Bridge from a terminal](/running/windows).
+
+<Tabs syncKey="distro">
+<Tab title="Installer">
+
+Run `system-bridge-<version>-setup.exe`, then open **System Bridge** from the Start Menu.
+
+</Tab>
+<Tab title="mise">
+
+[mise](https://mise.jdx.dev) installs the Windows archive from the latest release through the [aqua registry](https://github.com/aquaproj/aqua-registry):
+
+```powershell
+mise use -g aqua:timmo001/system-bridge
+```
+
+You can also [pin a version or use aqua directly](/install#mise-and-aqua).
+
+</Tab>
+<Tab title="Archive">
+
+Download the archive with the [GitHub CLI](https://cli.github.com):
+
+```powershell
+gh release download -R timmo001/system-bridge -p '*-windows-x86_64.zip'
+Expand-Archive system-bridge-*-windows-x86_64.zip "$env:LOCALAPPDATA\Programs\system-bridge"
+```
+
+Add that folder to your `PATH` and keep the `now-playing` folder beside `system-bridge.exe`, as the [media module](/api/data/media#media) needs it.
+
+</Tab>
+</Tabs>
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+The Windows executable and installer are built from this repository on GitHub Actions and signed through SignPath, so Windows shows SignPath Foundation as the publisher. The NowPlaying helper bundled with them comes from [dotnet-now-playing](https://github.com/timmo001/dotnet-now-playing) and isn't signed.
+
+- Committers and reviewers: [Aidan Timson (timmo001)](https://github.com/timmo001)
+- Approvers: [Aidan Timson (timmo001)](https://github.com/timmo001)
+
+Pull requests from anyone else are reviewed by a committer before they're merged, and every release is approved by hand before it's signed.
+
+System Bridge doesn't send any information to other networked systems unless you ask it to, apart from what's listed on [Privacy and security](/privacy).

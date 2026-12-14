@@ -1,0 +1,148 @@
+---
+title: Hyprland tools
+description: Move windows and workspaces, run dispatchers and shortcuts, and read or change Hyprland settings.
+search:
+  keywords:
+    - hyprland_dispatch
+    - hyprland_dispatch_raw
+    - hyprland_eval
+    - hyprland_exec
+    - hyprland_get_cursor_position
+    - hyprland_get_log
+    - hyprland_get_option
+    - hyprland_kill_window
+    - hyprland_move_cursor
+    - hyprland_move_window
+    - hyprland_move_workspace
+    - hyprland_reload_config
+    - hyprland_rename_workspace
+    - hyprland_run_global_shortcut
+    - hyprland_send_event
+    - hyprland_set_option
+    - hyprland_set_submap
+    - hyprland_set_window
+    - window groups
+    - floating windows
+    - workspace names
+    - mouse pointer
+    - config options
+    - key binds
+    - global shortcuts
+    - custom events
+    - Lua
+---
+
+Use these tools to manage windows and workspaces, run Hyprland shortcuts and change settings. Get IDs, binds and shortcuts from the [desktop module](/api/data/desktop). See [Hyprland control](/api/websocket/desktop#hyprland-control) for the matching WebSocket events.
+
+## `system_bridge_hyprland_dispatch`
+
+Run a dispatcher on the focused window, as a key bind would. You can focus another window first.
+
+- `dispatcher` (required): One of the [named dispatchers](/api/websocket/desktop#dispatchers), such as `center_window`, `move_focus` or `toggle_group`.
+- `direction`: `down`, `left`, `right` or `up`. Required for `move_focus` and `swap_window`.
+- `id` (optional): The `id` of a window from `desktop.windows` to focus first.
+
+## `system_bridge_hyprland_move_window`
+
+Move a window to another workspace, leaving the focus where it is.
+
+- `id` (required): The window's `id` from `desktop.windows`.
+- `workspace` (required): A workspace ID from `desktop.workspaces` or the number of a new workspace, as a string.
+
+## `system_bridge_hyprland_move_workspace`
+
+Move a workspace to another display.
+
+- `id` (required): The workspace's `id` from `desktop.workspaces`.
+- `display` (required): The display's `id` from the [`displays` module](/api/data/devices#displays).
+
+## `system_bridge_hyprland_rename_workspace`
+
+Rename a workspace or restore its default name.
+
+- `id` (required): The workspace's `id` from `desktop.workspaces`.
+- `name` (optional): The new name. Leave it out for the default.
+
+## `system_bridge_hyprland_set_window`
+
+Float or tile a window, pin or unpin it, and move or resize it. Pinning a tiled window floats it first. Leave out a setting to keep it as it is.
+
+- `id` (required): The window's `id` from `desktop.windows`.
+- `floating` (optional): `true` to float the window, `false` to tile it.
+- `pinned` (optional): `true` to show it on every workspace, `false` to unpin it.
+- `x` and `y` (optional, together): Where to put the window's top-left corner, in pixels across all displays.
+- `width` and `height` (optional, together): The window's size in pixels.
+
+## `system_bridge_hyprland_kill_window`
+
+End the window's app without asking it to close. Anything unsaved is lost. To ask it to close instead, use [`system_bridge_desktop_close_window`](/api/mcp/desktop#system_bridge_desktop_close_window).
+
+- `id` (required): The window's `id` from `desktop.windows`.
+
+## `system_bridge_hyprland_get_cursor_position`
+
+Get the pointer's position in pixels across all displays. It takes no arguments.
+
+## `system_bridge_hyprland_move_cursor`
+
+Move the pointer to a position across all displays. To move it relative to its current position, use [`system_bridge_mouse_move`](/api/mcp/input#system_bridge_mouse_move).
+
+- `x` (required): Pixels from the left edge of the leftmost display.
+- `y` (required): Pixels from the top edge of the topmost display.
+
+## `system_bridge_hyprland_run_global_shortcut`
+
+Trigger a global shortcut an app registered with Hyprland, such as one that opens a panel.
+
+- `name` (required): A `name` from `desktop.hyprland.global_shortcuts`.
+
+## `system_bridge_hyprland_set_submap`
+
+Switch Hyprland's binds to a submap, such as a resize mode, or back to the default.
+
+- `name` (optional): A submap from `desktop.hyprland.binds`. Leave it out for the default.
+
+## `system_bridge_hyprland_get_option`
+
+Read a Hyprland config option. The result includes its type, its value and whether the config sets it or leaves the default.
+
+- `name` (required): The option, such as `general.col.active_border` or `general:layout`.
+
+## `system_bridge_hyprland_set_option`
+
+Change a Hyprland option until the config reloads. Read its type first with `system_bridge_hyprland_get_option`. See [options](/api/websocket/desktop#options) for the values each type takes.
+
+- `name` (required): The option, such as `animations.enabled` or `general:layout`.
+- `value` (required): `true` or `false`, a number, text or a pair of numbers such as `[5, 10]`, depending on the type. The options in `desktop.hyprland.options` only take a number of 0 or more.
+
+## `system_bridge_hyprland_reload_config`
+
+Reload Hyprland's config. It takes no arguments.
+
+## `system_bridge_hyprland_get_log`
+
+Get the end of Hyprland's log, oldest line first. It takes no arguments.
+
+## `system_bridge_hyprland_send_event`
+
+Send a custom event, as a bind to the event dispatcher would. Listeners receive it as a [Hyprland event](/api/websocket/data#hyprland-events).
+
+- `name` (required): The event's text.
+
+## `system_bridge_hyprland_exec`
+
+Run a command in Hyprland's environment. This needs [`desktop.hyprlandCode`](/api/websocket/desktop#running-code) turned on.
+
+- `command` (required): The command line, such as `kitty --class scratch`.
+
+## `system_bridge_hyprland_dispatch_raw`
+
+Run any Hyprland dispatch. This needs [`desktop.hyprlandCode`](/api/websocket/desktop#running-code) turned on.
+
+- `dispatch` (required): A single line, such as `hl.dsp.focus({ workspace = "2" })` or `workspace 2`.
+
+## `system_bridge_hyprland_eval`
+
+Run one line of Lua in Hyprland. Hyprland only reports whether it ran, not what it returned. This needs [`desktop.hyprlandCode`](/api/websocket/desktop#running-code) turned on.
+
+- `code` (required): The Lua to run.

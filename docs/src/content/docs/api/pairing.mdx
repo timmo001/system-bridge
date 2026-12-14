@@ -1,15 +1,24 @@
 ---
 title: Pairing
-description: Give a phone its own key through a one-time code from a QR code, over the HTTP API.
+description: Give a phone, browser or CLI its own key with a one-time code.
+search:
+  keywords:
+    - /api/pair/code
+    - /api/pair
+    - QR code
+    - Android
+    - browser
+    - mDNS
+    - client.id
 ---
 
-Pairing connects a phone without typing an address or a key. A client that already has a key, such as the web client, makes a one-time code and shows its link as a QR code. The phone scans it and trades the code for a [key](/api/#authentication) of its own.
+A client that already has a [key](/keys), such as the web client, makes a one-time code and shows its link as a QR code. The [Android app](/using/android) scans it and trades the code for a key without anyone typing an address or key.
 
-Each phone gets its own key, listed under **Settings > Devices** in the web client. A browser pairs the same way: a pairing link opened in one, or the web client opened by System Bridge itself, carries a code in `pair` that the page trades for that browser's own key. Another computer's [CLI](/using/cli/#remote-computers) pairs with the link too, with `platform` `cli`. To stop a phone connecting, remove its key there. Pairing the same phone again replaces its key rather than adding another.
+A browser uses the `pair` parameter when it opens a pairing link or System Bridge opens the web client for you. Another computer's [CLI](/using/cli/keys#remote-computers) uses the link too, with `platform` set to `cli`. To disconnect a client, [remove its key](/api/keys#remove-a-key) under **Settings > Devices**.
 
 ## Make a code
 
-Needs a key, as `Authorization: Bearer`.
+Send the existing client's [key](/api#authentication).
 
 ```http
 POST /api/pair/code
@@ -24,11 +33,13 @@ Authorization: Bearer {key}
 }
 ```
 
-The code works once, for 5 minutes. When the request came to a name, such as `desk.lan`, `link` keeps it. When it came to an address, or `localhost`, `link` uses this computer's mDNS name, such as `desk.local`, which still finds it when its address changes. The address rides along in `ip`, or for `localhost` this computer's IPv4 address on the default route, for a phone that can't resolve the name. The Android app tries the name first, then `ip`, and keeps whichever answers.
+The code works once, for 5 minutes. If the request used a hostname such as `desk.lan`, `link` keeps it. For an IP address or `localhost`, the link uses the computer's mDNS name, such as `desk.local`, so it still works if the address changes.
+
+The `ip` parameter carries the original address or, for `localhost`, the computer's IPv4 address on the default route. The Android app tries the name first, then `ip`, and keeps whichever answers.
 
 ## Trade a code for a key
 
-Takes no key, as the code is the credential.
+The code takes the place of a key. You can enter it in lower case or group it with spaces or hyphens.
 
 ```http
 POST /api/pair
@@ -49,4 +60,4 @@ Content-Type: application/json
 
 `token` is the phone's own key, shown this once. The phone keeps `client.id`, so pairing again replaces its key. `service.id` is the same `uuid` System Bridge advertises over mDNS, so a computer found that way matches the one paired. `service.name` is its hostname.
 
-An unknown, used or expired code gets `401`. Codes are 160 random bits, so they can't practically be guessed.
+An unknown, used or expired code gets `401`. Each code contains 160 random bits.

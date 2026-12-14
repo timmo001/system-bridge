@@ -1,16 +1,24 @@
 ---
-title: WebSocket API
-description: Connect to the System Bridge WebSocket API and understand the request, response, and error message formats shared across every event.
+title: WebSocket
+description: Connect to System Bridge, sign in and send events over a single connection for live data and control.
+search:
+  keywords:
+    - authentication
+    - auth
+    - key
+    - BAD_KEY
+    - request
+    - response
+    - ERROR
+    - GET_DATA
+    - DATA_UPDATE
 ---
 
-The WebSocket API gives you a single persistent connection to System Bridge for live data and control. Every feature uses the same message envelope, so once you understand the format below, each event page builds on it.
+Use one WebSocket connection for live data and control. [Sign in](/api/websocket#signing-in) once, then send events using the same [request format](/api/websocket#request-format).
 
 ## Sections
 
-- [Data](/api/websocket/data/): Request system data on demand or subscribe to live updates.
-- [Input](/api/websocket/input/): Simulate keyboard input on the host.
-- [Control](/api/websocket/control/): Control media, notifications, opening paths and URLs, and power state.
-- [System](/api/websocket/system/): Browse files, read and update settings, run allowlisted commands, and exit the backend.
+<PageCards paths={["/api/websocket/data", "/api/websocket/input", "/api/websocket/media", "/api/websocket/desktop", "/api/websocket/devices", "/api/websocket/power", "/api/websocket/notifications", "/api/websocket/files", "/api/websocket/commands", "/api/websocket/settings"]} />
 
 ## Connecting
 
@@ -24,7 +32,7 @@ By default this is served on port `9170`, so the full URL is usually `ws://{host
 
 ## Signing in
 
-A browser can't set headers on a WebSocket, so the first message signs the connection in with your client's [key](/api/#authentication):
+A browser can't set headers on a WebSocket, so the first message signs the connection in with your client's [key](/api#authentication):
 
 ```json title="First message"
 {
@@ -66,7 +74,7 @@ Responses use a different envelope to requests:
 }
 ```
 
-- `id`: The same `id` you sent on the request.
+- `id`: Your request's `id` for a reply, or `system` for messages such as [data updates](/api/websocket/data#receiving-data).
 - `type`: The response type (for example `DATA_UPDATE`).
 - `subtype`: Extra context. `NONE` on success, or an error code when `type` is `ERROR`.
 - `data`: The response payload.

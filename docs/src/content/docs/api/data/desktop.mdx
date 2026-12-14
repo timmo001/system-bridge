@@ -1,0 +1,69 @@
+---
+title: Desktop
+description: Find windows, workspaces and keyboard layouts, plus Hyprland and Omarchy details.
+search:
+  keywords:
+    - Wayland
+    - Windows
+    - Hyprland
+    - Omarchy
+    - compositor
+    - focused_window
+    - workspaces
+    - keyboard layout
+    - global_shortcuts
+---
+
+## `desktop`
+
+The open windows, workspaces and keyboard layout from Hyprland, another Wayland desktop or Windows. System Bridge pushes changes as they happen, except on Windows, where it checks every second. The module is left out on macOS and X11.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `compositor` | string | `hyprland`, `wayland` for other Wayland desktops, or `windows`. |
+| `focused_window` | string | The focused window's `id`, or `null`. |
+| `focused_workspace` | string | The focused workspace's `id`, or `null`. |
+| `focused_display` | string | The focused display's `id` from the [`displays`](/api/data/devices#displays) module, or `null`. Hyprland only. |
+| `keyboard` | object | `layout` (the active layout, such as `gb`), `name` (such as `English (UK)`) and `layouts` (every installed layout). On Sway and niri, the layouts are named rather than coded, so `layout` and `name` are both the name, such as `English (UK)`. Empty on other Wayland desktops. |
+| `windows` | array | The open windows. See below. |
+| `workspaces` | array | The workspaces. Empty on Windows. See below. |
+| `hyprland` | object | What only Hyprland reports, or `null` elsewhere. See below. |
+| `omarchy` | object | What the Omarchy shell can open, or `null` while it isn't running. See below. |
+
+### Windows and workspaces
+
+Each window has `id`, `app`, `title`, `pid`, `workspace` (a workspace `id`), `display`, `x`, `y`, `width`, `height`, and whether it's `focused`, `fullscreen`, `maximised`, `minimised`, `floating`, `urgent` and `inhibiting_idle` (keeping the screen awake). `content_type` is what the window says it shows, such as `video` or `game`. Fields a desktop doesn't report are `null`. `title` is `null` unless you turn on **Window titles** on the web client's **Desktop** page.
+
+Window IDs are Hyprland's window addresses, Windows' window handles, or numbers System Bridge gives windows on other Wayland desktops. Use them with [desktop control](/api/websocket/desktop#desktop-control).
+
+Each workspace has `id`, `name`, `display`, `windows` (how many), and whether it's `active` (shown on its display), `focused`, `special` (a Hyprland scratchpad) and `fullscreen`.
+
+### Hyprland
+
+`hyprland` has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `version` | object | `version`, `tag`, `commit`, `branch`, `config_provider` (`lua` or `hyprlang`) and `backend`. |
+| `windows` | object | More about each window, by `id`: `fullscreen_mode`, `pinned`, `xwayland`, `hidden`, `visible`, `group`, `swallowing`, `tags`, `focus_history`, `stable_id` (never reused, unlike the `id`), `initial_app`, `initial_title` (only with window titles on), `xdg_tag`, `xdg_description` and `tearing_hint`. |
+| `workspaces` | object | More about each workspace, by `id`: `layout`, `persistent` and `last_window`, the window last focused on it. |
+| `options` | array | Common config options, each with its `name`, its `type` (`bool` or `int`) and its value in the field of that name. Gaps that differ by side are left out. Any option can be [read and set](/api/websocket/desktop#options). |
+| `displays` | object | More about each display, by name: `scale`, `transform`, `format`, `colour_preset`, `reserved`, `layers`, `dpms`, `vrr`, `tearing`, `direct_scanout`, `mirror_of` and `special_workspace`. |
+| `keyboards`, `mice`, `switches`, `tablets`, `touch` | array | The input devices Hyprland sees. |
+| `binds` | array | The config's key bindings, in order. |
+| `global_shortcuts` | array | The shortcuts apps registered, each with `name` and `description`. Run one with [`HYPRLAND_RUN_GLOBAL_SHORTCUT`](/api/websocket/desktop#hyprland-control). |
+| `screencasts` | array | What's being shared, if anything. |
+| `submap` | string | The active submap, or `null`. |
+| `group_lock` | boolean | Whether window groups are locked. |
+| `config_errors` | array | Errors in Hyprland's config. |
+| `config_notices` | array | Deprecated options and dispatchers the config uses, from Hyprland 0.57. |
+
+### Omarchy
+
+`omarchy` has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `menus` | array | The Omarchy menu's routes, each with `id` (such as `root` or `trigger.capture`), `name` and `aliases` (other names that open it, such as `capture`). Open one with [`OMARCHY_MENU`](/api/websocket/desktop#omarchy-control). |
+| `panels` | array | The panels and overlays of the shell's enabled plugins, each with `id` (such as `omarchy.audio`) and `name`. Open one with [`OMARCHY_PANEL`](/api/websocket/desktop#omarchy-control). |
+| `targets` | array | The shell's IPC targets, each with `name` and `functions`. Each function has `name`, `arguments` (each with `name` and `type`) and `returns`. Types are `string`, `int`, `bool`, `real` or, for `returns`, `void`. |

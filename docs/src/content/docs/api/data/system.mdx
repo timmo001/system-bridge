@@ -1,0 +1,82 @@
+---
+title: System
+description: Look up computer details, power and update status, running processes and services.
+search:
+  keywords:
+    - hostname
+    - uptime
+    - device_info
+    - package_updates
+    - failed_units
+    - systemd
+    - power_profile
+    - keep_awake
+    - idle_time
+    - processes
+    - services
+---
+
+## `system`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `hostname` | string | Machine hostname. |
+| `fqdn` | string | Fully qualified domain name. |
+| `platform` | string | Operating system. |
+| `platform_version` | string | OS version. |
+| `kernel_version` | string | Kernel version. |
+| `boot_time` | number | Boot time in Unix seconds. |
+| `uptime` | number | Uptime in seconds. |
+| `ip_address_4` | string | IPv4 address. |
+| `ip_address_6` | string | IPv6 address. |
+| `mac_address` | string | MAC address. |
+| `uuid` | string | Stable machine identifier. |
+| `device_info` | object | Hardware and firmware details: `manufacturer`, `model`, `version`, `board_vendor`, `board_name`, `bios_vendor`, `bios_version` and `chassis_type`. |
+| `users` | array | Logged-in users with `name`, `active`, `terminal`, `host`, `started` and `pid`. |
+| `version` | string | Installed System Bridge version. |
+| `version_latest` | string | Latest available version. Development builds track the `dev` branch, so this is the version a build of its latest commit would have, in the same format as `version`, when there's a newer one. |
+| `version_latest_url` | string | URL for the latest release, or the commits since the build for development builds. |
+| `version_newer_available` | boolean | Whether a newer version, or a newer commit for development builds, is available. |
+| `camera_usage` | array | Apps using the camera. Linux only. |
+| `microphone_usage` | array | Apps using the microphone. Linux only. |
+| `pending_reboot` | boolean | Whether a reboot is pending. Linux only. |
+| `package_updates` | integer | How many package updates are waiting, from `checkupdates` on Arch, apt on Debian and Ubuntu, dnf on Fedora or winget on Windows. Checked in the background about once an hour. `null` until the first check finishes or when no supported package manager is found. Linux and Windows only. |
+| `package_update_list` | array | Each update `package_updates` counts, with its `name`, the `version` waiting and the `current_version` installed. dnf doesn't say the installed version, so it's `null` there. `null` when `package_updates` is. |
+| `failed_units` | array | The systemd units that failed, from the system manager and, when System Bridge runs in your session, your user manager. Each has `name`, `description`, `scope` (`system` or `user`), `load_state`, `result` (why it failed, such as `exit-code`, `signal`, `timeout` or `oom-kill`) and `since` (when it failed, in Unix seconds). Empty when nothing has failed, and `null` without systemd. Linux only. |
+| `power_usage` | number | System power draw in watts. Linux only. |
+| `power_profile` | string | The active power profile, such as `power-saver`, `balanced` or `performance`, from power-profiles-daemon or tuned-ppd. `null` without either. Linux only. |
+| `power_profiles` | array | The profiles [`SYSTEM_SET_POWER_PROFILE`](/api/websocket/power#system-control) can switch to. Empty without a power profile service. Linux only. |
+| `keep_awake` | boolean | Whether the system is kept from idling with [`SYSTEM_SET_KEEP_AWAKE`](/api/websocket/power#system-control). On Omarchy this is the bar's stay awake switch, so it's also `true` when you turned that on. `null` on Windows and macOS. |
+| `keep_awake_until` | number | When keeping awake ends, in Unix seconds, if it was given a `duration`. Otherwise `null`. |
+| `run_mode` | string | How the backend is running. |
+| `idle_time` | number | Seconds since the user's last keyboard or mouse input. On Linux this comes from the Wayland compositor where it supports `ext-idle-notify-v1` (such as Hyprland, Sway, niri and KDE), otherwise from logind's idle hint. `null` when neither is available. |
+| `locked` | boolean | Whether the user's session is locked. On Linux this is logind's `LockedHint`, which GNOME and KDE set but some desktops, such as Omarchy, don't. `null` on macOS. |
+
+For an example, see the `data` object in a [WebSocket update](/api/websocket/data#receiving-data).
+
+## `processes`
+
+Returns an array of objects, one per process.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | number | Process ID for [process control](/api/websocket/power#process-control). |
+| `name` | string | Process name. |
+| `cpu_usage` | number | CPU usage as a percentage since the process started. |
+| `memory_usage` | number | Resident memory as a fraction of total physical memory. Multiply by 100 for a percentage. |
+| `created` | number | Creation time in Unix seconds. |
+| `path` | string | Executable path. |
+| `status` | string | Process status. |
+| `username` | string | Owning user. |
+| `working_directory` | string | Working directory. |
+
+## `services`
+
+What the [services providers](/features/services) report. With no providers, every list is empty.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `providers` | array | Each provider's `id`, `updated` (when its last good read finished, Unix milliseconds) and `error` (why its last read failed, or `null`). |
+| `items` | array | Each item's `provider`, `id`, `label`, `kind`, `health`, `summary`, `busy`, `last_run`, `last_success`, `next_run`, `progress`, `stats`, `notes`, `lists` and [`actions`](/api/websocket/commands#run-a-service-action). A failed provider's items are kept, marked `stale`. |
+| `busy` | array | What's busy: each entry's `provider`, `item`, `label` and `since`. |
+| `errors` | array | Problems the providers reported, or items System Bridge left out: each one's `provider`, `source` and `message`. |

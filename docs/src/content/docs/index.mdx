@@ -1,110 +1,64 @@
 ---
 title: System Bridge
 description: Monitor and control your system from the web client, Home Assistant, the terminal or your own code.
+search:
+  keywords:
+    - overview
+    - getting started
+    - system monitor
+    - remote control
+    - Home Assistant integration
 ---
 
 System Bridge runs on your computer and shares what it's doing, such as CPU, memory, disks, media and Discord, with the [web client](/using/web-client), [Home Assistant](/using/home-assistant), the [CLI](/using/cli) and your own code. It can also control your computer: play and pause media, show notifications, run commands you choose, and more.
 
-<CardGroup cols={2}>
-  <Card title="Download and install" href="/install" icon="download">
-    Install System Bridge on Linux or Windows.
-  </Card>
-  <Card title="Run it" href="/running" icon="play">
-    Start it from the desktop, the terminal or a service, and make keys for your clients.
-  </Card>
-</CardGroup>
+<MovedSections />
 
-Windows releases are signed through SignPath, as set out in the [Code signing policy](/install#code-signing-policy).
+## Get started
 
-## What it does
+<PageCards paths={["/install", "/running", "/keys"]} cols={3} />
 
-<CardGroup cols={3}>
-  <Card title="Monitoring" href="/features/monitoring" icon="gauge">
-    Watch CPU, memory, disks, networks, sensors and more in the web client, Home Assistant or the terminal.
-  </Card>
-  <Card title="Commands" href="/features/commands" icon="terminal">
-    Run programs you choose on your machine from the web client or any client with a key.
-  </Card>
-  <Card title="Notifications" href="/features/notifications" icon="bell">
-    Show desktop notifications from the web client, the terminal, Home Assistant or an agent.
-  </Card>
-  <Card title="Media" href="/features/media" icon="circle-play">
-    See and control what's playing, and share media folders with Home Assistant.
-  </Card>
-  <Card title="Remote control" href="/features/remote-control" icon="mouse-pointer-click">
-    Open URLs and files, type and press keys, and sleep, lock or shut down your machine.
-  </Card>
-  <Card title="Discord" href="/features/discord" icon="headphones">
-    Mute, deafen, change your audio devices and volumes, and play soundboard sounds.
-  </Card>
-</CardGroup>
+Windows releases are signed through SignPath, as set out in the [Code signing policy](/install/windows#code-signing-policy).
 
-## Ways to use it
+## Everything here
 
-<CardGroup cols={3}>
-  <Card title="Desktop" href="/using/desktop" icon="monitor">
-    The app launcher entry and system tray.
-  </Card>
-  <Card title="Web client" href="/using/web-client" icon="layout-dashboard">
-    Dashboards, controls and settings in your browser.
-  </Card>
-  <Card title="CLI" href="/using/cli" icon="square-terminal">
-    Read data, send notifications and run the backend from the terminal.
-  </Card>
-  <Card title="Home Assistant" href="/using/home-assistant" icon="house">
-    Sensors, a media player, notifications and actions for your automations.
-  </Card>
-  <Card title="Omarchy" href="/using/omarchy" icon="panel-top">
-    System Bridge's health in the Omarchy bar and panel.
-  </Card>
-  <Card title="Android" href="/using/android" icon="smartphone">
-    The app from F-Droid, with notifications, tiles and sharing.
-  </Card>
-</CardGroup>
+Each section has a tab in the header. Search covers every page, including the event names, commands and fields in code blocks.
 
-## Build on it
+### [Using](/using)
 
-<CardGroup cols={3}>
-  <Card title="API" href="/api" icon="braces">
-    The HTTP and WebSocket APIs, with every event and data field.
-  </Card>
-  <Card title="MCP server" href="/api/mcp" icon="bot">
-    Let agents read your system's data and control it over the Model Context Protocol.
-  </Card>
-  <Card title="Docs for agents" href="/llms" icon="book-open">
-    These docs as `llms.txt`, Markdown, and an MCP server agents can search.
-  </Card>
-</CardGroup>
+The apps and clients that show System Bridge and control it, on the computer and from other devices.
 
-## What it reports
+<PageCards paths={["/using/desktop", "/using/web-client", "/using/android", "/using/home-assistant", "/using/omarchy", "/using/cli"]} cols={3} />
 
-| Module | What's in it |
-| --- | --- |
-| System | Hostname, platform, uptime, users, and which apps are using the camera or microphone |
-| Processes | Running processes with their CPU and memory use |
-| CPU | Usage, frequency, temperature and each core's load |
-| Memory | Physical memory and swap |
-| GPUs | Load, memory, clocks, temperature and power |
-| Sensors | Temperatures and fan speeds |
-| Battery | Charge, charging state and time remaining |
-| Displays | Resolution, position and refresh rate |
-| Disks | Partitions, space and activity |
-| Networks | Interfaces, addresses, traffic and connections |
-| Media | What's playing and its position |
-| Discord | Your voice state and call |
+### [Features](/features)
 
-See [Monitoring](/features/monitoring) for every way to read them.
+What it reads from your computer, and what it can do on it.
+
+<PageCards paths={["/features/monitoring", "/features/remote-control", "/features/media", "/features/power", "/features/desktop", "/features/devices", "/features/notifications", "/features/commands", "/features/services", "/features/discord"]} cols={3} />
+
+### [API](/api)
+
+The HTTP, WebSocket and MCP interfaces, every data module, and the connectors for your own code.
+
+<PageCards paths={["/api/websocket", "/api/http", "/api/mcp", "/api/data", "/api/connectors"]} cols={3} />
+
+### [Developing](/developing)
+
+Build System Bridge from source, run its checks, and work on its clients, connectors and docs.
+
+<PageCards paths={["/developing/building", "/developing/checks", "/developing/clients", "/developing/connectors", "/developing/mcp-server", "/developing/docs"]} cols={3} />
+
+## Privacy and agents
+
+<PageCards paths={["/privacy", "/llms"]} />
 
 ## Get help
 
-<CardGroup cols={3}>
+<CardGroup cols={2}>
   <Card title="Discussions" href="https://github.com/timmo001/system-bridge/discussions" icon="messages-square">
     Ask questions and get help.
   </Card>
   <Card title="Issues" href="https://github.com/timmo001/system-bridge/issues" icon="bug">
     Report a bug or suggest a feature.
-  </Card>
-  <Card title="Contribute" href="/developing" icon="git-pull-request">
-    Build, run and test System Bridge from source.
   </Card>
 </CardGroup>

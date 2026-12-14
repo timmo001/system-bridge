@@ -1,0 +1,164 @@
+---
+title: Linux
+description: Start System Bridge from your desktop or terminal, at login or as a systemd service.
+search:
+  keywords:
+    - desktop
+    - backend
+    - autostart
+    - Hyprland
+    - systemd
+    - user service
+    - systemctl
+    - journalctl
+    - headless
+    - linger
+---
+
+## Desktop
+
+If you [installed a package](/install/linux) (`.deb`, `.rpm`, Arch or Flatpak), open **System Bridge** from your desktop's app launcher. It starts the backend and opens the [web client](/using/web-client).
+
+## Terminal
+
+To start the backend from a terminal, run:
+
+```bash
+system-bridge backend
+```
+
+## Autostart
+
+To start System Bridge when you log in, enable autostart in the application settings. This writes `~/.config/autostart/system-bridge.desktop`. You can also create the file yourself:
+
+```ini title="~/.config/autostart/system-bridge.desktop"
+[Desktop Entry]
+Name=System Bridge
+Comment=System Bridge
+Exec=system-bridge backend
+Icon=system-bridge
+Type=Application
+Categories=Utility;
+X-GNOME-Autostart-enabled=true
+```
+
+If your window manager or compositor handles its own startup, add `system-bridge backend` to its autostart configuration instead. See the [Hyprland autostart docs](https://wiki.hypr.land/Configuring/Basics/Autostart/) for an example.
+
+:::tip
+To restart System Bridge on failure, use a [systemd user service](#user-service-recommended) instead.
+:::
+
+## Systemd
+
+:::warning
+These services don't support Flatpak. For other installs, check the path with `which system-bridge` and adjust `ExecStart` if the executable is somewhere other than `/usr/bin`, such as `~/.local/bin`.
+:::
+
+### User service (recommended)
+
+Run System Bridge as a user service so it shares your login session. This gives it access to your display, audio, notifications and media. It reads its [configuration](/running/configuration) from your home directory.
+
+The Arch packages (`system-bridge` and `system-bridge-git`) include a service for your desktop session. Upgrades restart it if it's running. To enable it:
+
+```bash
+systemctl --user enable --now system-bridge
+```
+
+On other installs, set it up yourself:
+
+1. Create a user service file at `~/.config/systemd/user/system-bridge.service`:
+
+   ```ini title="~/.config/systemd/user/system-bridge.service"
+   [Unit]
+   Description=System Bridge
+   After=network.target
+
+   [Service]
+   Type=simple
+   ExecStart=/usr/bin/system-bridge backend
+   Restart=on-failure
+   RestartSec=5
+
+   [Install]
+   WantedBy=default.target
+   ```
+
+2. Reload the user systemd daemon:
+
+   ```bash
+   systemctl --user daemon-reload
+   ```
+
+3. Enable and start the service:
+
+   ```bash
+   systemctl --user enable --now system-bridge
+   ```
+
+4. Check the service status:
+
+   ```bash
+   systemctl --user status system-bridge
+   ```
+
+To follow the logs:
+
+```bash
+journalctl --user -u system-bridge -f
+```
+
+:::tip
+By default, user services only run while you're logged in. To start the `default.target` service above at boot and keep it running after logout, enable lingering for your user. The Arch package's service is tied to your graphical session.
+
+```bash
+sudo loginctl enable-linger $USER
+```
+
+:::
+
+### System service
+
+For headless or multi-user setups, you can run System Bridge as a system-wide service under root. Make [keys](/keys#making-a-key) as the same user that runs the service.
+
+1. Create a systemd service file at `/etc/systemd/system/system-bridge.service`:
+
+   ```ini title="/etc/systemd/system/system-bridge.service"
+   [Unit]
+   Description=System Bridge
+   After=network.target
+
+   [Service]
+   Type=simple
+   ExecStart=/usr/bin/system-bridge backend
+   Restart=on-failure
+   RestartSec=5
+   StandardOutput=journal
+   StandardError=journal
+   SyslogIdentifier=system-bridge
+   Environment="HOME=/root"
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   :::warning
+   Set `Environment="HOME=/root"` so System Bridge can find its configuration directory. Without a home directory, the service fails to start with a configuration path error.
+   :::
+
+2. Reload the systemd daemon:
+
+   ```bash
+   sudo systemctl daemon-reload
+   ```
+
+3. Enable and start the service:
+
+   ```bash
+   sudo systemctl enable --now system-bridge
+   ```
+
+4. Check the service status:
+
+   ```bash
+   sudo systemctl status system-bridge
+   ```

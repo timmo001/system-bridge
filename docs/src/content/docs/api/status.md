@@ -1,9 +1,16 @@
 ---
 title: Status and health
 description: Check whether the System Bridge backend is running, without a key.
+search:
+  keywords:
+    - GET /api
+    - /api/health
+    - version
+    - timestamp
+    - uptime check
 ---
 
-These endpoints report whether the backend is running. Neither requires authentication.
+Neither endpoint needs a key. Use `/api` for a quick check or `/api/health` if you also need the backend version.
 
 ## Status
 
@@ -27,7 +34,7 @@ Returns a JSON object confirming the API is running:
 GET /api/health
 ```
 
-Returns the health status, current time and backend version:
+Returns the health status, current time and backend version, even if the [version header](/api#version-header) doesn't match:
 
 ```json title="Response"
 {

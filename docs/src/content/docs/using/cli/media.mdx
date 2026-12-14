@@ -1,0 +1,62 @@
+---
+title: Media, audio and Discord
+description: Control playback, change the volume of a device or app and manage a Discord call from the terminal.
+search:
+  keywords:
+    - system-bridge client media
+    - player
+    - seek
+    - set_volume
+    - shuffle
+    - mute
+    - output
+    - microphone
+    - toggle_deafen
+    - toggle_screenshare
+---
+
+## Media
+
+Control [what's playing](/features/media#controlling-playback) on the computer running System Bridge:
+
+```bash
+system-bridge client media pause
+system-bridge client media seek 90
+system-bridge client media set_volume 0.5 --player vlc
+```
+
+Use `play`, `pause`, `next`, `previous`, `stop`, `volume_up`, `volume_down` or `mute`. On Linux you can also use:
+
+- `seek` with the position in seconds.
+- `set_volume` with a value from `0` to `1`.
+- `set_shuffle` with `true` or `false`.
+- `set_repeat` with `none`, `track` or `list`.
+
+To choose a player, pass its `id` from the [media module's `players`](/api/data/media#media) to `--player`. Otherwise the command goes to the player the module reports.
+
+## Audio
+
+Use a device's `id` from the [audio module](/api/data/media#audio) to set its volume as a percentage, mute it with `--mute` or unmute it with `--mute=false`:
+
+```bash
+system-bridge client audio alsa_output.pci-0000_00_1f.3.analog-stereo --volume 40 --mute=false
+```
+
+Use `--default` to make it the default output or input. On Linux, use an app's ID to change its volume or mute it, or pass an output ID to `--output` to move its sound:
+
+```bash
+system-bridge client audio app:120 --volume 50
+system-bridge client audio app:120 --output alsa_output.pci-0000_00_1f.3.hdmi-stereo
+```
+
+See [audio](/features/media#audio) for platform support.
+
+## Discord
+
+Once you've [set up Discord](/features/discord), run a voice action by name:
+
+```bash
+system-bridge client discord toggle_mute
+```
+
+The CLI takes actions that need no other arguments, such as `mute`, `unmute`, `toggle_mute`, `deafen`, `undeafen`, `toggle_deafen`, `leave_voice_channel`, `toggle_video` and `toggle_screenshare`. For actions that take a channel, user, device or value, use the [web client](/using/web-client) or the [Discord API controls](/api/websocket/media#discord-control).

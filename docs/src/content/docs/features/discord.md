@@ -1,18 +1,28 @@
 ---
 title: Discord
-description: See and change your Discord voice settings and call from System Bridge.
+description: Connect the Discord desktop app to control calls, audio devices, voice settings and soundboard sounds.
+search:
+  keywords:
+    - voice channel
+    - mute
+    - deafen
+    - push to talk
+    - soundboard
+    - screen share
+    - OAuth2
+    - discord.json
+    - UPDATE_DISCORD_SETUP
+    - DISCORD_CONTROL
 ---
 
-System Bridge connects to the Discord desktop app on the same machine. It shows your voice state and call, and lets you mute, deafen, change your audio devices and volumes, adjust other people's volume, and play soundboard sounds from the web client or the API.
-
-Discord only lets apps you own read and change your voice settings, so you set it up once with your own Discord application.
+System Bridge connects to the Discord desktop app on the same computer. Discord only lets apps you own read and change your voice settings, so you set it up once with your own Discord application.
 
 ## Setting it up
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and create an application. Any name works.
 2. On its **OAuth2** page, copy the **Client ID** and **Client Secret**.
 3. On the same page, add `http://localhost` as a redirect and save.
-4. In the [web client](/using/web-client/), open the **Discord** page and scroll to **Setup**. Enter the client ID and secret, then select **Save and connect**.
+4. In the [web client](/using/web-client), open the **Discord** page and scroll to **Setup**. Enter the client ID and secret, then select **Save and connect**.
 5. Make sure the Discord desktop app is open. Discord shows a prompt asking to let System Bridge in. Approve it with the account that owns the application.
 
 **Setup** shows each step as it happens: the application saved, Discord running, connected, and signed in. Once you're signed in, your Discord status and the controls appear above it.
@@ -21,9 +31,9 @@ The client secret is stored only on that machine, in `discord.json`, readable on
 
 ### Without the web client
 
-Send [`UPDATE_DISCORD_SETUP`](/api/websocket/system/#discord-setup) with the client ID and secret, or create `discord.json` in the [settings directory](/running/#file-locations) yourself:
+Send [`UPDATE_DISCORD_SETUP`](/api/websocket/settings#update-the-discord-setup) with the client ID and secret, or create `discord.json` in the [settings directory](/running/configuration#file-locations) yourself:
 
-```json
+```json title="discord.json"
 {
   "clientId": "YOUR_CLIENT_ID",
   "clientSecret": "YOUR_CLIENT_SECRET"
@@ -46,10 +56,12 @@ A slider sends its value when you let go. If Discord refuses a change, the contr
 
 Some settings, such as noise suppression and echo cancellation, are shown but can't be changed: Discord ignores changes to them from other apps.
 
+For actions that need no other details, such as muting yourself or leaving the call, use the [Discord CLI](/using/cli/media#discord). An agent can use the [MCP Discord tool](/api/mcp/media#system_bridge_discord_control).
+
 ### From your own code
 
-- The [`discord`](/api/data/#discord) data module has everything the page shows, and updates as soon as anything changes in Discord.
-- [`DISCORD_CONTROL`](/api/websocket/control/#discord-control) does everything the controls do, and can also join a voice channel or open a text channel by its ID.
+- The [Discord data module](/api/data/media#discord) has everything the page shows and updates as soon as anything changes in Discord.
+- [`DISCORD_CONTROL`](/api/websocket/media#discord-control) does everything the controls do, and can also join a voice channel or open a text channel by its ID.
 
 For example, a script on a desk button could toggle deafen, or mute you when a meeting starts.
 
@@ -65,4 +77,4 @@ For example, a script on a desk button could toggle deafen, or mute you when a m
 | **Signed in** never finishes | Check Discord for the prompt, and approve it with the account that owns the application. Check `http://localhost` is saved as a redirect. |
 | You declined the prompt, or it timed out | System Bridge asks again after 5 minutes. To try straight away, select **Save and reconnect**. |
 
-To sign in again from scratch, delete `discord-token.json` from the [settings directory](/running/#file-locations). Discord also asks again when a System Bridge update needs new permissions. The [privacy page](/privacy/#discord-permissions) lists each permission and what it's used for.
+To sign in again from scratch, delete `discord-token.json` from the [settings directory](/running/configuration#file-locations). Discord also asks again when a System Bridge update needs new permissions. The [privacy page](/privacy#discord-permissions) lists each permission and what it's used for.

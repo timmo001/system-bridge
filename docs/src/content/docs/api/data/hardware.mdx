@@ -1,0 +1,121 @@
+---
+title: Hardware
+description: Look up battery, CPU, disk, GPU, memory, network and sensor readings.
+search:
+  keywords:
+    - battery
+    - cpu
+    - disks
+    - gpus
+    - memory
+    - networks
+    - sensors
+    - temperature
+    - fans
+    - Wi-Fi
+    - swap
+---
+
+## `battery`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `is_charging` | boolean | Whether the battery is charging. |
+| `percentage` | number | Charge level, 0-100. |
+| `time_remaining` | number | Estimated time until full when charging, or until empty when discharging, in seconds. |
+| `state` | string | `charging`, `discharging`, `full`, `not_charging`, `empty` or `unknown`. |
+| `power` | number | Power going into or out of the battery, in watts. |
+| `voltage` | number | Battery voltage, in volts. |
+| `ac_connected` | boolean | Whether mains or USB power is connected. |
+| `batteries` | array | Every battery, including connected devices such as a wireless mouse. |
+
+The top-level battery fields are for the first system battery, and are `null` when there isn't one. `ac_connected` is `null` when the system doesn't report a power supply, as on most desktops, and on macOS.
+
+Each item in `batteries` has `name`, `model`, `serial`, `scope` (`system` or `device`), `state`, `percentage`, `time_remaining`, `power` and `voltage`. On Windows and macOS, batteries are named `BAT0`, `BAT1` and so on, and connected devices usually aren't listed.
+
+On Linux, a connected device's `name` can change when it reconnects, such as `hidpp_battery_1` becoming `hidpp_battery_2`. Its `serial` stays the same, so use it to tell device batteries apart. `serial` is `null` when the driver doesn't report one, and always on Windows and macOS.
+
+## `cpu`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `count` | number | Number of logical cores. |
+| `name`, `vendor`, `family` | string | Processor model, vendor and family. |
+| `frequency` | object | Current, minimum and maximum frequency in MHz (`current`, `min`, `max`). |
+| `load_average` | number | System load average over 1 minute. Windows has no load average, so there it's an estimate from the processor queue length. |
+| `load_average_5` | number | System load average over 5 minutes, estimated the same way on Windows. |
+| `load_average_15` | number | System load average over 15 minutes, estimated the same way on Windows. |
+| `per_cpu` | array | Per-core entries with `id`, `frequency`, `power`, `times`, `times_percent`, `usage` and `voltage`. |
+| `power` | number | Package power draw, in watts. |
+| `stats` | object | Counters: `ctx_switches`, `interrupts`, `soft_interrupts`, `syscalls`. |
+| `temperature` | number | CPU temperature, in degrees Celsius. |
+| `times` | object | Cumulative CPU time in seconds (`user`, `system`, `idle`, `interrupt`, `dpc`). `dpc` is Windows only. |
+| `times_percent` | object | The same breakdown as percentages. |
+| `usage` | number | Overall CPU usage percentage. |
+| `voltage` | number | Core voltage. |
+
+## `disks`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `devices` | array | Disks, each with `name`, `partitions`, `io_counters` and `temperature` in degrees Celsius. |
+| `io_counters` | object | Aggregate I/O: `read_count`, `write_count`, `read_bytes`, `write_bytes`, `read_time`, `write_time`, `read_bytes_rate`, `write_bytes_rate`. On Linux it counts physical disks only, so partitions, LUKS and LVM devices aren't counted twice. |
+
+`read_bytes_rate` and `write_bytes_rate` are in bytes per second since the previous reading, in the total and on each disk. They are `null` on the first reading and when a counter resets.
+
+Each partition has `device`, `mount_point`, `filesystem_type`, `options`, `max_file_size`, `max_path_length`, `category` (`primary`, `bind` or `squashfs`) and `usage` (`total`, `used`, `free`, `percent`).
+
+## `gpus`
+
+Returns an array of objects, one per GPU. Full metrics require an NVIDIA GPU. Other GPUs report a subset, typically `id`, `name` and memory.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | GPU identifier. |
+| `name` | string | GPU name. |
+| `core_clock` | number | Core clock in MHz. |
+| `core_load` | number | Core load percentage. |
+| `memory_clock` | number | Memory clock in MHz. |
+| `memory_load` | number | Memory load percentage. |
+| `memory_free` | number | Free memory. |
+| `memory_used` | number | Used memory. |
+| `memory_total` | number | Total memory. |
+| `power_usage` | number | Power draw in watts. |
+| `power_limit` | number | The power limit in watts, from `nvidia-smi` or amdgpu's power cap. |
+| `temperature` | number | Temperature in degrees Celsius. |
+| `fan_speed` | number | Fan speed in RPM. On Linux, from AMD cards' hwmon. |
+| `fan_speed_percent` | number | Fan speed as a percentage of its maximum. On Linux, from `nvidia-smi` or AMD cards' hwmon. |
+| `encoder_load` | number | Video encoder use as a percentage. NVIDIA on Linux only. |
+| `decoder_load` | number | Video decoder use as a percentage. NVIDIA on Linux only. |
+| `performance_state` | string | The performance state, from `P0` (fastest) to `P12`. NVIDIA on Linux only. |
+
+## `memory`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `virtual` | object | Physical memory: `total`, `available`, `percent`, `used`, `free`, `active`, `inactive`, `buffers`, `cached`, `wired`, `shared`. |
+| `swap` | object | Swap: `total`, `used`, `free`, `percent`, `sin`, `sout`. |
+
+## `networks`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `networks` | array | Interfaces, each with `name`, `addresses`, `stats`, `io` and `wifi`. |
+| `connections` | array | Active connections with `fd`, `family`, `type`, `laddr`, `raddr`, `status` and `pid`. |
+| `io` | object | I/O for all interfaces combined, leaving out loopback: `bytes_sent`, `bytes_recv`, `packets_sent`, `packets_recv`, `errin`, `errout`, `dropin`, `dropout`, `bytes_sent_rate`, `bytes_recv_rate`. |
+
+Each interface address has `address`, `family`, `netmask`, `broadcast` and `ptp`. Interface `stats` has `isup`, `duplex`, `speed`, `mtu` and `flags`. `speed` is the link speed in Mb/s, read on Linux only. It is `null` where the system doesn't report one, such as wireless, virtual or disconnected interfaces. Interface `io` has the same fields as the combined `io`, for that interface only.
+
+Interface `wifi` is `null` on wired and virtual interfaces. On wireless interfaces it has `ssid` (the network name), `signal` (signal strength in dBm), `signal_percent` (0 to 100, where -50 dBm or stronger is 100) and `link_rate` (the transmit rate in Mb/s). These are `null` while the interface isn't connected. It's read through nl80211 on Linux, so it works with NetworkManager, iwd and wpa_supplicant, and through the WLAN API on Windows. It's always `null` on macOS.
+
+`bytes_sent_rate` and `bytes_recv_rate` are in bytes per second since the previous reading. They are `null` on the first reading and when a counter resets.
+
+## `sensors`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `temperatures` | array | Temperature readings with `key`, `temperature`, `high` and `critical`. When several chips share a driver, such as NVMe drives or memory modules, the later ones' keys end in a number, such as `nvme_composite_2`. |
+| `fans` | array | Fan readings with `key`, `name`, `label`, `speed_rpm`, `speed_min` and `speed_max`. On Linux this includes hwmon fans and supported Lian Li UNI HID fan controllers when the process can read `/dev/hidraw*`. |
+| `windows_sensors` | object | Windows-only hardware and NVIDIA sensor tree. |
+
+For readings over time, see [Getting history](/api/websocket/data#getting-history).

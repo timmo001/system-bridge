@@ -1,11 +1,16 @@
 ---
 title: Events
-description: Send one WebSocket event over the HTTP API, for clients that only speak HTTP.
+description: Send a single WebSocket event over HTTP and read its reply.
+search:
+  keywords:
+    - POST /api/event
+    - POWER_LOCK
+    - quick settings
+    - Android
+    - WebSocket
 ---
 
-Send one event and get its response, without opening a WebSocket. The Android app's quick settings tiles use it to lock the computer or put it to sleep. It takes the same events, through the same handlers, as the [WebSocket API](/api/websocket/).
-
-Needs a [key](/api/#authentication), as `Authorization: Bearer`.
+The [Android app's](/using/android) quick settings tiles use this endpoint to lock the computer or put it to sleep without opening a WebSocket. It uses the same event handlers as the [WebSocket API](/api/websocket).
 
 ## Request
 
@@ -17,7 +22,7 @@ Content-Type: application/json
 { "event": "POWER_LOCK", "data": {} }
 ```
 
-`event` is any WebSocket event, such as those under [power control](/api/websocket/control#power-control). `data` is that event's data, and can be left out when it takes none. `REGISTER_DATA_LISTENER` and `UNREGISTER_DATA_LISTENER` get `400`, as they need a WebSocket to send the data down.
+Send a [client key](/api#authentication) and set `event` to a WebSocket event, such as one of the [power controls](/api/websocket/power#power-control). Leave out `data` if the event takes none. `REGISTER_DATA_LISTENER` and `UNREGISTER_DATA_LISTENER` return `400` because [data listeners](/api/websocket/data#registering-as-a-listener) need an open WebSocket.
 
 ## Response
 

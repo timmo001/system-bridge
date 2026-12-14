@@ -1,0 +1,88 @@
+---
+title: Keys and remote computers
+description: Make, list and remove keys, print the old API token and pair the CLI with another computer.
+search:
+  keywords:
+    - system-bridge client key create
+    - owner-key
+    - token
+    - pairing code
+    - remote pair
+    - remotes.json
+    - SYSTEM_BRIDGE_REMOTE
+---
+
+## Keys
+
+Run these commands on the computer running System Bridge, as the user running the backend. To [make a key](/keys#making-a-key) for a script or another app, give it a name:
+
+```bash
+system-bridge client key create "My script"
+```
+
+Copy the key when it appears. The CLI only prints it once. To list the clients with a key and remove one by its ID:
+
+```bash
+system-bridge client key list
+system-bridge client key remove {id}
+```
+
+If you've lost or removed the CLI's [owner key](/keys#the-owner-key), replace it with:
+
+```bash
+system-bridge client key owner --replace
+```
+
+:::note
+Keys are kept per user. If you run System Bridge as a [system service](/running/linux#system-service) under root, switch to that user first:
+
+```bash
+sudo su -
+system-bridge client key list
+```
+
+:::
+
+### Token
+
+For a client that still needs the [old API token](/keys#the-old-api-token), print it with:
+
+```bash
+system-bridge client token
+```
+
+## Remote computers
+
+Pair the CLI with another computer to send `client` and `agent` commands there. On that computer, make a [pairing code](/api/pairing) under **Settings > Devices** in the [web client](/using/web-client), or run:
+
+```bash
+system-bridge client remote code
+```
+
+On this computer, use the link within 5 minutes. It works once:
+
+```bash
+system-bridge client remote pair 'http://desk.local:9170/?ip=192.168.1.5&pair=MZXW6YTBOI4DQNZXGQ2DGMBQGE3TSNBR'
+```
+
+If you only have the code, give the address with `--host`. Add `--port` for a port other than `9170` and `--ssl` for HTTPS.
+
+The CLI saves the address and its new key in `remotes.json` in the [settings directory](/running/configuration#file-locations). Only your user can read it. The key appears under **Settings > Devices** on the other computer. Pairing again replaces it.
+
+Add `--remote` with the computer's name, address or ID to send a command there:
+
+```bash
+system-bridge client --remote desk clipboard get
+system-bridge client data watch --module cpu --remote desk
+```
+
+Set `SYSTEM_BRIDGE_REMOTE` to use that computer by default. To list paired computers or forget one:
+
+```bash
+system-bridge client remote list
+system-bridge client remote remove desk
+```
+
+Forgetting a computer leaves the key on it until you remove it under **Settings > Devices**. If you remove the key, pair again to reconnect.
+
+`client key`, `client token`, `client quit` and `client data run` only work locally. Drop `--remote` or unset `SYSTEM_BRIDGE_REMOTE` to use them. [`client data list`](/using/cli/data#list-modules) always lists this build's modules.

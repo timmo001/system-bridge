@@ -1,19 +1,32 @@
 ---
-title: Android app
-description: Install the System Bridge app on Android, pair it with your computers, and get their notifications, media controls, tiles, shortcuts and shares on your phone.
+title: Android
+description: Pair your phone with your computers, get notifications, control playback and share links and text.
+search:
+  keywords:
+    - F-Droid
+    - Obtainium
+    - APK
+    - QR code
+    - pairing
+    - local network access
+    - UnifiedPush
+    - Firebase
+    - Live Update
+    - lock screen
+    - quick settings tiles
+    - shortcuts
+    - clipboard
 ---
 
-The System Bridge app puts each paired computer's [web client](/using/web-client/) on your phone, and adds what a phone does best: notifications while the app is closed, media controls on the lock screen, quick settings tiles, shortcuts, and sharing to the computer.
+The Android app opens each paired computer's [web client](/using/web-client) on your phone. It adds notifications while the app is closed, lock screen media controls, quick settings tiles, shortcuts and sharing to the computer.
 
 ## Installing
 
-The app isn't on Google Play. Install it in one of these ways:
+You need Android 14 or later. The app isn't on Google Play. Install it in one of these ways:
 
 - **F-Droid**: add the repository `https://android.timmo.dev/repo` in F-Droid or a client such as Droid-ify, then install **System Bridge**. It updates with every System Bridge release.
 - **Obtainium**: add `https://github.com/timmo001/system-bridge`, and it installs the APK from each release.
 - **Directly**: download `system-bridge-<version>.apk` from the [latest release](https://github.com/timmo001/system-bridge/releases/latest) and open it.
-
-It needs Android 14 or later.
 
 :::warning
 If you have the old System Bridge app from Google Play, uninstall it first. The new app is signed with a different key, so Android won't install it over the old one.
@@ -21,43 +34,39 @@ If you have the old System Bridge app from Google Play, uninstall it first. The 
 
 ## Pairing a computer
 
-Pairing gives the phone its own key to the computer, so anyone with the phone can control the computer, as with any client that has a key. To stop a phone connecting, remove its key under **Settings > Devices** in the web client. A phone paired before keys trades the old API token for its own key the next time it opens.
+Pairing gives the phone its own [key](/keys). Anyone with the phone can control the computer. To stop it connecting, [remove its key](/using/web-client#keys) in the web client. A phone paired with the [old API token](/keys#the-old-api-token) exchanges it for a key the next time you open the app.
 
-On Android 17, the app asks for **local network access** first. It needs it to reach the computer at all. If you refuse, the app explains why and asks again when you tap **Allow**.
+On Android 17, the app asks for **local network access** to reach your computers. If you refuse, the app explains why and asks again when you tap **Allow**.
 
 Then pair in one of three ways:
 
-<Steps>
-<Step title="Scan the QR code">
-On the computer, open the web client, go to **Settings**, **Devices**, and select **Make a pairing code**. In the app, tap **Scan the code** and point the camera at it. A code works once, for 5 minutes.
-</Step>
-<Step title="Pick it from your network">
-Tap **Look for computers** to list those running System Bridge on your network, then **Use** one to fill in its address. Add a key for the phone, which you can make with `system-bridge client key create "My phone"`, or under **Settings > Devices** in the web client.
-</Step>
-<Step title="Enter it yourself">
-Type the computer's address, port (`9170`) and a key for the phone.
-</Step>
-</Steps>
+- **Scan the QR code**: on the computer, open **Settings > Devices** in the web client and select **Make a pairing code**. In the app, tap **Scan the code** and point the camera at it. A code works once, for 5 minutes.
+- **On this network**: tap **Look for computers** if the app hasn't started looking automatically. Tap **Use** beside a computer to fill in its address, then enter a [key for the phone](/keys#making-a-key) and tap **Connect**.
+- **Enter it yourself**: enter the computer's address, port (`9170` by default) and a [key for the phone](/keys#making-a-key). Turn on **HTTPS** if the computer uses it, then tap **Connect**.
 
 Once paired, the app opens the computer's web client.
 
 ## Several computers
 
-Pair as many computers as you like. In the app, **Computers** in the header opens the list: tap one to switch to it, or use its **⋮** menu to edit its name, address or token, or remove it. Pair another from the same page. It takes the place of the web client's connection page, which the app doesn't show. The tiles and media controls act on the computer that's open.
+Pair as many computers as you like. Tap **Computers** in the header to switch computers or pair another. Use a computer's **⋮** menu to edit its name, address or key, or remove it. This page replaces the web client's **Connection** page. Tiles and media controls act on the computer that's open.
 
 Swipe down at the top of a page to reload it. When the computer can't be reached, the same swipe tries it again.
 
 ## Notifications
 
-Open **Settings**, **Devices** in the app and turn on **Get pushes**. The computer then pushes to the phone, even with the app closed, through [UnifiedPush](https://unifiedpush.org/). Install a distributor app such as [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) to receive them. Without one, the app falls back to Firebase, which needs Google Play services, so on a phone without them you won't get pushes until you install a distributor. Choose which of these you get:
+Open **Settings > Devices** in the app and turn on **Get pushes**. To receive notifications through [UnifiedPush](https://unifiedpush.org/), install a distributor such as [ntfy](https://f-droid.org/packages/io.heckel.ntfy/). Without one, the app falls back to Firebase, which needs Google Play services. On a phone without those services, you need a distributor to get pushes.
 
-- **Notifications**: the [notifications](/features/notifications/) System Bridge shows on the computer. Off until you turn it on.
-- **Updates**: when a new System Bridge release is out
-- **Activity**: long-running work on the computer, such as a backup from a [services](/features/services/) provider, as one ongoing notification with its progress and a timer for how long it's been running, until it's done. On Android 16 it's a Live Update. These sit in the app's **Ongoing** category rather than the computer's group.
+Choose which [pushes](/api/push#what-gets-pushed) this phone gets:
 
-Each notification names the computer it came from. In the phone's notification settings for the app, each computer has its own group, with **Notifications** and **Updates** in it, so you can silence one computer, or just its updates. A notification's buttons show on the phone too, and pressing one presses it on the computer. When you close the notification on the computer, it goes from the phone as well; one that only times out there stays. Buttons and closing follow the computer's own notifications, which only Linux has.
+- **Notifications**: [desktop notifications](/features/notifications). Off until you turn it on.
+- **Updates**: a new System Bridge release is out.
+- **Activity**: work such as a backup from a [services provider](/features/services). One ongoing notification shows progress and elapsed time until the work finishes. On Android 16 it's a Live Update.
 
-Each phone chooses for itself. **Devices getting pushes** on the same page lists every phone and browser, with **Remove** to stop pushing to it.
+Each notification names its computer. In the phone's notification settings for the app, each computer has a group with **Notifications** and **Updates**, so you can silence one computer or just its updates. Activity goes in the app's **Ongoing** category instead.
+
+Pressing a notification button on the phone presses it on the computer. When you close a notification on the computer, it disappears from the phone too. One that only times out stays on the phone. See [which platforms support buttons and closing](/features/notifications#what-each-platform-supports).
+
+Each phone chooses its own settings. **Devices getting pushes** lists every phone and browser. Select **Remove** to stop pushing to one.
 
 ## Media controls
 
@@ -71,7 +80,7 @@ Add these tiles to quick settings to control a computer without opening the app.
 
 - **Lock** and **Sleep** lock the current computer or put it to sleep, and show whether it worked.
 - **Keep awake**, **Mute** and **Play/pause** show whether the current computer is kept awake, its default output is muted, or it's playing media, and a tap switches it. A tile is unavailable when the computer can't say, such as keep awake on a computer that doesn't support it.
-- **Send clipboard** copies the phone's clipboard to the computer's. With more than one computer paired, it goes to the one in use, the one you were last active on. Copying to the clipboard works on Linux.
+- **Send clipboard** copies the phone's clipboard to the [clipboard](/features/remote-control#clipboard) of the computer you were last active on. Linux only.
 
 ## Shortcuts
 
@@ -81,7 +90,7 @@ To keep a page on the home screen, open it and tap **Add to home screen** in its
 
 ## Sharing
 
-Share a link or text from any app to System Bridge. A link asks whether to open it on the computer or copy it to its clipboard; plain text goes straight to the clipboard. Copying to the clipboard works on Linux.
+Share a link or text from any app to System Bridge. For a link, choose whether to open it on the computer or copy it to its [clipboard](/features/remote-control#clipboard). Plain text goes straight to the clipboard. Copying works on Linux.
 
 Each computer also has its own entry in the share sheet's row of direct targets, which sends to that computer. Shared to the app itself, with more than one computer paired, it goes to the one in use, the one you were last active on, and **Send to** lets you pick another.
 
@@ -91,4 +100,4 @@ The app offers your phone's colours as a theme, under **Phone** in the theme pic
 
 ## Without the app
 
-The web client also installs as an app from the browser, and gets the same notifications, when you reach it over HTTPS. Browsers only allow both on secure addresses, so over plain HTTP on your network, use the Android app instead.
+Over HTTPS, you can [install the web client from your browser](/using/web-client#installing-it-as-an-app) and get the same notifications.

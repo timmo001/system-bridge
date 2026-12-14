@@ -1,0 +1,73 @@
+---
+title: Desktop tools
+description: Manage windows and workspaces, switch keyboard layouts and open Omarchy menus and panels.
+search:
+  keywords:
+    - desktop_close_window
+    - desktop_focus_window
+    - desktop_focus_workspace
+    - desktop_set_keyboard_layout
+    - desktop_set_window_state
+    - omarchy_menu
+    - omarchy_panel
+    - fullscreen
+    - maximise
+    - minimise
+    - workspaces
+    - keyboard layouts
+    - Omarchy shell
+    - overlays
+---
+
+Use these tools to manage windows, workspaces and keyboard layouts, or control the Omarchy shell. Get IDs and layouts from the [desktop module](/api/data/desktop). The [WebSocket desktop events](/api/websocket/desktop) use the same IDs. To move or resize windows on Hyprland, use the [Hyprland tools](/api/mcp/hyprland).
+
+## `system_bridge_desktop_close_window`
+
+Ask a window to close, as its close button does.
+
+- `id` (required): The window's `id` from the `desktop` module's `windows`.
+
+## `system_bridge_desktop_focus_window`
+
+Focus a window, switching to its workspace.
+
+- `id` (required): The window's `id` from the `desktop` module's `windows`.
+
+## `system_bridge_desktop_focus_workspace`
+
+Show and focus a workspace. Not available on Windows.
+
+- `id` (required): The workspace's `id` from the `desktop` module's `workspaces`.
+
+## `system_bridge_desktop_set_keyboard_layout`
+
+Switch keyboard layouts on Windows, Hyprland, Sway or niri.
+
+- `layout` (required): One of the `desktop` module's `keyboard.layouts`.
+
+## `system_bridge_desktop_set_window_state`
+
+Change one or more window states together. Leave out a state to keep it as it is.
+
+- `id` (required): The window's `id` from the `desktop` module's `windows`.
+- `fullscreen` (optional): `true` or `false`. Not available on Windows.
+- `maximised` (optional): `true` or `false`.
+- `minimised` (optional): `true` or `false`. Not available on Hyprland.
+
+```json title="Make a window fullscreen"
+{ "id": "0x555dbf21c9e0", "fullscreen": true }
+```
+
+## `system_bridge_omarchy_menu`
+
+Open, close or toggle the [Omarchy menu](/api/websocket/desktop#omarchy-control) at one of its routes while the Omarchy shell runs.
+
+- `action` (required): `open`, `close` or `toggle`.
+- `id`: A menu `id` or one of its `aliases` from the `desktop` module's `omarchy.menus`, such as `root`. You can leave it out to close the menu.
+
+## `system_bridge_omarchy_panel`
+
+Open, close or toggle a panel or overlay of an Omarchy shell plugin.
+
+- `action` (required): `open`, `close` or `toggle`.
+- `id` (required): A panel `id` from the `desktop` module's `omarchy.panels`, such as `omarchy.audio`.

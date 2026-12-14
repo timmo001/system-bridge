@@ -1,0 +1,98 @@
+---
+title: Devices
+description: Find Bluetooth addresses, camera controls and display settings by device.
+search:
+  keywords:
+    - bluetooth
+    - cameras
+    - displays
+    - BlueZ
+    - webcam
+    - V4L2
+    - monitor
+    - brightness
+    - DDC/CI
+---
+
+## `bluetooth`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `devices` | array | Paired devices, sorted by name. |
+| `powered` | boolean | Whether Bluetooth is on: `true` when any adapter is on. `null` when there's no adapter, and on Windows and macOS. |
+
+Each device has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `address` | string | The device's Bluetooth address, such as `80:C3:BA:7B:93:4E`. Use it with [Bluetooth control](/api/websocket/devices#bluetooth-control). |
+| `name` | string | The device's name, or its address when it has none. |
+| `type` | string | A freedesktop icon name for the kind of device, such as `audio-headset`, `input-keyboard` or `phone`. `null` when it's unknown. |
+| `connected` | boolean | Whether the device is connected. |
+
+On Linux, the devices come from BlueZ. On Windows, only classic Bluetooth devices are listed, so Bluetooth LE devices such as some keyboards and mice are left out. On macOS the list is empty.
+
+## `cameras`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `cameras` | array | Video capture devices, such as webcams, sorted by name. |
+
+Each camera has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | The camera's `/dev/v4l/by-id` name, such as `usb-Insta360_Insta360_Link_2C-video-index0`, which stays the same when it's plugged in again. The device name, such as `video0`, when there's no such link. |
+| `name` | string | The name the driver gives the camera. |
+| `device` | string | The device node, such as `/dev/video0`. |
+| `driver` | string | The kernel driver, such as `uvcvideo`. `null` when it isn't reported. |
+| `format` | object | The format and size it captures in now, such as `MJPG` at 1280 by 720. `null` when it can't be read. |
+| `formats` | array | Each format it supports, at its largest size. |
+| `sizes` | array | Each size it captures at in any format, as `width` and `height`, largest first. You can [take a picture](/api/websocket/devices#camera-capture) at any of them. |
+| `controls` | array | The camera's [settings](/api/websocket/devices#camera-control), such as brightness, zoom and white balance. |
+
+Each format has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `format` | string | The format's four-character code, such as `MJPG` or `YUYV`. |
+| `name` | string | The format's name, such as `Motion-JPEG`. Empty in `format` when the camera doesn't list it. |
+| `width`, `height` | number | The size in pixels. |
+
+Each control has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | The control's name as `v4l2-ctl` writes it, such as `brightness` or `focus_automatic_continuous`. |
+| `name` | string | The control's name, such as `Focus, Automatic Continuous`. |
+| `group` | string | The set the control is in, such as `User Controls` or `Camera Controls`, as `v4l2-ctl` lists them. |
+| `type` | string | `integer`, `boolean` or `menu`. |
+| `value` | number | The current value. A boolean is `0` or `1`, and a menu's is the `value` of one of its `options`. |
+| `minimum`, `maximum`, `step`, `default` | number | The range the value can take, and its default. |
+| `options` | array | A menu's choices, each with a `value` and `name`. Empty for other controls. |
+| `inactive` | boolean | Whether another control overrides it for now, such as focus while autofocus is on. |
+| `read_only` | boolean | Whether the control can only be read. |
+
+System Bridge skips metadata nodes, so each webcam appears once. It reads cameras without streaming from them, so it can still list them while an app is using them. On Windows and macOS the list is empty.
+
+## `displays`
+
+Returns an array of objects, one per display.
+
+On Linux without an X server, such as under Wayland, the displays come from the kernel's DRM connectors. Then `name` is the monitor's model from its EDID, and `is_primary` and `pixel_clock` are `null`. Under Hyprland, the resolution, `refresh_rate` and position are the mode Hyprland set. On other Wayland compositors, the resolution is the monitor's preferred one, and the position and `refresh_rate` are `null`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Identifier for [display control](/api/websocket/devices#display-control). On Linux, the connector, such as `HDMI-A-2`. |
+| `name` | string | Display name. |
+| `resolution_horizontal` | number | Horizontal resolution in pixels. |
+| `resolution_vertical` | number | Vertical resolution in pixels. |
+| `x` | number \| null | X position in the virtual desktop. |
+| `y` | number \| null | Y position in the virtual desktop. |
+| `width` | number | Physical width in millimetres. Linux only. |
+| `height` | number | Physical height in millimetres. Linux only. |
+| `is_primary` | boolean | Whether this is the primary display. |
+| `pixel_clock` | number | Pixel clock. |
+| `refresh_rate` | number | Refresh rate in Hz. |
+| `brightness` | number \| null | Brightness in percent, over DDC/CI or from a built-in panel's backlight. `null` when it can't be read. |
+| `power_state` | string \| null | `on`, `standby`, `suspend` or `off`, over DDC/CI. On Hyprland, `on` or `off` from its DPMS for a display without DDC/CI. `null` when it can't be read. |

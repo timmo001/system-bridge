@@ -1,0 +1,51 @@
+---
+title: Results and Code Mode
+description: Read structured tool results, chain calls in a script or use the OpenCode plugin.
+search:
+  keywords:
+    - MCP tools
+    - output schema
+    - structured content
+    - JSON
+    - readOnlyHint
+    - OpenCode plugin
+    - agent tools
+    - agent call
+    - remote computers
+---
+
+Every [MCP tool](/api/mcp#tools) declares an output schema and returns structured content. Most tools also return JSON as text. [Camera capture](/api/mcp/devices#system_bridge_camera_capture) returns an image instead of text. Actions such as sending a notification return `{ "success": true, "message": "..." }`.
+
+Structured content has to be an object. For example, [`system_bridge_list_commands`](/api/mcp/commands#system_bridge_list_commands) and [`system_bridge_list_command_prefabs`](/api/mcp/commands#system_bridge_list_command_prefabs) wrap their lists in `commands` and `prefabs` respectively. The text result is the list itself.
+
+Clients with Code Mode, such as [OpenCode](https://opencode.ai), use the schemas to give each tool a type. An agent can then chain calls in one script. For example, with the [MCP server](/api/mcp/connecting) named `system-bridge`, this sends a notification showing the three processes using the most CPU:
+
+```js title="Busiest processes"
+const sb = tools["system-bridge"]
+const { processes } = await sb.system_bridge_get_data({ modules: ["processes"] })
+const top = processes.toSorted((a, b) => (b.cpu_usage ?? 0) - (a.cpu_usage ?? 0)).slice(0, 3)
+await sb.system_bridge_send_notification({
+  title: "Busiest processes",
+  message: top.map((p) => `${p.name}: ${(p.cpu_usage ?? 0).toFixed(1)}%`).join("\n"),
+})
+```
+
+Tools that only read, such as [`system_bridge_get_data`](/api/mcp/data#system_bridge_get_data), carry the `readOnlyHint` annotation so clients can run them without asking first.
+
+## OpenCode plugin
+
+The plugin in `opencode-plugin/` gives OpenCode the same tools in a `system-bridge` Code Mode namespace. You don't need an MCP server entry or a key in your config. Load the plugin from the repository:
+
+```json title="OpenCode config"
+{
+  "plugins": ["github:timmo001/system-bridge#dev::path:opencode-plugin"]
+}
+```
+
+The plugin reads the tools from `system-bridge agent tools --json` and runs each with `system-bridge agent call`. These [agent commands](/using/cli/app#agent) use the `system-bridge` on your `PATH`. By default they call the local backend with the [owner key](/keys).
+
+Plugin tool names drop the `system_bridge_` prefix. For example, `system_bridge_get_data` becomes `tools["system-bridge"].get_data`.
+
+Tools that change something ask first. For `media_control`, `hyprland_dispatch`, `hyprland_set_option`, `discord_control`, `set_power_profile` and `run_command`, choosing **Always allow** covers only the action, dispatcher, option, profile or command you approved.
+
+When this computer is [paired with others](/using/cli/keys#remote-computers), every tool also takes `remote`. Set it to the paired computer's name or leave it out for this computer. Allowing a tool on one computer doesn't allow it on another.

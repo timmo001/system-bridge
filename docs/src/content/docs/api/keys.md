@@ -1,13 +1,20 @@
 ---
 title: Keys
-description: List, make and remove the keys clients sign in with, and trade the old API token for a key, over the HTTP API.
+description: List clients, make or remove a key, or exchange the old API token for a key.
+search:
+  keywords:
+    - /api/keys
+    - /api/keys/exchange
+    - API token
+    - clients
+    - revoke
+    - usedInUrl
+    - Settings > Devices
 ---
 
-Each client signs in with its own [key](/api/#authentication). These routes list the clients with a key, make one by hand and remove one. The web client uses them under **Settings > Devices**.
+The web client uses `/api/keys` under **Settings > Devices**. All three methods need an [existing key in the request header](/api#authentication). If you don't have one, see [Making a key](/keys#making-a-key).
 
 ## List the clients with a key
-
-Needs a key, as `Authorization: Bearer`.
 
 ```http
 GET /api/keys
@@ -45,11 +52,17 @@ Authorization: Bearer {key}
 }
 ```
 
-`kind` says how the client got its key, such as `android` from pairing, `web` for a browser, `key` for one made by hand, `cli` for one made on the computer, or `owner`. `lastUsed` is left out until the key is used, and is updated at most once a minute. `usedInUrl` is when the key was first sent in a URL, to the [MCP server](/api/mcp), where it can end up in a client's history or logs. A new key for the client clears it. The keys themselves are never listed.
+The response lists clients, never the keys themselves.
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | How the client got its key, such as `android` from [pairing](/api/pairing), `web` for a browser, `key` for one made by hand, `cli` for one made on the computer or `owner` for the [owner key](/keys#the-owner-key). |
+| `lastUsed` | When the client last used the key. Left out until the first use and updated at most once a minute. |
+| `usedInUrl` | When the client first sent the key in a URL to the [MCP server](/api/mcp/connecting), where it can end up in history or logs. A new key for the client clears it. |
 
 ## Make a key
 
-Needs a key. Give the key a name to recognise it by.
+Give the key a name you'll recognise. A missing or blank name gets `400`.
 
 ```http
 POST /api/keys
@@ -66,24 +79,22 @@ Content-Type: application/json
 }
 ```
 
-The key is only shown in this answer. Copy it now, as System Bridge keeps only its hash.
+Save `key` from this response. You can't fetch it again.
 
 ## Remove a key
 
-Needs a key. The client signs out at once, and can't connect again until it has another key.
+Use the `id` from the client list. The client signs out at once and can't connect again until it has another key.
 
 ```http
 DELETE /api/keys?id={client id}
 Authorization: Bearer {key}
 ```
 
-Answers `204` when removed, or `404` when there's no client with that id.
+Returns `204` when removed, `400` if `id` is missing or `404` if there's no client with that ID.
 
 ## Exchange the API token
 
-Before keys, every client used one shared API token. A client that has it trades it for its own key here, once, then uses the key instead. This is the only route that takes the token alone, and it goes when the token does.
-
-Send the token as `Authorization: Bearer`, with the client. The client keeps its `id`, so exchanging again replaces its key rather than adding another.
+Send the [old API token](/keys#the-old-api-token) instead of a key, then use the returned key for future requests. Keep the same `client.id` so exchanging again replaces the client's key rather than adding another. This route goes away when support for the shared token ends.
 
 ```http
 POST /api/keys/exchange

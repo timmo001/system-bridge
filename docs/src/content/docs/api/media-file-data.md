@@ -1,17 +1,24 @@
 ---
 title: Media file data
-description: Download a media file from the machine running System Bridge over the HTTP API.
+description: Download a file or get a signed URL to share it without sharing your key.
+search:
+  keywords:
+    - /api/media/file/url
+    - /api/media/file/data
+    - signed URL
+    - expiresIn
+    - download
+    - cast
+    - media.directories
 ---
 
-Download a media file from the machine running System Bridge. The file is returned as-is, so an image request returns the image bytes, an audio request returns the audio, and so on.
+System Bridge returns the original file, so an image request returns the image bytes, an audio request returns the audio, and so on.
 
 ## Authentication
 
-Media file URLs hold no key. Ask System Bridge to sign one for a file, and the URL can be handed to another device, such as a cast speaker, without sharing your key. A signed URL only reads the one file it was made for, until it expires. A missing, invalid or expired signature returns `401 Unauthorized`.
+To read a file yourself, send your [client key](/api#authentication) in the request header. For another device, such as a cast speaker, ask System Bridge to sign a URL. It holds no key and only lets the device read that file until the URL expires.
 
 ### Get a signed URL
-
-Needs a [key](/api/#authentication), as `Authorization: Bearer`.
 
 ```http
 POST /api/media/file/url
@@ -28,7 +35,7 @@ Content-Type: application/json
 }
 ```
 
-`expiresIn` is in seconds, and 24 hours at most, which is also what you get without it. `url` is relative to System Bridge's address. URLs are signed with a secret made each time System Bridge starts, so they stop working when it restarts too. The Python connector's `HTTPClient.media_file_url()` asks for one for you.
+`expiresIn` is in seconds. The default and maximum are both 24 hours. `url` is relative to the [base URL](/api#base-url). System Bridge makes a new signing secret each time it starts, so signed URLs stop working when it restarts. The [Python connector's](/api/connectors#python) `HTTPClient.media_file_url()` returns the full URL.
 
 ## Request
 
@@ -41,11 +48,14 @@ GET /api/media/file/data?base={base}&path={path}&expires={expires}&sig={sig}
 - `expires`: when the URL stops working, in Unix seconds.
 - `sig`: the signature.
 
-All four parameters are required.
+Use all four parameters for a signed URL. With a client key in the header, you only need `base` and `path`.
 
 ### Deprecated: the API token
 
-Until the shared API token is removed in a later release, two older ways still work. A URL signed by the client with the token, as the HMAC-SHA256 of `base`, `path` and `expires` joined by newlines, keyed with the token. And the token itself as `token`, in place of `expires` and `sig`, which puts it in the URL, where it can end up on other devices and in their logs. System Bridge logs a warning the first time that's used.
+Until the [old API token](/keys#the-old-api-token) is removed, two older ways still work:
+
+- A URL signed by the client. `sig` is the hex HMAC-SHA256 of `base`, `path` and `expires` joined by newlines, keyed with the token.
+- The token itself as `token`, in place of `expires` and `sig`. This puts it in the URL, where it can end up on other devices and in their logs. System Bridge logs a warning the first time it's used.
 
 ### Base directories
 
@@ -58,7 +68,7 @@ Until the shared API token is removed in a later release, two older ways still w
 - `pictures`
 - `videos`
 
-You can also use any of your XDG user directories, or a custom directory configured in `media.directories` in your [settings](/api/websocket/system/#settings), by its name.
+You can also use any of your XDG user directories, or a custom directory configured in `media.directories` in your [settings](/api/websocket/settings#settings), by its name. To find the names, [list the directories](/api/websocket/files#list-directories).
 
 ## Constraints
 
@@ -79,7 +89,7 @@ Errors return a JSON body of the form `{ "error": "..." }` with one of these sta
 | Status | Meaning |
 | --- | --- |
 | `400 Bad Request` | Missing `base` or `path`, an invalid base directory, or the path is not a regular file. |
-| `401 Unauthorized` | The signature is missing, invalid or expired, or the deprecated token is wrong. |
+| `401 Unauthorized` | No valid client key, signed URL or legacy token. The signature may have expired. |
 | `403 Forbidden` | The path escapes the base directory, or the file type is not allowed. |
 | `404 Not Found` | The file does not exist. |
 | `413 Payload Too Large` | The file is larger than 100 MB. |

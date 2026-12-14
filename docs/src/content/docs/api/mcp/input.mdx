@@ -1,0 +1,83 @@
+---
+title: Input tools
+description: Check remote control support, press keys, type text, move the mouse and use the clipboard.
+search:
+  keywords:
+    - input_status
+    - keyboard_keypress
+    - keyboard_text
+    - mouse_button
+    - mouse_click
+    - mouse_move
+    - mouse_scroll
+    - get_clipboard
+    - set_clipboard
+    - remote control
+    - keyboard shortcuts
+    - typing
+    - mouse pointer
+    - double-click
+    - drag
+    - copy and paste
+---
+
+Use these tools to type, press keys, move the pointer and read or write clipboard text. See the [WebSocket input events](/api/websocket/input) for supported keys and buttons. Check the [desktop module](/api/data/desktop) to see which window has focus.
+
+## `system_bridge_input_status`
+
+Check whether System Bridge can press keys, type and move the pointer. The result gives the backend (`wayland`, `libei`, `x11` or `robotgo`) or explains why input isn't available. It takes no arguments.
+
+On GNOME and KDE, the first [input status](/api/websocket/input#input-status) check asks the person at the computer to allow remote control.
+
+## `system_bridge_keyboard_keypress`
+
+[Press a key](/api/websocket/input#keyboard-keypress) in the focused window.
+
+- `key` (required): The key to press, such as `a`, `enter` or `space`.
+- `modifiers` (optional): An array of keys to hold while pressing it: `shift`, `ctrl`, `alt` or `cmd`.
+- `delay` (optional): Milliseconds to wait first.
+
+## `system_bridge_keyboard_text`
+
+[Type text](/api/websocket/input#keyboard-text) in the focused window.
+
+- `text` (required): The text to type.
+- `delay` (optional): Milliseconds to wait first.
+
+## `system_bridge_mouse_button`
+
+[Hold a mouse button down or release it](/api/websocket/input#hold-and-release). To drag, call `system_bridge_mouse_move` while the button is down. Always release the button afterwards.
+
+- `action` (required): `down` or `up`.
+- `button` (optional): `left`, `right` or `middle`. Defaults to `left`.
+
+## `system_bridge_mouse_click`
+
+[Click a mouse button](/api/websocket/input#click) where the pointer is.
+
+- `button` (optional): `left`, `right` or `middle`. Defaults to `left`.
+- `double` (optional): `true` to double-click.
+
+## `system_bridge_mouse_move`
+
+[Move the pointer](/api/websocket/input#move) relative to its current position.
+
+- `x` (optional): Pixels to move right, or left when negative, up to 2000.
+- `y` (optional): Pixels to move down, or up when negative, up to 2000.
+
+## `system_bridge_mouse_scroll`
+
+[Scroll](/api/websocket/input#scroll) where the pointer is, in mouse wheel notches.
+
+- `x` (optional): Notches to scroll right, or left when negative, up to 50.
+- `y` (optional): Notches to scroll up, or down when negative, up to 50.
+
+## `system_bridge_get_clipboard`
+
+Read the text on the [clipboard](/api/websocket/input#clipboard). It takes no arguments. It works on Windows, macOS and Linux. Linux needs `wl-clipboard`, `xclip` or `xsel`.
+
+## `system_bridge_set_clipboard`
+
+Put text on the clipboard, ready to paste. Linux only, with `wl-clipboard`, `xclip` or `xsel`.
+
+- `text` (required): The text to put on the clipboard.

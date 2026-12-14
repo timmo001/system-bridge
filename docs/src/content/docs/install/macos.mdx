@@ -1,0 +1,28 @@
+---
+title: macOS
+description: Build System Bridge from source on a Mac and run it from a terminal.
+search:
+  keywords:
+    - Mac
+    - Darwin
+    - experimental
+    - build from source
+    - terminal
+    - backend
+---
+
+macOS support is experimental. There are no prebuilt packages, so [build System Bridge from source](/developing/building) to try it on your Mac.
+
+:::note
+Please don't submit feedback or bug reports for macOS as it isn't officially supported. Contributions to improve macOS support are welcome.
+:::
+
+## Running it
+
+After `mise run build:all`, start the backend from a terminal in the repository. The build names the executable `system-bridge-linux` on macOS too:
+
+```bash
+./system-bridge-linux backend
+```
+
+If you've installed it as `system-bridge` on your `PATH`, run `system-bridge backend` instead. You can then connect with the [web client](/using/web-client).

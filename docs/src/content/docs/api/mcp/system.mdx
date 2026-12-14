@@ -1,0 +1,71 @@
+---
+title: System tools
+description: Lock the screen, manage power settings, end processes, open files and URLs, and send notifications.
+search:
+  keywords:
+    - lock
+    - set_power_profile
+    - set_keep_awake
+    - kill_process
+    - open
+    - send_notification
+    - screen lock
+    - power saver
+    - stay awake
+    - idle
+    - stop process
+    - open URL
+    - desktop notifications
+    - shutdown
+    - restart
+---
+
+Use these tools to control the screen, power settings and processes, open files or URLs, and send notifications. Find power profiles and process IDs in the [system and processes modules](/api/data/system). See [power and process events](/api/websocket/power) for the WebSocket API.
+
+:::note
+Power actions such as shutdown and restart are left out on purpose so an assistant can't trigger them by mistake. Locking the screen is available because it doesn't lose any work.
+:::
+
+## `system_bridge_lock`
+
+Lock the screen. It takes no arguments.
+
+## `system_bridge_set_power_profile`
+
+Switch the [power profile](/api/websocket/power#system-control). This needs Linux with `power-profiles-daemon` or `tuned-ppd`.
+
+- `profile` (required): One of the `system` module's `power_profiles`, such as `power-saver`, `balanced` or `performance`.
+
+## `system_bridge_set_keep_awake`
+
+Prevent the computer from locking, blanking the screen or sleeping when idle, or let it idle again. On Omarchy this is the bar's stay awake switch. Linux only.
+
+- `enabled` (required): `true` to keep it awake, `false` to let it idle.
+- `duration` (optional): Seconds until it may idle again. Leave it out to keep the computer awake until you turn this off.
+
+## `system_bridge_kill_process`
+
+[End a process](/api/websocket/power#process-control). Check its name before you stop it.
+
+- `id` (required): The process's `id` from the [`processes` module](/api/data/system#processes).
+- `force` (optional): `true` to end it straight away rather than asking it to stop. Anything unsaved is lost.
+
+## `system_bridge_open`
+
+Open a URL in the default browser, or a file or folder with its default app. Give one of these arguments:
+
+- `url`: [A URL to open](/api/websocket/files#open-a-url).
+- `path`: [A file or folder to open](/api/websocket/files#open-a-path).
+
+## `system_bridge_send_notification`
+
+Send a [desktop notification](/api/websocket/notifications#send-notification) to the computer running System Bridge.
+
+- `title` (required): The notification title.
+- `message` (required): The notification body text.
+- `icon` (optional): An icon name to display with the notification.
+- `urgency` (optional): `low`, `normal` or `critical`. Critical notifications stay until dismissed. Linux only.
+
+```json title="Send a build result"
+{ "title": "Build finished", "message": "All tests passed", "icon": "dialog-information" }
+```

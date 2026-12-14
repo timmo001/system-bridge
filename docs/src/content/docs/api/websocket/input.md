@@ -1,9 +1,29 @@
 ---
 title: Input
-description: Press keys, type text, move and click the mouse, and read or set the clipboard on the machine running System Bridge over the WebSocket API.
+description: Press keys, type text, move and click the mouse, and read or set the clipboard.
+search:
+  keywords:
+    - GET_INPUT_STATUS
+    - INPUT_STATUS
+    - KEYBOARD_KEYPRESS
+    - KEYBOARD_KEY_PRESSED
+    - KEYBOARD_TEXT
+    - KEYBOARD_TEXT_SENT
+    - MOUSE_MOVE
+    - MOUSE_MOVED
+    - MOUSE_CLICK
+    - MOUSE_CLICKED
+    - MOUSE_BUTTON
+    - MOUSE_BUTTON_SET
+    - MOUSE_SCROLL
+    - MOUSE_SCROLLED
+    - CLIPBOARD_SET_TEXT
+    - CLIPBOARD_TEXT_SET
+    - CLIPBOARD_GET_TEXT
+    - CLIPBOARD_TEXT
 ---
 
-Simulate keyboard and mouse input on the host machine, or read or put text on its clipboard. See [remote control](/features/remote-control/#how-input-reaches-the-desktop) for how input reaches each desktop.
+Send keyboard and mouse input over the [WebSocket](/api/websocket), or read and write text on the computer's clipboard. See [how input reaches the desktop](/features/remote-control#how-input-reaches-the-desktop) for platform support.
 
 ## Input status
 

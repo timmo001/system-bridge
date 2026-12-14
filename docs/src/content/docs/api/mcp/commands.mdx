@@ -1,0 +1,86 @@
+---
+title: Command and service tools
+description: Manage the command allowlist, run commands, check service health and run service actions.
+search:
+  keywords:
+    - list_commands
+    - list_command_prefabs
+    - add_command
+    - update_command
+    - remove_command
+    - run_command
+    - list_services
+    - run_service_action
+    - allowlist
+    - prefab commands
+    - execute program
+    - exit code
+    - health checks
+    - timers
+    - backups
+---
+
+Use these tools to manage and run [allowed commands](/features/commands), check services and run their actions. The [services module](/api/data/system#services) reports the available actions. See [commands and services](/api/websocket/commands) for the matching WebSocket events.
+
+## `system_bridge_list_commands`
+
+List the commands you've allowed System Bridge to run. It takes no arguments and returns `{ "commands": [...] }` with each command's `id`, `name`, `command`, `arguments`, `workingDir` and `prefab`.
+
+## `system_bridge_list_command_prefabs`
+
+List the [prefab commands](/features/commands#prefab-commands). It takes no arguments and returns `{ "prefabs": [...] }`. Each entry tells you what the prefab runs, whether it can run on this system and, if it can't, why.
+
+To run a prefab, add it to the allowlist first.
+
+## `system_bridge_add_command`
+
+Add a command to the allowlist through [`COMMAND_ADD`](/api/websocket/commands#add-change-or-remove-a-command). System Bridge checks it as it would in the web client and sends the new settings to every connected client. The tool returns `{ "command": { ... } }` with the saved command and its new `id`.
+
+- `name` (required): The name to show in lists.
+- `command` (optional): The program's full path. Leave it out to run the prefab's program.
+- `arguments` (optional): Arguments to pass without a shell, one per array item.
+- `workingDir` (optional): The full path to the directory the program runs in.
+- `prefab` (optional): A prefab's `id` from `system_bridge_list_command_prefabs`.
+
+Give `command` or `prefab`. If you give both, `command` and `arguments` replace the prefab's program.
+
+```json title="Add a command to restart PipeWire"
+{ "name": "Restart audio", "command": "/usr/bin/systemctl", "arguments": ["--user", "restart", "pipewire"] }
+```
+
+## `system_bridge_update_command`
+
+Change a command on the allowlist through [`COMMAND_UPDATE`](/api/websocket/commands#add-change-or-remove-a-command). Only the fields you give change. The command keeps its `id`, so clients using it carry on working. The tool returns the saved command as `{ "command": { ... } }`.
+
+- `id` (required): The command's `id` from `system_bridge_list_commands`.
+- `name`, `command`, `arguments`, `workingDir`, `prefab` (optional): The new values. An empty `command` restores the prefab's program. An empty `workingDir` restores the default directory. An empty `prefab` removes the link to the prefab.
+
+## `system_bridge_remove_command`
+
+Take a command off the allowlist through [`COMMAND_REMOVE`](/api/websocket/commands#add-change-or-remove-a-command). Clients can no longer run it. An `id` that isn't on the allowlist is an error.
+
+- `id` (required): The command's `id` from `system_bridge_list_commands`.
+
+## `system_bridge_run_command`
+
+[Run a command](/api/websocket/commands#execute-command) from the allowlist and wait for it to finish. The tool returns `exitCode`, `stdout` and `stderr`, plus `error` if the command couldn't run or timed out. Commands time out after 5 minutes.
+
+- `id` (required): The command's `id` from `system_bridge_list_commands`.
+
+```json title="Run a saved backup command"
+{ "id": "backup" }
+```
+
+## `system_bridge_list_services`
+
+List services, timers and checks, such as backups, from the [services providers](/features/services). It takes no arguments and returns the `services` module's data. Each item includes its health, summary, whether it's busy, stats, notes, lists and actions. The result also shows what's busy overall, each provider's last error and any problems it reported.
+
+## `system_bridge_run_service_action`
+
+Run one of an item's [actions](/features/services#running-actions) from `system_bridge_list_services` and wait for it to finish. As with the [`SERVICE_ACTION`](/api/websocket/commands#run-a-service-action) event, every connected client gets the result.
+
+- `provider` (required): The item's provider ID.
+- `item` (required): The item's ID.
+- `action` (required): The action's ID.
+
+The tool returns `ok`, `summary` and `output`. Only actions the provider lists and hasn't disabled can run. If an action has a `confirm` question, the tool tells the assistant to ask you before running it.

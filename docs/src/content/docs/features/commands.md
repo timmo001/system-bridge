@@ -1,13 +1,24 @@
 ---
 title: Commands
-description: Let clients run programs you choose on the machine running System Bridge.
+description: Save programs and scripts to run from the web client, Home Assistant, the terminal or an agent.
+search:
+  keywords:
+    - allowlist
+    - prefab
+    - screenshot
+    - script
+    - Omarchy IPC
+    - COMMAND_ADD
+    - COMMAND_EXECUTE
+    - COMMAND_UPDATE
+    - COMMAND_REMOVE
 ---
 
-Commands let a client run a program on the machine running System Bridge, such as restarting a service, starting a backup or running a script. Only commands you add to the allowlist can run. A client picks a command by its ID and can't change the program or its arguments.
+Save a command to restart a service, start a backup or run a script on the computer running System Bridge. Clients run commands from this list by ID. They can't change the program or its arguments as part of a run.
 
 ## Adding a command
 
-1. In the [web client](/using/web-client/), open the **System** page and scroll to **Commands**.
+1. In the [web client](/using/web-client), open the **System** page and scroll to **Commands**.
 2. Under **Add a command**, fill in:
    - **Name**: what the command is called in lists, such as "Restart audio".
    - **Command**: the program's full path, such as `/usr/bin/systemctl` or `C:\Scripts\backup.ps1`.
@@ -27,9 +38,9 @@ The program runs directly, not through a shell, so pipes, `&&` and variables suc
 
 Other clients can add commands too, with the same checks:
 
-- **CLI**: [`system-bridge client command add`](/using/cli/#commands), with the program and its arguments after `--`. Add `--remote` to add it on a paired computer.
-- **API**: send [`COMMAND_ADD`](/api/websocket/system/) with the command.
-- **MCP**: an assistant can add one with [`system_bridge_add_command`](/api/mcp/#system_bridge_add_command).
+- **CLI**: use [`system-bridge client command add`](/using/cli/commands#commands) with the program and its arguments after `--`. Use [`--remote`](/using/cli/keys#remote-computers) for a paired computer.
+- **API**: send [`COMMAND_ADD`](/api/websocket/commands#add-change-or-remove-a-command) with the command.
+- **MCP**: an assistant can use [`system_bridge_add_command`](/api/mcp/commands#system_bridge_add_command).
 
 ## Prefab commands
 
@@ -74,7 +85,7 @@ With more than one monitor connected, **Type** also lists a screenshot of each m
 
 When none of these is installed, **Screenshot** asks the desktop portal instead, which most Linux desktops have. GNOME and KDE ask you to allow it the first time.
 
-**Open the file manager** and **Open a terminal** return as soon as the app starts, and the app stays open after the command finishes. To read or set the clipboard, use the [clipboard events](/features/remote-control/#clipboard) instead.
+**Open the file manager** and **Open a terminal** return as soon as the app starts, and the app stays open after the command finishes. To read or set the clipboard, use the [clipboard controls](/features/remote-control#clipboard) instead.
 
 Like any other command, a prefab only runs once it's on your list.
 
@@ -82,7 +93,7 @@ Like any other command, a prefab only runs once it's on your list.
 
 On Omarchy, **Omarchy shell call** (`omarchy-ipc`) calls one of the Omarchy shell's IPC functions, such as `media playPause` or `notifications dismissAll`, so you can allow just the calls you want. Pick it from **Type**, then pick a **Target** and a **Function** from the ones the shell answers to. If the function takes arguments, fill them in, separated by commas, in the order shown. Whatever the function answers is the command's output.
 
-The command's arguments hold the target, the function, then the function's own arguments, so through the [API](/api/websocket/system/#settings-keys) the entry for `media playPause` has `"prefab": "omarchy-ipc"` and `"arguments": ["media", "playPause"]`. The call fails, saying so, if the shell isn't running or no longer has that function.
+The command's arguments hold the target, the function, then the function's own arguments. In the [API settings](/api/websocket/settings#settings-keys), the entry for `media playPause` has `"prefab": "omarchy-ipc"` and `"arguments": ["media", "playPause"]`. The call reports an error if the shell isn't running or no longer has that function.
 
 ### Screenshots
 
@@ -103,8 +114,10 @@ Only commands added from a prefab have their placeholders filled in. A program t
 ## Running a command
 
 - **Web client**: select **Run** next to the command. When it finishes, the exit code shows under it, with anything the command printed.
-- **API**: send [`COMMAND_EXECUTE`](/api/websocket/system/#execute-command) with the command's ID. You get `COMMAND_EXECUTING` straight away, then `COMMAND_COMPLETED` with the exit code and output once it finishes.
-- **MCP**: an assistant can list the commands with [`system_bridge_list_commands`](/api/mcp/#system_bridge_list_commands), see the prefabs with [`system_bridge_list_command_prefabs`](/api/mcp/#system_bridge_list_command_prefabs), and run one with [`system_bridge_run_command`](/api/mcp/#system_bridge_run_command), which waits for it to finish.
+- **Home Assistant**: press the command's button under **Saved commands** on the [dashboard](/using/home-assistant#dashboard) (Home Assistant 2026.12 or later).
+- **CLI**: use [`system-bridge client command run`](/using/cli/commands#commands) with the command's ID.
+- **API**: send [`COMMAND_EXECUTE`](/api/websocket/commands#execute-command) with the command's ID to get updates when it starts and finishes.
+- **MCP**: an assistant can [list commands](/api/mcp/commands#system_bridge_list_commands), [see the prefabs](/api/mcp/commands#system_bridge_list_command_prefabs) and [run a command](/api/mcp/commands#system_bridge_run_command). The tool waits for it to finish.
 
 A command can run for up to 5 minutes before System Bridge stops it. Output over 1 MB is cut off. Stopping System Bridge also stops any commands still running.
 
@@ -114,14 +127,14 @@ Each part of a command in the list is a button: its name, the program, the argum
 
 Changing a prefab command's program gives it your own program in place of the prefab's. Leave the program empty to go back to the prefab's. System Bridge checks a new program or working directory the same way as when a command is added.
 
-From the CLI, use `system-bridge client command update` with the command's ID and the parts to change. An assistant can use [`system_bridge_update_command`](/api/mcp/#system_bridge_update_command), and the API takes `COMMAND_UPDATE`.
+From the [CLI](/using/cli/commands#commands), use `system-bridge client command update` with the command's ID and the parts to change. An assistant can use [`system_bridge_update_command`](/api/mcp/commands#system_bridge_update_command), and the API takes [`COMMAND_UPDATE`](/api/websocket/commands#add-change-or-remove-a-command).
 
 ## Removing a command
 
 Select the bin button next to the command. Clients can't run it from then on.
 
-From the CLI, use `system-bridge client command remove` with the command's ID. An assistant can use [`system_bridge_remove_command`](/api/mcp/#system_bridge_remove_command), and the API takes `COMMAND_REMOVE`.
+From the [CLI](/using/cli/commands#commands), use `system-bridge client command remove` with the command's ID. An assistant can use [`system_bridge_remove_command`](/api/mcp/commands#system_bridge_remove_command), and the API takes [`COMMAND_REMOVE`](/api/websocket/commands#add-change-or-remove-a-command).
 
 ## Security
 
-Any client with a key can run every command on the allowlist, so only add commands you're happy for them to run. An attempt to run a command that isn't on the list is logged as a warning. At the `INFO` log level, each run is logged too, with its command, arguments and the connection that asked for it. See [privacy and security](/privacy/).
+Any [client with a key](/features/remote-control#security) can change the allowlist and run every command on it. Only add commands you're happy for those clients to run. System Bridge logs a warning if a client tries to run a command that isn't on the list. At the `INFO` log level, it also logs each run with its command, arguments and the connection that asked for it. See [logs](/privacy#logs).

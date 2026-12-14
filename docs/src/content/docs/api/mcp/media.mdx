@@ -1,0 +1,65 @@
+---
+title: Media and audio tools
+description: Control playback, set device and app volume, and manage Discord voice calls.
+search:
+  keywords:
+    - media_control
+    - audio_control
+    - discord_control
+    - playback
+    - pause
+    - seek
+    - volume
+    - mute
+    - default output
+    - voice channel
+    - soundboard
+---
+
+Use these tools to control media players, audio devices, apps and Discord. Find their IDs in the [media and audio modules](/api/data/media). The tools use the same actions as the [WebSocket events](/api/websocket/media).
+
+## `system_bridge_media_control`
+
+Control the current media session or choose another player.
+
+- `action` (required): An uppercase [media action](/api/websocket/media#media-control), such as `PLAY`, `PAUSE` or `NEXT`.
+- `player` (optional): A player's `id` from the `media` module's `players`. Leave it out for the player the module reports.
+- `position`: Seconds from the start of the track, for `SEEK`.
+- `volume`: 0-1, for `SET_VOLUME`.
+- `shuffle`: `true` or `false`, for `SET_SHUFFLE`.
+- `repeat`: `NONE`, `TRACK` or `LIST`, for `SET_REPEAT`.
+
+On Windows, leave out `player`. Windows supports playback, track changes, volume up and down, and mute, but not `SEEK`, `SET_VOLUME`, `SET_SHUFFLE` or `SET_REPEAT`.
+
+```json title="Pause the current player"
+{ "action": "PAUSE" }
+```
+
+```json title="Seek to 90 seconds in VLC"
+{ "action": "SEEK", "player": "vlc", "position": 90 }
+```
+
+## `system_bridge_audio_control`
+
+Set the volume or mute an output, input or app. You can also change the default device or move an app to another output. See [audio control](/api/websocket/media#audio-control) for what each platform supports.
+
+- `id` (required): An `id` from the `audio` module's `outputs`, `inputs` or `apps`.
+- `volume` (optional): Volume in percent, 0-100.
+- `muted` (optional): `true` to mute it, `false` to unmute it.
+- `default` (optional): `true` to make it the default output or input.
+- `output` (optional): An output's `id` to move an app's sound to it. Linux only.
+
+```json title="Set an output to 40% volume"
+{ "id": "alsa_output.pci-0000_00_1f.3.analog-stereo", "volume": 40 }
+```
+
+## `system_bridge_discord_control`
+
+[Set up Discord](/features/discord) first. You can join a voice channel, change voice settings or play a soundboard sound. See [Discord control](/api/websocket/media#discord-control) for all actions and the fields each needs.
+
+- `action` (required): What to do, such as `JOIN_VOICE_CHANNEL`, `TOGGLE_MUTE` or `PLAY_SOUND`.
+- `channel_id`, `user_id`, `sound_id`, `device_id`, `mode` and `value`: Supply the fields the action needs. Get IDs from the [`discord` module](/api/data/media#discord).
+
+```json title="Toggle microphone mute in Discord"
+{ "action": "TOGGLE_MUTE" }
+```

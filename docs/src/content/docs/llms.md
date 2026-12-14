@@ -1,6 +1,20 @@
 ---
 title: Docs for agents
 description: Give an agent these docs as llms.txt, a page's Markdown, or a docs MCP server it can search.
+search:
+  keywords:
+    - llms.txt
+    - llms-full.txt
+    - Markdown
+    - MCP server
+    - search_docs
+    - get_page
+    - list_pages
+    - get_navigation
+    - Claude Code
+    - Codex
+    - Cursor
+    - VS Code
 ---
 
 These docs are published in forms an agent can read directly, so it can answer questions about System Bridge or write code against it.

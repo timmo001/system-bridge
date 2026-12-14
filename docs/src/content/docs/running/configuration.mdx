@@ -1,0 +1,52 @@
+---
+title: Configuration
+description: Change the backend port and find or move your settings, keys, data and logs.
+search:
+  keywords:
+    - environment variables
+    - SYSTEM_BRIDGE_PORT
+    - SYSTEM_BRIDGE_CONFIG_DIR
+    - SYSTEM_BRIDGE_LOG_DIR
+    - "9170"
+    - file locations
+    - settings.json
+    - keys.json
+    - owner-key
+    - discord.json
+    - logs
+---
+
+## Environment variables
+
+The backend reads these optional environment variables at startup:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SYSTEM_BRIDGE_PORT` | `9170` | Port for the HTTP and WebSocket API. Must be between `1` and `65535`. Invalid values fall back to the default. |
+| `SYSTEM_BRIDGE_CONFIG_DIR` | [Settings directory](#file-locations) | Directory holding settings, keys and stored data. |
+| `SYSTEM_BRIDGE_LOG_DIR` | [Logs directory](#file-locations) | Directory where System Bridge writes log files. |
+
+:::note
+`SYSTEM_BRIDGE_CONFIG_DIR` and `SYSTEM_BRIDGE_LOG_DIR` must be absolute paths, otherwise the backend fails to start.
+:::
+
+For a [systemd service](/running/linux#systemd), set variables with `Environment=` lines in the unit file. For example:
+
+```ini
+[Service]
+Environment="SYSTEM_BRIDGE_PORT=9171"
+```
+
+## File locations
+
+By default, System Bridge keeps settings, keys and logs in per-user directories:
+
+| Platform | Settings / keys / data | Logs |
+| --- | --- | --- |
+| Linux | `~/.local/share/system-bridge/v5/` | `~/.local/state/system-bridge/YYYY-MM-DD.log` |
+| Windows | `%LOCALAPPDATA%\system-bridge\v5\` | `%LOCALAPPDATA%\system-bridge\logs\YYYY-MM-DD.log` |
+| macOS | `~/Library/Application Support/system-bridge/v5/` | `~/Library/Logs/system-bridge/YYYY-MM-DD.log` |
+
+The settings directory holds `settings.json`, the [key files](/keys) (`keys.json` and `owner-key`) and the [old API token](/keys#the-old-api-token) in `token`. If you [set up Discord](/features/discord), it also holds `discord.json` and `discord-token.json`.
+
+See [Data stored on your machine](/privacy#data-stored-on-your-machine) for what each file contains.

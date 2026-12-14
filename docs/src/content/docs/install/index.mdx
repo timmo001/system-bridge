@@ -1,0 +1,37 @@
+---
+title: Install
+description: Download System Bridge, choose a package for your computer and keep it up to date.
+search:
+  keywords:
+    - download
+    - releases
+    - Linux
+    - Windows
+    - macOS
+    - updates
+    - development builds
+    - mise
+    - aqua
+---
+
+<MovedSections />
+
+Choose your operating system to install System Bridge. Use a package or installer if you can. The archives don't set up services, shortcuts or dependencies.
+
+<PageCards paths={["/install/linux", "/install/windows", "/install/macos", "/install/optional-dependencies"]} />
+
+Download stable builds from [GitHub Releases](https://github.com/timmo001/system-bridge/releases). For a build from the `dev` branch, sign in to GitHub and download it from a [GitHub Actions run](https://github.com/timmo001/system-bridge/actions).
+
+Once you've installed System Bridge, [start it on your computer](/running).
+
+## Updating
+
+On Linux, System Bridge restarts within a minute of a package update replacing the executable. The same goes for replacing it by hand from an archive.
+
+Restart System Bridge yourself after updating a Windows archive or Flatpak. Flatpak keeps running the version it started with.
+
+### mise and aqua
+
+On Linux and Windows, restart System Bridge after `mise upgrade`. mise installs each version in its own folder and checks the download against the release's [GitHub attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations).
+
+To pin a version, use `aqua:timmo001/system-bridge@<version>`. Archives start at 5.20.0. To use [aqua](https://aquaproj.github.io) directly, run `aqua g -i timmo001/system-bridge` and then `aqua i`.

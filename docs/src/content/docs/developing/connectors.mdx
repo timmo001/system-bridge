@@ -1,0 +1,55 @@
+---
+title: Connectors
+description: Change and test the Python and TypeScript clients and see how a release reaches PyPI, npm and JSR.
+search:
+  keywords:
+    - systembridgeconnector
+    - "@timmo001/effect-system-bridge"
+    - WebSocket
+    - Effect Schema
+    - uv
+    - pytest
+    - Bun
+    - tear
+    - drift:connectors
+    - PyPI
+    - npm
+    - JSR
+---
+
+Both connectors talk to the backend over HTTP and WebSocket. For installation and examples, see [Using the connectors](/api/connectors). To work on the packages, run the tasks below from the [repository root](/developing/building#prerequisites).
+
+## Python
+
+The [Home Assistant integration](/using/home-assistant) uses `systembridgeconnector`. Its source is in `connector/python/systembridgeconnector/`. The HTTP and WebSocket clients live in `http_client.py` and `websocket_client.py`. Update the constants in `const.py` and the handwritten models in `models/` when the protocol changes.
+
+`mise run install:connector:python` uses uv to create `connector/python/.venv` and install the package in editable mode with its test requirements. The lint, type check and test tasks do this for you.
+
+| Task | What it does |
+| --- | --- |
+| `mise run format:connector:python` | Applies Ruff fixes and formats the code |
+| `mise run lint:connector:python` | Runs Ruff, its format check and Pylint |
+| `mise run typecheck:connector:python` | Runs mypy |
+| `mise run test:connector:python` | Runs pytest |
+| `mise run build:connector:python` | Builds the source distribution and wheel in `connector/python/dist/` |
+
+## TypeScript
+
+The [web client](/developing/clients#web-client) uses `@timmo001/effect-system-bridge`, an Effect v4 package in `connector/typescript/`. Vite reads the workspace source directly, so you can try a change in the web client without publishing or building the package first.
+
+Start in `src/http.ts` or `src/websocket.ts` for the clients and `src/protocol.ts` for messages. The module schemas in `src/generated/modules.ts` come from Go. Follow [Schema and type changes](/developing/checks#schema-and-type-changes) to regenerate them.
+
+| Task | What it does |
+| --- | --- |
+| `mise run format:connector:typescript` | Formats the package with Prettier |
+| `mise run lint:connector:typescript` | Runs Oxlint and checks formatting |
+| `mise run typecheck:connector:typescript` | Type checks the package and tests |
+| `mise run test:connector:typescript` | Runs the Bun tests |
+| `mise run test:connector:typescript:tear` | Runs the WebSocket model test in `test/websocket.tear.ts` separately from `mise run check` |
+| `mise run build:connector:typescript` | Compiles the package into `connector/typescript/dist/` |
+
+## Releases
+
+Run the [connector drift check](/developing/checks#schema-and-type-changes) before each release. A passing build of one package doesn't tell you whether the other understands a changed reply.
+
+Leave the `0.0.0` placeholders in `pyproject.toml`, `package.json` and `jsr.json`. On a stable System Bridge release, `.github/workflows/build-and-package-application.yml` takes the version from the release tag. It publishes `systembridgeconnector` to PyPI and `@timmo001/effect-system-bridge` to npm and JSR. Keep each package's README usable on its own, as it appears on the registry.

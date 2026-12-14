@@ -1,11 +1,32 @@
 ---
 title: API
 description: Reference for the System Bridge HTTP, WebSocket and MCP interfaces.
+search:
+  keywords:
+    - base URL
+    - port 9170
+    - SYSTEM_BRIDGE_PORT
+    - Authorization
+    - Bearer
+    - X-API-Token
+    - X-System-Bridge-Version
+    - 426 Upgrade Required
+    - REST
 ---
 
 System Bridge exposes your system over a local API. There are three ways to interact with it: an HTTP API for simple request/response calls, a WebSocket API for live data and control, and an MCP server for agents.
 
-The [WebSocket API](/api/websocket/) is the primary interface and covers most operations: live data, input, media and power control, notifications, settings, and commands. Reach for HTTP only when you want a quick one-off read of status or a module's current data.
+The [WebSocket API](/api/websocket) is the primary interface and covers most operations: live data, input, media and power control, notifications, settings and commands. HTTP covers one-off reads of status and a module's data, and the jobs a client does before or without a WebSocket, such as pairing, managing keys and push subscriptions. MCP is for when an agent is the client.
+
+## Pick a protocol
+
+<PageCards paths={["/api/websocket", "/api/http", "/api/mcp"]} cols={3} />
+
+## Use it from your code
+
+The connectors give TypeScript and Python code a ready-made client. Every protocol reads the same data modules.
+
+<PageCards paths={["/api/connectors", "/api/data"]} />
 
 ## Base URL
 
@@ -15,35 +36,24 @@ By default the backend listens on port `9170`, so the base URL is:
 http://{host}:9170
 ```
 
-Replace `{host}` with the hostname or IP address of the machine running System Bridge. The port can be changed with the `SYSTEM_BRIDGE_PORT` environment variable.
+Replace `{host}` with the hostname or IP address of the machine running System Bridge. The port can be changed with the `SYSTEM_BRIDGE_PORT` [environment variable](/running/configuration#environment-variables).
 
 ## Authentication
 
-Most endpoints need a key. Each client has its own, so you can see which clients connect and remove one without touching the others. A key looks like `system-bridge_client_` followed by 49 letters and digits, and it's only shown once, when it's made. System Bridge keeps a hash of it, never the key.
-
-A client gets its key by:
-
-- [Pairing](/api/pairing), for the Android app.
-- Being made by hand, under **Settings > Devices** in the web client, or on the computer with:
-
-  ```bash
-  system-bridge client key create "My script"
-  ```
-
-On first start, System Bridge also makes an owner key and writes it to the `owner-key` file in the [settings directory](/running/#file-locations), readable only by your user. The CLI signs in with it. See [keys in the CLI](/using/cli/#keys).
+Most endpoints need a [key](/keys). Each client has its own, and [Keys](/keys#making-a-key) explains how a client gets one. A key looks like `system-bridge_client_` followed by 49 letters and digits.
 
 How you send the key depends on the protocol:
 
 - **HTTP**: send `Authorization: Bearer {key}`.
-- **WebSocket**: send `{"type": "auth", "key": "{key}"}` as the first message. See [signing in](/api/websocket/#signing-in).
-- **MCP**: send `Authorization: Bearer {key}`, or for a client that only takes a URL, `?key={key}`. See [the MCP server](/api/mcp).
-- **Media files**: ask for a [signed URL](/api/media-file-data), which holds no key.
+- **WebSocket**: send `{"type": "auth", "key": "{key}"}` as the first message. See [signing in](/api/websocket#signing-in).
+- **MCP**: send `Authorization: Bearer {key}`, or for a client that only takes a URL, `?key={key}`. See [connecting](/api/mcp/connecting).
+- **Media files**: send `Authorization: Bearer {key}`, or ask for a [signed URL](/api/media-file-data), which holds no key.
 
-The `GET /api` and `GET /api/health` endpoints do not need a key.
+The `GET /api` and `GET /api/health` endpoints do not need a key. To list, make and remove keys over HTTP, see [the keys endpoints](/api/keys).
 
 ### Moving from the API token
 
-Before keys, every client used one shared API token. A client that has it can [trade it for its own key](/api/keys#exchange-the-api-token), once. Until the token is removed in a later release, it still works where it did: in the `X-API-Token` or `token` header, as a Bearer, in each WebSocket message's `token` field, and in the `token` query parameter of the MCP and media file endpoints.
+A client that still has [the old API token](/keys#the-old-api-token) can [trade it for its own key](/api/keys#exchange-the-api-token), once. Until the token is removed in a later release, it still works where it did: in the `X-API-Token` or `token` header, as a Bearer, in each WebSocket message's `token` field, and in the `token` query parameter of the MCP and media file endpoints.
 
 ## Version header
 
@@ -58,25 +68,3 @@ The web client sends its version, such as `5.29.0`, in the `X-System-Bridge-Vers
 ```
 
 `GET /api/health` answers whatever the version, so a client can always read the backend's. A request without the header isn't checked, so other clients don't need to send it.
-
-## Protocols
-
-<CardGroup cols={3}>
-  <Card title="WebSocket" href="/api/websocket" icon="radio-tower">
-    Live data subscriptions and system control. Covers most operations.
-  </Card>
-  <Card title="HTTP" href="/api/http" icon="globe">
-    Request/response endpoints for status and module data.
-  </Card>
-  <Card title="MCP server" href="/api/mcp" icon="bot">
-    Connect agents over the Model Context Protocol.
-  </Card>
-</CardGroup>
-
-### When to use which
-
-| Protocol | Best for |
-| --- | --- |
-| WebSocket | Most operations: live updates, control actions (media, power, notifications, input), settings, and commands. |
-| HTTP | Simple one-off reads: health checks and fetching a module's current data. |
-| MCP | Letting agents query data and trigger actions. |

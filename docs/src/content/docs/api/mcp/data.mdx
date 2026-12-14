@@ -1,0 +1,59 @@
+---
+title: Data tools
+description: Read current system data, get recent readings for charts and browse media directories.
+search:
+  keywords:
+    - get_data
+    - get_history
+    - list_files
+    - list_media_directories
+    - system information
+    - monitoring
+    - metrics
+    - charts
+    - files and folders
+---
+
+Use these tools to read [data modules](/api/data), get recent readings or list files in media directories. For updates as the data changes, [register a WebSocket listener](/api/websocket/data#registering-as-a-listener).
+
+## `system_bridge_get_data`
+
+Get the latest data from one or more modules as JSON. The result uses each module's name as its key and skips modules with no data.
+
+`modules` is required. Pass an array of names from these groups:
+
+- [Hardware](/api/data/hardware): `battery`, `cpu`, `disks`, `gpus`, `memory`, `networks`, `sensors`.
+- [Media and audio](/api/data/media): `audio`, `media`.
+- [Devices](/api/data/devices): `bluetooth`, `cameras`, `displays`.
+- [Desktop](/api/data/desktop): `desktop`.
+- [System](/api/data/system): `processes`, `system`.
+
+```json title="Read CPU, memory and battery data"
+{ "modules": ["cpu", "memory", "battery"] }
+```
+
+For services, timers and checks, use [`system_bridge_list_services`](/api/mcp/commands#system_bridge_list_services). For [Discord data](/api/data/media#discord), use [HTTP](/api/data#request) or [WebSocket](/api/websocket/data#requesting-data).
+
+## `system_bridge_get_history`
+
+Get the recent readings System Bridge keeps for its charts, as with the [`GET_HISTORY`](/api/websocket/data#getting-history) event. Each series is a list of `{ "time", "value" }` samples, with `time` in Unix milliseconds.
+
+- `since` (optional): Only readings after this time, in Unix milliseconds. Leave it out for the whole history.
+- `modules` (optional): An array of names from `battery`, `cpu`, `disks`, `gpus`, `memory`, `networks`, `sensors` and `system`. Leave it out for every module with a history.
+
+```json title="Get CPU and memory readings after a given time"
+{ "since": 1792857600000, "modules": ["cpu", "memory"] }
+```
+
+## `system_bridge_list_media_directories`
+
+List the [media directories](/api/websocket/files#list-directories) you can browse. These include your own folders, such as `downloads` and `pictures`, and those added in the media settings. It takes no arguments and returns `{ "directories": [...] }`, with a `key` and `path` for each directory.
+
+## `system_bridge_list_files`
+
+[List the files and folders](/api/websocket/files#list-files) in a media directory.
+
+- `base` (required): The directory's `key` from `system_bridge_list_media_directories`, such as `downloads`.
+- `path` (optional): A subfolder of the directory, such as `photos/2026`.
+
+It returns `{ "files": [...] }`. Each entry has a `name`, `path`, `size`, `isDirectory`, `modTime` and `permissions`, plus `contentType` and `extension` when available.

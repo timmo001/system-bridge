@@ -1,0 +1,103 @@
+---
+title: Data and history
+description: Read and stream module data, export readings, find computers on your network and collect diagnostics.
+search:
+  keywords:
+    - system-bridge client data
+    - list modules
+    - data run
+    - data watch
+    - DATA_UPDATE
+    - NDJSON
+    - history export
+    - GET_HISTORY
+    - CSV
+    - discovery list
+    - diagnostics
+    - GET_DIAGNOSTICS
+---
+
+## Data
+
+### List Modules
+
+List the [data modules](/features/monitoring#what-it-reports) in this build, one name per line by default (`--table`) or as a JSON array (`--json`):
+
+```bash
+system-bridge client data list
+system-bridge client data list --json
+```
+
+### Run Modules
+
+Run a module locally and print its data as JSON. Use `--module` or `-m` with the module name. Add `--pretty` to indent the output:
+
+```bash
+system-bridge client data run --module cpu
+system-bridge client data run --module cpu --pretty
+```
+
+Use `--all` instead to run every module and print one JSON object:
+
+```bash
+system-bridge client data run --all
+```
+
+### Watch Modules
+
+Stream updates from the running backend. Give at least one `--module` or `-m` and repeat it for each extra module:
+
+```bash
+system-bridge client data watch --module cpu --module memory
+```
+
+The CLI checks the module names before connecting. It signs in locally with the [owner key](/keys#the-owner-key), or you can use `--remote` to watch a [paired computer](/using/cli/keys#remote-computers).
+
+Each [`DATA_UPDATE`](/api/websocket/data#receiving-data) goes to standard output as one line of newline-delimited JSON (NDJSON). The CLI never prints the key. Press Ctrl+C to close the WebSocket normally. The CLI doesn't reconnect.
+
+## History
+
+### Export History
+
+Export up to the last 24 hours of readings from the running backend:
+
+```bash
+system-bridge client history export --output history.csv
+```
+
+| Flag | What it does |
+| --- | --- |
+| `--format`, `-f` | Choose `csv` (the default) or `json`. |
+| `--since`, `-s` | Limit the export to a period such as `1h` or `30m`. |
+| `--module`, `-m` | Choose `cpu`, `memory`, `battery`, `system`, `networks`, `disks`, `gpus` or `sensors`. Repeat for more modules. |
+| `--output`, `-o` | Write to a file instead of standard output. |
+
+For example, export the last 6 hours of CPU and GPU readings as JSON:
+
+```bash
+system-bridge client history export --module cpu --module gpus --since 6h --format json
+```
+
+The CSV has one row per reading with the columns `time`, `metric`, `id`, `value` and `unit`. Times are in UTC. Where a reading belongs to a GPU, disk, sensor or fan, `id` identifies it.
+
+The JSON matches the [`GET_HISTORY`](/api/websocket/data#getting-history) response. You can also export readings from the [web client](/using/web-client#exporting-history) or write the same CSV with the [TypeScript and Python connectors](/api/connectors).
+
+## Discovery
+
+### List Services
+
+Find computers running System Bridge on your network. The list shows each computer's hostname, IP address, port and service type:
+
+```bash
+system-bridge client discovery list
+```
+
+## Diagnostics
+
+Collect information from the running backend for a bug report:
+
+```bash
+system-bridge client diagnostics
+```
+
+The CLI prints the [`GET_DIAGNOSTICS` reply](/api/websocket/data#getting-diagnostics) as indented JSON. It includes the version, platform, start time, each module's failures and last error, a settings summary and up to 20 recent warnings and errors. Your home directory appears as `~` and your username as `<user>`.

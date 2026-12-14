@@ -1,0 +1,37 @@
+---
+/**
+ * `<PageCards>`: a card linking to each of the given pages, with the title
+ * and description from its frontmatter, so a hub never repeats them. Used on
+ * the home page and on each section's hub.
+ */
+import data from "blume:data";
+import Card from "blume/components/content/Card.astro";
+import CardGroup from "blume/components/content/CardGroup.astro";
+
+interface Props {
+  /** The pages to link, as their paths, such as "/install". */
+  paths: string[];
+  /** How many cards to a row on wider screens, 2 by default. */
+  cols?: number;
+}
+
+const { paths, cols = 2 } = Astro.props;
+
+const pages = paths.map((path) => {
+  const route = data.routes.find((item) => item.path === path);
+
+  if (route === undefined) throw new Error(`Unknown page: ${path}`);
+
+  return route;
+});
+---
+
+<CardGroup cols={cols}>
+  {
+    pages.map((page) => (
+      <Card title={page.title} href={page.path}>
+        {page.description}
+      </Card>
+    ))
+  }
+</CardGroup>

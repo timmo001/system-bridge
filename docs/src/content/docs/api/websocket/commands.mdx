@@ -1,0 +1,143 @@
+---
+title: Commands and services
+description: Manage the command allowlist, list prefabs, run commands and trigger service actions.
+search:
+  keywords:
+    - COMMAND_EXECUTE
+    - COMMAND_EXECUTING
+    - COMMAND_COMPLETED
+    - GET_COMMAND_PREFABS
+    - COMMAND_PREFABS
+    - COMMAND_ADD
+    - COMMAND_ADDED
+    - COMMAND_UPDATE
+    - COMMAND_UPDATED
+    - COMMAND_REMOVE
+    - COMMAND_REMOVED
+    - GET_SETTINGS
+    - UPDATE_SETTINGS
+    - SERVICE_ACTION
+    - SERVICE_ACTION_RUNNING
+    - SERVICE_ACTION_COMPLETED
+    - commands.allowlist
+---
+
+Run commands and service actions over the [WebSocket](/api/websocket). Get command IDs from [`GET_SETTINGS`](/api/websocket/settings#get-settings) and item and action IDs from the [`services` module](/api/data/system#services).
+
+## Execute command
+
+Send `COMMAND_EXECUTE` with `commandID` set to the `id` of a command in `commands.allowlist`:
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "COMMAND_EXECUTE",
+    "data": {
+        "commandID": "my-command"
+    }
+}
+```
+
+The command runs asynchronously. You receive `COMMAND_EXECUTING` straight away, then `COMMAND_COMPLETED` once it finishes.
+
+:::caution
+Only commands on the allowlist can run. An unknown command gets an `ERROR` with the subtype `COMMAND_NOT_FOUND`.
+:::
+
+### List command prefabs
+
+Send `GET_COMMAND_PREFABS` with no data to list the [prefab commands](/features/commands#prefab-commands) and whether each can run on this system. The response type is `COMMAND_PREFABS`. A prefab only runs once you add it to `commands.allowlist`.
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "GET_COMMAND_PREFABS",
+    "data": {}
+}
+```
+
+```json title="Response data"
+[
+    {
+        "id": "lock",
+        "name": "Lock screen",
+        "description": "Lock the screen",
+        "available": true,
+        "command": "/usr/bin/loginctl",
+        "arguments": ["lock-session"],
+        "reason": ""
+    }
+]
+```
+
+| Key | Description |
+| --- | --- |
+| `available` | System Bridge found a program for it on this system. |
+| `command`, `arguments` | What it would run, or empty when it isn't available. |
+| `reason` | Why it isn't available, such as which tool to install, or empty. |
+
+## Add, change or remove a command
+
+Each event changes one command in `commands.allowlist`, leaves the others as saved and returns the updated settings.
+
+| Event | Data | Response type |
+| --- | --- | --- |
+| `COMMAND_ADD` | The command, as in [`commands.allowlist`](/api/websocket/settings#settings-keys) | `COMMAND_ADDED` |
+| `COMMAND_UPDATE` | The command with its new values, matched by `id` | `COMMAND_UPDATED` |
+| `COMMAND_REMOVE` | `{ "id": "..." }` | `COMMAND_REMOVED` |
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "COMMAND_UPDATE",
+    "data": {
+        "id": "9ef69bc3-62f8-4d86-952d-5f498bbddf0f",
+        "name": "Say hi",
+        "command": "/usr/bin/echo",
+        "arguments": ["hi"],
+        "workingDir": "",
+        "prefab": ""
+    }
+}
+```
+
+Adding a command whose ID is already on the list, or changing one that isn't (such as one another client removed), returns an `ERROR`. Removing a command that isn't on the list does nothing. System Bridge checks commands the same way as for [`UPDATE_SETTINGS`](/api/websocket/settings#update-settings).
+
+## Run a service action
+
+Choose an action from the [`services` module](/api/data/system#services). Send `SERVICE_ACTION` with the item's `provider`, its `id` as `item` and the action's `id` as `action`:
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "SERVICE_ACTION",
+    "data": {
+        "provider": "dot",
+        "item": "kopia-offsite",
+        "action": "start"
+    }
+}
+```
+
+You receive `SERVICE_ACTION_RUNNING` straight away. Once the action finishes, every connected client receives `SERVICE_ACTION_COMPLETED` with the request's `id`, so the sender can match it to the request:
+
+```json title="Response data"
+{
+    "provider": "dot",
+    "item": "kopia-offsite",
+    "action": "start",
+    "ok": true,
+    "summary": "Started kopia-offsite.service",
+    "output": "Started kopia-offsite.service\n"
+}
+```
+
+| Key | Description |
+| --- | --- |
+| `ok` | The action exited with code 0. |
+| `summary` | The first line it printed, or why it failed, such as `Exited with code 1: repository locked`. |
+| `output` | What it printed, stdout then stderr, cut off at 64 KB. |
+
+:::caution
+Only actions listed in the latest data and not marked `disabled` can run. Any other action gets an `ERROR` with the subtype `SERVICE_ACTION_NOT_FOUND`, saying why. Clients should ask the action's `confirm` question first. System Bridge can't check whether they asked it.
+:::

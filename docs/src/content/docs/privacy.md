@@ -1,6 +1,17 @@
 ---
 title: Privacy and security
 description: What System Bridge sends, receives and stores, who can access it, and what they can do.
+search:
+  keywords:
+    - telemetry
+    - network discovery
+    - mDNS
+    - DNS
+    - API keys
+    - TLS
+    - data storage
+    - logs
+    - Discord permissions
 ---
 
 System Bridge has no accounts, telemetry, analytics or crash reporting, and it never sends your system data anywhere. Clients on your machine or network fetch it from System Bridge, and only with a key. To be found on your local network, System Bridge does share your hostname and IP address there without a key (see [Network discovery](#network-discovery)).
@@ -15,7 +26,7 @@ This page lists every way the app communicates, so you can decide what to allow.
 | [Network discovery](#network-discovery) | Both | mDNS | Always |
 | [Update check](#update-check) | Outgoing | `api.github.com` | Up to 12 an hour |
 | [DNS lookups](#dns-lookups) | Outgoing | Your DNS server | Every minute |
-| [Discord](#optional-discord) | Outgoing | `discord.com` | [If set up](/features/discord/) |
+| [Discord](#optional-discord) | Outgoing | `discord.com` | [If set up](/features/discord) |
 
 "Always" means whenever the backend runs. The API server and network discovery are reachable from your local network. Apart from Discord, which only runs if you set it up, none of these can currently be turned off.
 
@@ -23,38 +34,38 @@ Nothing else leaves your machine unless you ask for it, for example by opening a
 
 ## API server
 
-The backend listens on port `9170` on every network interface, so other devices on your network can reach it. Change the port with `SYSTEM_BRIDGE_PORT`.
+The backend listens on port `9170` on every network interface, so other devices on your network can reach it. Change the port with [`SYSTEM_BRIDGE_PORT`](/running/configuration#environment-variables).
 
 The API uses plain HTTP and WebSocket, without TLS. Anyone who can see your network traffic can read the data and the keys as they pass. Use it on networks you trust, or put it behind a TLS proxy or VPN.
 
 ### What needs a key
 
-Each client has its own [key](/api/#authentication), from pairing or made by hand, listed under **Settings > Devices** in the web client. A key is shown once, when it's made. System Bridge keeps only its SHA-256 hash, in the `keys.json` file in the [settings directory](/running/#file-locations), which only your user can read. Remove a client's key to sign it out. Keys are never logged.
+Each client has its own [key](/keys), from pairing or made by hand, listed under **Settings > Devices** in the web client. A key is shown once, when it's made. System Bridge keeps only its SHA-256 hash, in the `keys.json` file in the [settings directory](/running/configuration#file-locations), which only your user can read. Remove a client's key to sign it out. Keys are never logged.
 
 These need no key, and only show that System Bridge is running:
 
 - `/api`: a fixed status message.
 - `/api/health`: the status, current time and System Bridge version.
-- The [web client](/using/web-client/) files. The web client asks for a key before it shows any data.
+- The [web client](/using/web-client) files. The web client asks for a key before it shows any data.
 
 Everything else needs a key:
 
 | Endpoint | How the key is sent |
 | --- | --- |
 | HTTP routes, such as `/api/data/{module}` and `/api/quit` | `Authorization: Bearer` header |
-| `/api/media/file/data` | No key: a URL System Bridge signs for one file, which only reads that file until it expires |
+| `/api/media/file/data` | `Authorization: Bearer` header, or no key at all: a URL System Bridge signs for one file, which only reads that file until it expires |
 | `/api/websocket` | The first message, `{"type": "auth", "key": "..."}`. A wrong key closes the connection, as does no valid message within 10 seconds. |
 | `/api/mcp` | `Authorization: Bearer` header, or the `key` query parameter for clients that only take a URL. System Bridge never logs that URL, and **Settings > Devices** marks each key that has been sent in one. |
 
 The WebSocket and MCP endpoints accept connections from any web origin, so the key is their only protection.
 
-Before keys, every client used one shared API token, a random UUID in the `token` file. Until it's removed in a later release, it still works where it did, including in the `X-API-Token` header, each WebSocket message's `token` field and the `token` query parameter of the MCP and media file endpoints, and a client can [trade it for its own key](/api/keys#exchange-the-api-token).
+Before keys, every client used one [shared API token](/keys#the-old-api-token), a random UUID in the `token` file. Until it's removed in a later release, it still works where it did, including in the `X-API-Token` header, each WebSocket message's `token` field and the `token` query parameter of the MCP and media file endpoints, and a client can [trade it for its own key](/api/keys#exchange-the-api-token).
 
 ### What a client with a key can do
 
 Every key can do everything, so treat each like a password. A client with one can:
 
-- Read every [data module](/api/data/). These include your hostname, IP and MAC addresses, logged-in users, running processes, what's playing, which apps are using your camera or microphone, and your Discord voice state and latest notification.
+- Read every [data module](/api/data). These include your hostname, IP and MAC addresses, logged-in users, running processes, what's playing, which apps are using your camera or microphone, and your Discord voice state and latest notification.
 - List files and read file details anywhere your user can access, starting from your user directories and any media directories you add.
 - Download media files from your user directories and media directories.
 - Open any file your user can access, open URLs, send notifications, and type keys and text.
@@ -67,7 +78,7 @@ System Bridge only sends system data to clients that have connected with a key a
 
 ## Network discovery
 
-System Bridge announces itself on your local network over mDNS so apps like [Home Assistant](/using/home-assistant/) can find it. These messages stay on your local network and aren't routed to the internet.
+System Bridge announces itself on your local network over mDNS so apps like [Home Assistant](/using/home-assistant) can find it. These messages stay on your local network and aren't routed to the internet.
 
 System Bridge advertises the `_system-bridge._tcp` service with your hostname, IP addresses, API port and system UUID, and answers mDNS queries for it. Home Assistant uses these to find it and tell machines apart.
 
@@ -108,17 +119,17 @@ These only talk to your operating system and other apps on your machine:
 - Notifications use your desktop's notification system.
 - Keyboard input, power actions, and opening files and URLs go through your operating system. Opening a URL launches your default browser, which then loads the page.
 - The **Documentation** item in the system tray opens this site in your browser.
-- The [CLI](/using/cli/) only connects to the backend on `127.0.0.1`.
+- The [CLI](/using/cli) only connects to the backend on `127.0.0.1`.
 
 ## Data stored on your machine
 
-System Bridge keeps these files in the [settings directory](/running/#file-locations):
+System Bridge keeps these files in the [settings directory](/running/configuration#file-locations):
 
 | File | Contents |
 | --- | --- |
 | `settings.json` | Your settings, including the command allowlist, media directories and services providers |
 | `keys.json` | Each client's name, kind, key hash, when it was made and last used, and when its key was first sent in a URL. Never the keys. Readable only by your user |
-| `owner-key` | The owner key the CLI signs in with, readable only by your user |
+| `owner-key` | The [owner key](/keys#the-owner-key) the CLI signs in with, readable only by your user |
 | `token` | The old shared API token, until it's removed. Readable only by your user |
 | `data/{module}.json` | The latest data for each module, rewritten on every update |
 | `data/history.json` | Up to the last 24 hours of the readings the web client graphs, such as CPU, memory, temperatures and network rates, saved every 5 minutes. Readable only by your user |
@@ -129,7 +140,7 @@ The web client stores the host, port and its key in your browser's local storage
 
 ### Logs
 
-System Bridge writes one log file a day to the [logs directory](/running/#file-locations). Only your user can read them, and they're deleted after 7 days.
+System Bridge writes one log file a day to the [logs directory](/running/configuration#file-locations). Only your user can read them, and they're deleted after 7 days.
 
 The default `WARN` level only logs warnings and errors. If you raise it to `INFO`, logs also include:
 

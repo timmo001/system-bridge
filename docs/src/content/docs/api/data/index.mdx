@@ -1,0 +1,47 @@
+---
+title: Data modules
+description: Get a module's current data over HTTP and look up the fields it reports.
+search:
+  keywords:
+    - GET /api/data
+    - GET_DATA
+    - DATA_UPDATE
+    - system_bridge_get_data
+    - JSON
+    - HTTP
+    - WebSocket
+    - MCP
+---
+
+<MovedSections />
+
+A module has the same fields in an HTTP response, a [WebSocket `DATA_UPDATE` message](/api/websocket/data#receiving-data) or an [MCP `system_bridge_get_data` result](/api/mcp/data#system_bridge_get_data). See the MCP tool for the list of modules it supports.
+
+## Authentication
+
+Send your client's [key in the request header](/api#authentication).
+
+## Request
+
+```http
+GET /api/data/{module}
+Authorization: Bearer {key}
+```
+
+Replace `{module}` with one of these names:
+
+- [`battery`](/api/data/hardware#battery), [`cpu`](/api/data/hardware#cpu), [`disks`](/api/data/hardware#disks), [`gpus`](/api/data/hardware#gpus), [`memory`](/api/data/hardware#memory), [`networks`](/api/data/hardware#networks), [`sensors`](/api/data/hardware#sensors)
+- [`audio`](/api/data/media#audio), [`media`](/api/data/media#media), [`discord`](/api/data/media#discord)
+- [`bluetooth`](/api/data/devices#bluetooth), [`cameras`](/api/data/devices#cameras), [`displays`](/api/data/devices#displays)
+- [`desktop`](/api/data/desktop#desktop)
+- [`system`](/api/data/system#system), [`processes`](/api/data/system#processes), [`services`](/api/data/system#services)
+
+## Response
+
+The response body is the module's data. Most modules return a JSON object. `displays`, `gpus` and `processes` return an array of objects. Most fields are `null` when the operating system or hardware can't report a value.
+
+The backend returns `400` if you leave out the module name and `404` if it can't find the module.
+
+## Module fields
+
+<PageCards paths={["/api/data/hardware", "/api/data/media", "/api/data/devices", "/api/data/desktop", "/api/data/system"]} />

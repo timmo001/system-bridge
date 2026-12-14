@@ -1,0 +1,72 @@
+---
+title: Device tools
+description: Manage Bluetooth connections, take webcam pictures, adjust camera controls and change display settings.
+search:
+  keywords:
+    - bluetooth_connect
+    - bluetooth_disconnect
+    - bluetooth_forget
+    - bluetooth_set_power
+    - camera_capture
+    - camera_control
+    - display_control
+    - unpair
+    - adapter power
+    - webcam
+    - JPEG
+    - zoom
+    - monitor brightness
+---
+
+Use these tools to control Bluetooth devices, webcams and displays. Get addresses, IDs and settings from the [device modules](/api/data/devices). See the [WebSocket device events](/api/websocket/devices) for platform support.
+
+## `system_bridge_bluetooth_connect`
+
+Connect a paired Bluetooth device and wait for it to connect. Linux only.
+
+- `address` (required): The device's `address` from the `bluetooth` module's `devices`.
+
+## `system_bridge_bluetooth_disconnect`
+
+Disconnect a Bluetooth device but keep it paired. Linux only.
+
+- `address` (required): The device's `address` from the `bluetooth` module's `devices`.
+
+## `system_bridge_bluetooth_forget`
+
+Unpair a Bluetooth device on Linux or Windows. You'll need to pair it again before it can connect.
+
+- `address` (required): The device's `address` from the `bluetooth` module's `devices`.
+
+## `system_bridge_bluetooth_set_power`
+
+Turn the Bluetooth adapter on or off. Turning it off disconnects every device. Linux only.
+
+- `powered` (required): `true` to turn it on, `false` to turn it off.
+
+## `system_bridge_camera_capture`
+
+[Take a picture](/api/websocket/devices#camera-capture) with a webcam on Linux. The tool returns an image and a base64-encoded JPEG. Turn on `cameras.capture` first. Capture won't work while another app has exclusive use of the camera.
+
+- `id` (required): The camera's `id` from the `cameras` module.
+- `width` and `height` (optional, together): One of the camera's `sizes`. Leave both out for its current size.
+
+## `system_bridge_camera_control`
+
+Set a [webcam control](/api/websocket/devices#camera-control), such as brightness or zoom, even while another app uses the camera. Linux only.
+
+- `id` (required): The camera's `id` from the `cameras` module.
+- `control` (required): The control's `id` from that camera's `controls`.
+- `value` (required): A whole number within the control's range and step. For a boolean, use `0` or `1`. For a menu, use the `value` of one of its options.
+
+## `system_bridge_display_control`
+
+Set a display's brightness or power state. See [display control](/api/websocket/devices#display-control) for what each display supports.
+
+- `id` (required): The display's `id` from the `displays` module.
+- `brightness` (optional): Brightness in percent, 0-100.
+- `power_state` (optional): `on`, `standby`, `suspend` or `off`.
+
+```json title="Set a display to 40% brightness"
+{ "id": "HDMI-A-2", "brightness": 40 }
+```

@@ -1,0 +1,94 @@
+---
+title: Connecting
+description: Connect Home Assistant or another MCP client to System Bridge and troubleshoot connection and tool errors.
+search:
+  keywords:
+    - MCP server
+    - Streamable HTTP
+    - Home Assistant
+    - WebSocket
+    - websocat
+    - stdio
+    - API key
+    - Authorization
+    - bearer token
+    - "401"
+    - connection refused
+---
+
+The [MCP server](/api/mcp) uses Streamable HTTP. Point your client at this endpoint:
+
+```text title="Streamable HTTP endpoint"
+http://{host}:9170/api/mcp
+```
+
+Replace `{host}` with the hostname or IP address of the computer running System Bridge. If you set [`SYSTEM_BRIDGE_PORT`](/running/configuration#environment-variables), use that port instead of `9170`. Use `https://` if System Bridge or a proxy handles TLS.
+
+Every connection needs a [key](/keys). Make one for your MCP client under **Settings > Devices** in the web client or [from the CLI](/using/cli/keys#keys). Send it in the [`Authorization` header](/api#authentication):
+
+```text title="Request header"
+Authorization: Bearer YOUR_KEY
+```
+
+If the client only takes a URL, put the key in the URL instead:
+
+```text title="Endpoint for clients that only take a URL"
+http://{host}:9170/api/mcp?key=YOUR_KEY
+```
+
+Only this endpoint accepts a key in the URL. System Bridge never logs it, but a client might save it in its history or logs. **Settings > Devices** marks keys sent in a URL so you can remove one if it leaks. The old shared API token also works as `?token=` until a later release removes it.
+
+:::caution
+A key lets a client read system data, send notifications, control media, displays and windows, and manage and run commands on your allowlist. Keep it secret. Give each client its own key so you can remove it separately. Use HTTPS over an untrusted network.
+:::
+
+## Home Assistant
+
+Home Assistant's [Model Context Protocol integration](https://www.home-assistant.io/integrations/mcp) connects directly to System Bridge. It doesn't need a command or a WebSocket bridge.
+
+1. In Home Assistant, go to **Settings** > **Devices & services**.
+2. Select **Add integration**, then search for **Model Context Protocol**.
+3. Enter the Streamable HTTP URL with the key you made for Home Assistant, for example `http://192.168.1.10:9170/api/mcp?key=YOUR_KEY`. Use an address Home Assistant can reach.
+4. Finish the setup.
+5. Configure your conversation agent to use the [System Bridge tools](/api/mcp#tools).
+
+## Other MCP clients
+
+Choose Streamable HTTP for a remote server. Check the client's documentation for the names of its URL and header settings. Prefer the `Authorization` header whenever the client supports it.
+
+If you use OpenCode, you can also load the [OpenCode plugin](/api/mcp/code-mode#opencode-plugin).
+
+## Legacy WebSocket transport
+
+For older clients, the SDK also supports WebSocket connections at the same path. Use `wss://` with TLS.
+
+```text title="WebSocket endpoint and header"
+ws://{host}:9170/api/mcp
+Authorization: Bearer YOUR_KEY
+```
+
+For a stdio-only client, [websocat](https://github.com/vi/websocat) can bridge the client's standard input and output to the WebSocket. Configure the client to launch `websocat` with the header and URL as arguments. The command and argument fields depend on the client.
+
+```bash title="Connect to the local backend"
+websocat -H "Authorization: Bearer YOUR_KEY" "ws://localhost:9170/api/mcp"
+```
+
+## Troubleshooting
+
+### Connection refused
+
+- Check that [System Bridge is running](/running).
+- Check the host and port in your client's settings. The default port is `9170` unless you set `SYSTEM_BRIDGE_PORT`.
+- Use Streamable HTTP unless the client needs the legacy WebSocket transport.
+
+### Unauthorized (`401`)
+
+- The key is missing, wrong or has been removed. Check it's listed under **Settings > Devices** or [make a new one](/keys).
+- Check the client sends the key as a bearer token or as `?key=` in the URL. The old API token uses `?token=` instead.
+
+### Tool execution fails
+
+- Check the backend logs for the error.
+- For [`system_bridge_get_data`](/api/mcp/data#system_bridge_get_data), check the module names.
+- For [`system_bridge_media_control`](/api/mcp/media#system_bridge_media_control), use uppercase actions such as `PLAY` and `PAUSE`.
+- For [`system_bridge_run_command`](/api/mcp/commands#system_bridge_run_command), use an `id` from the allowlist returned by [`system_bridge_list_commands`](/api/mcp/commands#system_bridge_list_commands).

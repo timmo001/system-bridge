@@ -1,15 +1,27 @@
 ---
 title: Services
-description: Show a computer's services, timers, backups and other checks, and what's busy, from a provider command, and run their actions.
+description: Set up a provider to check services, timers and backups, see what's busy and run actions.
+search:
+  keywords:
+    - provider
+    - settings.json
+    - timer
+    - backup
+    - health check
+    - busy
+    - services watch
+    - SERVICE_ACTION
+    - system_bridge_list_services
+    - system_bridge_run_service_action
 ---
 
-The services module shows what a computer is doing beyond its hardware: long-running services, timers and the jobs they start, and checks such as a backup's newest snapshot or a sync tool's folders. Each item has a health, a summary, whether it's busy, and its own stats, notes and lists.
+The services module shows long-running services, timers and the jobs they start, and checks such as the latest backup or the folders a tool is syncing. Each item shows its health, a summary, whether it's busy and its own stats, notes and lists.
 
-System Bridge doesn't watch services itself. It reads them from a provider: a command you set up that prints what it knows in the [provider document](#the-provider-document). [dot](https://github.com/timmo001/dotfiles)'s `dot services export` is one, and any tool or script can be another.
+System Bridge doesn't watch services itself. It reads them from a provider: a command you set up that prints what it knows in the [provider document](/features/services#the-provider-document). [dot](https://github.com/timmo001/dotfiles)'s `dot services export` is one, and any tool or script can be another.
 
 ## Adding a provider
 
-Providers are set in the `services` section of `settings.json` in the [settings directory](/running/#file-locations). Each has an `id`, a `list` command and an `act` command, each written as a list of the program and its arguments:
+Set up providers in the `services` section of `settings.json` in the [settings directory](/running/configuration#file-locations). Give each provider an `id`, a `list` command and, optionally, an `act` command. Write each command as a list starting with the program, followed by its arguments:
 
 ```json title="settings.json"
 {
@@ -27,7 +39,7 @@ Providers are set in the `services` section of `settings.json` in the [settings 
 
 - `id` is how clients refer to the provider: letters, digits, `-` and `_`.
 - `list` prints the provider document. It's required.
-- `act` [runs an item's actions](#running-actions), and can be left out, in which case the provider's items have no actions.
+- `act` [runs an item's actions](/features/services#running-actions). If you leave it out, the provider's items have no actions.
 
 The program runs directly, not through a shell. A name without a path, such as `dot`, is looked up on the `PATH` System Bridge runs with, which for a service can be shorter than your shell's, so a full path is safer.
 
@@ -43,9 +55,9 @@ System Bridge runs every provider's `list` command once a minute, all at once, a
 
 A provider that fails, by exiting with an error, timing out, or printing something that isn't a version 1 document, keeps the items it last reported, marked `stale` unless they were already worse. Its busy list stays too, so a provider that can't be read never looks like it has nothing busy. Its error is in the module's `providers` list, with when it last read.
 
-The module's data, from [`GET /api/data/services`](/api/data/), the WebSocket or the clients, looks like this:
+The module's data, from [`GET /api/data/services`](/api/data/system#services), the [WebSocket](/api/websocket/data) or the clients, looks like this:
 
-```json
+```json title="Services data"
 {
   "providers": [{ "id": "dot", "updated": 1763600000000, "error": null }],
   "items": [
@@ -76,10 +88,10 @@ Each item, busy entry and error names its `provider`, as two providers can use t
 
 ## Seeing services
 
-- **Web client**: the **Services** page shows each item with its health, summary, progress, stats, notes and lists, and any provider that failed. While anything is busy, a **Busy** chip in the header links to it.
-- **CLI**: `system-bridge client services list` prints a table of the items, then any errors; add `--json` for the module's data. `system-bridge client services watch` prints the data as NDJSON each time it changes. See [the CLI](/using/cli/#services).
-- **MCP**: an assistant can read them with [`system_bridge_list_services`](/api/mcp/#system_bridge_list_services).
-- **Omarchy**: the [plugin](/using/omarchy/)'s Services view, with what's busy and anything that failed on its overview, and an hourglass in the bar while anything is busy.
+- **[Web client](/using/web-client)**: the **Services** page shows each item and any provider that failed. While anything is busy, a **Busy** chip in the header links to it.
+- **CLI**: [list services or watch for changes](/using/cli/commands#services) in the terminal.
+- **MCP**: an assistant can read them with [`system_bridge_list_services`](/api/mcp/commands#system_bridge_list_services).
+- **Omarchy**: open **Services** in the [plugin](/using/omarchy). Its overview shows what's busy and anything that failed. An hourglass appears in the bar while anything is busy.
 
 ## Running actions
 
@@ -92,9 +104,9 @@ An item's `actions` are what clients can ask its provider to do, such as startin
 Run one from:
 
 - **Web client**: the item's buttons on the **Services** page. A disabled one says why when you hover over it. The last result, from any client, shows under them with its output.
-- **CLI**: `system-bridge client services act <provider> <item> <action>`, which prints the output and exits with 1 if it failed. It asks an action's question first, or runs it straight away with `--yes`.
-- **API**: send [`SERVICE_ACTION`](/api/websocket/system/#run-a-service-action).
-- **MCP**: [`system_bridge_run_service_action`](/api/mcp/#system_bridge_run_service_action), which waits for it to finish.
+- **CLI**: use [`system-bridge client services act`](/using/cli/commands#services) with the provider, item and action IDs.
+- **API**: send [`SERVICE_ACTION`](/api/websocket/commands#run-a-service-action).
+- **MCP**: [`system_bridge_run_service_action`](/api/mcp/commands#system_bridge_run_service_action), which waits for it to finish.
 - **Omarchy**: select the action in the plugin's Services view. One with a question shows it first and runs when you select it again.
 
 Each run is logged at the `INFO` level with the command, and who asked for it.
@@ -103,7 +115,7 @@ Each run is logged at the `INFO` level with the command, and who asked for it.
 
 `list` prints one JSON document, version 1. System Bridge owns it, so any tool can implement it. Keys it doesn't know are ignored, so a provider can add its own.
 
-```json
+```json title="Provider document"
 {
   "version": 1,
   "updated": 1763600000000,
@@ -206,6 +218,6 @@ It registers the item with a provider you already have where it can, or writes a
 
 Install it with the [Skills CLI](https://skills.sh):
 
-```bash
+```bash title="Terminal"
 npx skills add timmo001/system-bridge --skill system-bridge-services
 ```

@@ -1,0 +1,85 @@
+---
+title: Clients and plugins
+description: Build the web client, Android app and Home Assistant dashboard, and work on the Omarchy and OpenCode plugins.
+search:
+  keywords:
+    - Lit
+    - Vite
+    - Groundwork
+    - WebView
+    - Gradle
+    - APK
+    - F-Droid
+    - Home Assistant dashboard
+    - Omarchy
+    - OpenCode
+    - Code Mode
+    - generated mirror
+---
+
+Run the `mise` tasks below from the [repository root](/developing/building#prerequisites). Use `mise run install:js` to install the Bun workspaces from the shared lockfile.
+
+## Web client
+
+The [web client](/using/web-client) is a Lit app in `client/web/`. Use `~/` for imports from `src/` and `UIElement` from `~/mixins` for components. Routes live in `src/lib/router.ts`. The [TypeScript connector](/developing/connectors#typescript) supplies data to the Effect atoms in `src/lib/atoms.ts`. Components read them with `AtomController`.
+
+Use the [development servers](/developing/building#run-during-development) for live reload. Run `mise run lint:client:web` for Oxlint and the type check. From `client/web/`, run `bun run format:check` to check formatting or `bun run format:write` to fix it.
+
+The [Go build](/developing/building#build) embeds Vite's output. The **Deploy web client** workflow also publishes a [hosted copy](https://system-bridge-client.timmo.dev) on pushes to `dev` that affect the client or connector. `client/web/alchemy.run.ts` defines the `system-bridge-client` Cloudflare Worker. Run `mise run plan:client:web` to see what a deployment would change.
+
+## Android app
+
+In `client/android/`, `app/` holds the [Android app's](/using/android) activity, tiles and manifest. Its WebView opens the web client on each paired computer. The `page/` Bun workspace builds the pairing page into `app/src/main/assets/web/`. Edit the page source, as the build replaces those assets.
+
+`client/android/mise.toml` pins the JDK, Gradle and Android SDK separately from the backend tools. To try a change on an emulator, run `mise run android:emulator` and then `mise run android:install`.
+
+| Task | What it does |
+| --- | --- |
+| `mise run android:emulator` | Installs SDK packages, creates the `system-bridge` emulator if needed and waits for it to boot |
+| `mise run android:install` | Builds the pairing page and debug APK, then installs and opens the app on a running emulator or connected phone |
+| `mise run android:build` | Builds the pairing page and both debug and release APKs under `client/android/app/build/outputs/apk/` |
+
+The local release APK is unsigned without a signing configuration. On stable releases, `.github/workflows/android.yml` signs the APK with the shared Groundwork key, attaches it to the release and publishes it to the [F-Droid repository](https://android.timmo.dev).
+
+:::note
+The Android shell in `client/android/shell/` and the web client's `client/web/src/lit-effect/` come from [Groundwork](https://github.com/timmo001/groundwork). Change them there and sync the `android-shell` or `lit-effect` item in `sync.json`. Don't edit the copies here.
+:::
+
+## Home Assistant dashboard
+
+Edit the `custom:system-bridge` dashboard, view and section strategies in `client/home-assistant/frontend/`. The [dashboard](/using/home-assistant#dashboard) matches entities by the keys in their unique IDs. Check `src/registry.ts` when Home Assistant Core changes those keys. `TODO(Core)` marks sections waiting for entities from the integration.
+
+```bash
+mise run lint:client:home-assistant ::: test:client:home-assistant
+mise run build:client:home-assistant
+```
+
+The build writes `dist/system-bridge-dashboard.js`. The **Publish Home Assistant dashboard** workflow updates the [generated repository](https://github.com/timmo001/system-bridge-dashboard) on relevant pushes to `dev`. Edit the source here, including the mirror's `README.md`, `hacs.json` and `.github/workflows/validate.yml`.
+
+Each System Bridge release gets a matching release there with the JavaScript file and its Sigstore bundle. The attestation belongs to the source repository. To verify a download, run:
+
+```bash
+gh attestation verify system-bridge-dashboard.js -R timmo001/system-bridge
+```
+
+To publish an existing release again, run the workflow with its `release-tag` input.
+
+## Omarchy plugin
+
+Edit `omarchy-plugin/` here. Keep it flat and self-contained, with no subdirectories, symlinks or imports from outside the directory. Validate with `mise run omarchy-plugin:validate` from the root or `omarchy plugin validate .` inside the directory. After validation on a push to `dev`, the **Publish Omarchy plugin** workflow copies the tracked plugin files and root `LICENSE` to the [generated repository](https://github.com/timmo001/omarchy-system-bridge).
+
+Read [what the plugin can access](/using/omarchy#security) before enabling it. To follow how the panel gets data and runs commands, start in `Service.qml`:
+
+- `watchedModules` supplies one `--module` argument per module to a single `system-bridge client data watch` process. Only include `services` when `servicesAvailable` is true, or the watch won't start on older versions.
+- `system-bridge client command list --json` refreshes the allowlist every minute. `PanelRows.qml` builds a row for each command that runs `system-bridge client command run` with its ID.
+- If a service action needs confirmation, the panel asks first. It then calls `system-bridge client services act --json --yes` with the provider, item and action.
+
+## OpenCode plugin
+
+OpenCode loads `opencode-plugin/src/index.ts` directly from the checkout. The package is private and pins the plugin API and Effect versions to match OpenCode. Check changes with:
+
+```bash
+mise run lint:opencode-plugin ::: typecheck:opencode-plugin
+```
+
+The [plugin](/api/mcp/code-mode#opencode-plugin) gets the `system-bridge` Code Mode namespace from the [agent commands](/using/cli/app#agent) in `cli_agent.go`. When testing a new tool, check that `system-bridge agent tools --json` lists it. The plugin uses the binary on `PATH`, so [adding a tool to the MCP server](/developing/mcp-server#add-or-change-a-tool) doesn't need a matching plugin edit.

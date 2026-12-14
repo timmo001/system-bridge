@@ -1,0 +1,44 @@
+---
+title: Desktop
+description: Start System Bridge from the app launcher, use the tray menu and restore a hidden icon.
+search:
+  keywords:
+    - system tray
+    - app launcher
+    - Start Menu
+    - logs
+    - hide
+    - no-tray
+    - quit
+    - zenity
+    - PowerShell
+    - osascript
+---
+
+## Launching
+
+Choose **System Bridge** from the Start menu on Windows or your application menu on Linux. It starts the backend and opens the [web client](/using/web-client).
+
+For the terminal, services and autostart, see [Running](/running).
+
+## System tray
+
+The tray icon is on by default while the backend runs. Open its menu to:
+
+- **Open web client** in your default browser.
+- **Hide system tray** to hide the icon after confirmation. The backend keeps running.
+- **Documentation** to open these docs in your browser.
+- **Open logs directory** to see the [application logs](/running/configuration#file-locations).
+- **Quit** to stop the backend after confirmation.
+
+To bring the icon back, open **General settings** in the web client, turn on **Show in the system tray**, select **Save** and restart System Bridge. Starting the [backend](/using/cli/app#backend) with `--no-tray` overrides this setting.
+
+:::note
+On experimental macOS builds, hiding the icon also takes a restart.
+:::
+
+## Confirmation
+
+The tray asks before hiding the icon or quitting, including on Omarchy. The [Omarchy panel](/using/omarchy#use) runs [`system-bridge client quit --yes`](/using/cli/app#quit), which stops the backend straight away.
+
+On Linux the prompts need `zenity`. Install it with `sudo pacman -S zenity` on Arch or `sudo apt install zenity` on Debian and Ubuntu. Windows uses PowerShell and macOS uses `osascript`, both included with the operating system.

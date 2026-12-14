@@ -1,0 +1,109 @@
+---
+title: Backend and app
+description: Start and stop System Bridge, open the web client, call agent tools, check the version and set up shell completions.
+search:
+  keywords:
+    - system-bridge backend
+    - open-web-client
+    - no-tray
+    - client open
+    - quit
+    - agent tools
+    - OpenCode
+    - MCP
+    - version
+    - completions
+    - PowerShell
+---
+
+## Backend
+
+Start the backend on this computer:
+
+```bash
+system-bridge backend
+```
+
+Add `--open-web-client` to open the [web client](/using/web-client) in your default browser once the backend starts:
+
+```bash
+system-bridge backend --open-web-client
+```
+
+Use `--no-tray` to run without the [system tray icon](/using/desktop#system-tray). See [Running](/running) for autostart and service setup.
+
+## Web client
+
+If the backend is already running, open the web client and sign in automatically:
+
+```bash
+system-bridge client open
+```
+
+The CLI uses the [owner key](/keys#the-owner-key) to ask the local backend for a one-time [pairing code](/api/pairing). Opening the web client again in the same browser replaces that browser's key in **Settings > Devices**.
+
+Add `--settings` to open General Settings, or `--path` to open a [page or section](/using/web-client#getting-around):
+
+```bash
+system-bridge client open --path /media#media-controls
+```
+
+With `--remote`, it opens a [paired computer's](/using/cli/keys#remote-computers) web client instead.
+
+## Quit
+
+Stop the local backend. System Bridge [asks for confirmation](/using/desktop#confirmation) unless you add `--yes`:
+
+```bash
+system-bridge client quit --yes
+```
+
+## Agent
+
+Agent plugins such as the [OpenCode plugin](/api/mcp/code-mode#opencode-plugin) use the top-level `agent` commands to call the [MCP server's tools](/api/mcp#tools) without the `system_bridge_` prefix:
+
+```bash
+system-bridge agent tools --json
+echo '{"modules":["cpu"]}' | system-bridge agent call get_data
+```
+
+`agent tools` lists each tool, its input schema and whether it only reads. It reports the tools as available if this computer has an owner key or a paired computer. The backend needn't be running. `agent call` checks the input against the schema, runs the tool on the backend and prints the result as JSON.
+
+By default, `agent tools` lists [paired computers](/using/cli/keys#remote-computers) in `remotes`. Use `--remote` or set `SYSTEM_BRIDGE_REMOTE` to pick one. Its name appears in `remote` and each tool's `argv` includes `--remote`. Set the variable where OpenCode starts to point the whole `system-bridge` namespace at that computer.
+
+The list comes from this build. A computer running an older release may not have every tool.
+
+## Version
+
+Print the installed version of System Bridge:
+
+```bash
+system-bridge version
+```
+
+## Completions
+
+The DEB, RPM and Arch packages install tab completion for commands, flags and data module names in bash, zsh and fish. Start a new shell after installing.
+
+To generate a completion script yourself, use `system-bridge completions <shell>` with `bash`, `zsh`, `fish` or `pwsh` (PowerShell):
+
+```bash
+# bash (~/.bashrc)
+source <(system-bridge completions bash)
+
+# zsh (~/.zshrc)
+source <(system-bridge completions zsh)
+
+# fish
+system-bridge completions fish > ~/.config/fish/completions/system-bridge.fish
+```
+
+In PowerShell, run this in the current session and add the same line to your profile to keep it:
+
+```powershell
+system-bridge completions pwsh | Out-String | Invoke-Expression
+```
+
+:::tip
+Type `system-bridge client data run --module` followed by a space and press Tab to see the available module names.
+:::

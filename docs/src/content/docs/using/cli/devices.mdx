@@ -1,0 +1,70 @@
+---
+title: Bluetooth, displays and cameras
+description: Manage paired Bluetooth devices, adjust displays, change webcam settings and take pictures from the terminal.
+search:
+  keywords:
+    - system-bridge client bluetooth
+    - connect
+    - disconnect
+    - forget
+    - system-bridge client display
+    - monitor
+    - brightness
+    - standby
+    - power
+    - system-bridge client camera
+    - camera control
+    - camera capture
+    - cameras.capture
+    - webcam
+    - JPEG
+    - ffmpeg
+    - PipeWire
+---
+
+## Bluetooth
+
+Use a paired device's `address` from the [Bluetooth module](/api/data/devices#bluetooth) to connect, disconnect or forget it:
+
+```bash
+system-bridge client bluetooth connect 80:C3:BA:7B:93:4E
+system-bridge client bluetooth disconnect 80:C3:BA:7B:93:4E
+system-bridge client bluetooth forget 80:C3:BA:7B:93:4E
+```
+
+Turn Bluetooth on or off with `power on` or `power off`:
+
+```bash
+system-bridge client bluetooth power on
+```
+
+See [Bluetooth](/features/devices#bluetooth) for the actions each platform supports.
+
+## Displays
+
+Use a display's `id` from the [displays module](/api/data/devices#displays) to set its brightness, power state or both:
+
+```bash
+system-bridge client display HDMI-A-2 --brightness 40 --power on
+```
+
+`--brightness` takes a percentage. `--power` takes `on`, `standby`, `suspend` or `off`. See [Displays](/features/devices#displays) for what each display supports.
+
+## Cameras
+
+On Linux, look up the camera ID, its controls and supported sizes in the [cameras module](/api/data/devices#cameras). To change a setting, give `camera control` the camera ID, control ID and a whole number in the control's range. For example, to set the zoom:
+
+```bash
+system-bridge client camera control usb-Insta360_Insta360_Link_2C-video-index0 zoom_absolute 200
+```
+
+To take pictures, install [ffmpeg](/install/optional-dependencies#linux) on the computer with the webcam and turn on **Take pictures** (`cameras.capture`) on the web client's **Cameras** page. See [Cameras](/features/devices#cameras) for who can take pictures and how to share a camera with another app.
+
+Give `camera capture` the camera ID and a file name to save a JPEG. Use `-` instead of the file name to write the JPEG to standard output:
+
+```bash
+system-bridge client camera capture usb-Insta360_Insta360_Link_2C-video-index0 picture.jpg
+system-bridge client camera capture --size 1920x1080 usb-Insta360_Insta360_Link_2C-video-index0 full-hd.jpg
+```
+
+The camera uses its current size unless you specify one of its `sizes` with `--size WIDTHxHEIGHT`. When another app streams through PipeWire, capture needs GStreamer's PipeWire plugin and uses that app's size.

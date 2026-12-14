@@ -1,46 +1,52 @@
 ---
 title: Web client
-description: Monitor and control System Bridge from the built-in browser interface.
+description: Connect from a browser, find your way around the dashboards and install the web client as an app.
+search:
+  keywords:
+    - browser
+    - connection
+    - port 9170
+    - pairing
+    - Settings
+    - Devices
+    - Remote
+    - trackpad
+    - history export
+    - PWA
+    - push notifications
+    - themes
 ---
 
-The web client is the built-in browser interface served by the System Bridge backend. Use it to view live system data, change settings, and trigger actions without writing any code.
+The System Bridge backend serves a web client at `http://127.0.0.1:9170` by default. Use it to see live readings, change settings and control the computer.
 
 ## Opening the web client
 
 ### Desktop
 
-When you launch System Bridge from your desktop app launcher, the web client opens automatically.
-
-While System Bridge is running, you can also open the web client from the system tray. See the [Desktop](/using/desktop/) page for the system tray and desktop app.
+Start System Bridge from the [app launcher](/using/desktop#launching) or select **Open web client** in the [system tray](/using/desktop#system-tray).
 
 ### Terminal
 
-Start the backend and open the web client in your browser with:
-
-```bash
-system-bridge backend --open-web-client
-```
-
-By default the backend serves the web client on port `9170`. When opened for you, it loads `http://127.0.0.1:9170`. See the [CLI](/using/cli/#backend) for more on the `backend` command.
+Run [`system-bridge client open`](/using/cli/app#web-client) if the backend is running, or [`system-bridge backend --open-web-client`](/using/cli/app#backend) to start it too.
 
 ## Connecting
 
-The web client connects to the backend over the WebSocket API. On the **Connection** page, set:
+:::tip
+When System Bridge opens the web client for you, it signs you in automatically. The address includes the host, port and a one-time [pairing code](/api/pairing) for this browser.
+:::
+
+To connect by hand, open **Connection**. The web client uses the [WebSocket API](/api/websocket) and keeps these settings in your browser:
 
 - **Host**: the hostname or IP address of the machine running System Bridge. It starts with the address you opened the web client from.
 - **Port**: the backend port (default `9170`).
 - **Use a secure connection**: turn on when the backend is served over HTTPS.
-- **Key**: a [key](/api/#authentication) for this browser. Make one with `system-bridge client key create`, or under **Settings > Devices** on a device that's already connected.
+- **Key**: [make a key](/keys#making-a-key) for this browser.
 
-The old API token works too, until it's removed in a later release: the web client trades it for this browser's own key and keeps that. The settings are kept in your browser.
-
-:::tip
-When System Bridge opens the web client for you, from the system tray, at startup or with `system-bridge client open`, it signs in by itself: the address carries the host, the port and a one-time pairing code, which the page trades for this browser's own key.
-:::
+If you enter the [old API token](/keys#the-old-api-token), the browser exchanges it for its own key and keeps that instead.
 
 ### Keys
 
-**Settings > Devices** lists every client with a key to this computer: its name, how it got its key, when it was made and when it was last used, and whether its key has been sent in a URL, where it can leak. **Remove** signs a client out at once. **New key** makes a key by hand, for a script or another app, and shows it once to copy.
+**Settings > Devices** lists each client's name, how it got its key, when the key was made and when it was last used. It also shows whether the key has been sent in a URL, where it can end up in browser history or logs. **Remove** signs the client out at once. Use **New key** to [make a key for another app](/keys#making-a-key).
 
 ## Getting around
 
@@ -48,7 +54,7 @@ The search box in the header lists every page, grouped into **System**, **Hardwa
 
 The chip next to it shows whether the web client is connected. Click it to open the **Connection** page.
 
-Every page has its own address, so you can bookmark it, share it, or reload it and land back where you were. Pages that show tables keep their search, sorting and page in the address too. A section of a page, such as the commands on the System page, has its own link too.
+Bookmark or share a page's address to return to the same section or [table results](/features/monitoring#in-the-web-client).
 
 | Page | Address |
 | --- | --- |
@@ -75,44 +81,46 @@ Older addresses, such as `/data/cpu` or `/settings/commands`, take you to the ne
 
 ### Overview
 
-Live gauges for CPU, memory, GPU, CPU temperature and battery, graphs of CPU, memory and network use, storage, what's playing, and a shortcut to every module.
+Start on **Overview** for [live gauges and graphs](/features/monitoring#in-the-web-client). Select a card to open its module.
 
 ### Remote
 
-Control the computer from a phone or another computer. **Remote** has a trackpad, a box to type into with Enter, arrow and editing keys, shortcuts such as Alt+Tab, copy and paste, and F1 to F12, a list of windows and workspaces to switch to, the clipboard, **Open**, and your saved [commands](/features/commands/) to run. Its layout is fixed. Media, audio, displays and the other controls that have their own page are linked at the end, and those pages link back. See [remote control](/features/remote-control/#the-remote-page).
+Use [Remote](/features/remote-control#the-remote-page) from a phone or another computer. Its controls have a fixed layout.
 
 On the trackpad, drag a finger to move the pointer, tap to click, tap with two fingers to right-click, move two fingers to scroll, and tap then hold and move to drag. With a mouse, drag inside it to move, click to click, and use the wheel to scroll.
 
 ### Modules
 
-Each [data module](/features/monitoring/#what-it-reports) has a page: system information, processes, CPU, memory, GPUs, sensors, battery, Bluetooth, cameras, desktop, displays, audio, disks, networks, media and Discord. Use the **Dashboard** and **JSON** chips at the top of the page to switch between the dashboard and the module's raw data.
+Each [data module](/features/monitoring#what-it-reports) has a page. Use **Dashboard** and **JSON** at the top to switch between the controls and the raw data. You'll find settings alongside the readings they affect:
 
-Graphs start with the first readings after the page opens. System Bridge updates most data about once a minute.
+- **System**: [power](/features/power), [saved commands](/features/commands), [notifications](/features/notifications) and [opening URLs or files](/features/remote-control#opening-a-url-or-file).
+- **Cameras**: [webcam controls and pictures](/features/devices#cameras). Each camera shows its current resolution and format, and the largest size for each supported format. Controls appear in groups, such as **User Controls** and **Camera Controls**. The card marks automatic settings, such as focus when autofocus is on.
+- **Desktop**: [windows, workspaces and keyboard layouts](/features/desktop), [Hyprland tools](/features/desktop#hyprland) and [Omarchy menus and panels](/features/desktop#omarchy).
+- **Disks**: [choose which extra mounts to show](/features/monitoring#choosing-which-disks-to-show).
+- **Media**: [playback controls](/features/media#controlling-playback) and [shared folders](/features/media#sharing-media-folders).
+- **Discord**: [set up Discord](/features/discord#setting-it-up) and [manage a call](/features/discord#using-it).
 
-Processes and network connections are in tables you can search, sort and page through.
+### Exporting history
 
-The controls and settings for a module sit on its page, with its data:
+Open **Export** on **Overview** or a module page with graphs to save readings as CSV or JSON. Tick the modules to include. **Overview** selects all modules with history by default. Other pages select their own module. **System** also selects CPU and GPUs because its power graph includes both.
 
-- **System**: add and run [commands](/features/commands/), send a [notification](/features/notifications/), and [open](/features/remote-control/#opening-a-url-or-file) a URL in the browser, or a file or folder with its app.
-- **Cameras**: set each webcam's [controls](/features/remote-control/#cameras), such as its brightness, zoom or autofocus, with a card for each set the camera groups them in, such as User Controls and Camera Controls. Each camera's card shows the resolution and format it captures in now, and the formats it supports up to their largest size. Controls another one sets, such as focus while autofocus is on, show as set automatically. Turn on **Take pictures** here to take a picture with a camera, at its current size or one of its others, and download it.
-- **Desktop**: [control windows](/features/remote-control/#desktop) from each window's actions menu, show a workspace, switch the keyboard layout, on Hyprland run a global shortcut, move the focus, run dispatchers on the focused window or reload the config, read and set any config option, read and move the cursor, read the log, send a custom event, and with Hyprland code on run commands, any dispatch or Lua from the **Tools** card, and open, close or toggle the Omarchy shell's menus and panels. Turn on **Window titles** here to report them, and **Run commands, dispatches and Lua through Hyprland** for Hyprland code.
-- **Disks**: [choose which extra mounts](/features/monitoring/#choosing-which-disks-to-show) the Disks module reports.
-- **Media**: [control what's playing](/features/media/#controlling-playback), and [share media folders](/features/media/#sharing-media-folders).
-- **Discord**: [set up Discord](/features/discord/#setting-it-up), then mute, deafen, change your audio devices and volumes, voice mode, each call member's volume, and play soundboard sounds.
+To export a shorter period, use the [CLI](/using/cli/data#export-history).
 
 ### Settings
 
-- **General**: start automatically, the system tray icon, and the log level. It also links to the settings kept on module pages.
-- **Appearance**: themes. See [Appearance](#appearance).
-- **Devices**: pair the [Android app](/using/android/) with a QR code, manage [keys](#keys), install the web client as an app, choose what this phone or browser is pushed, and see every device getting pushes.
+- **General**: change autostart, the [system tray icon](/using/desktop#system-tray) and the log level. Follow the links to settings on module pages.
+- **Appearance**: choose [light and dark themes](/using/web-client#appearance).
+- **Devices**: pair the [Android app](/using/android#pairing-a-computer), manage [keys](/using/web-client#keys), install the web client as an app, choose which pushes to receive and see every device getting them.
 
 ### What's new
 
-The newest System Bridge releases, newest first, with each one's release notes. Releases newer than the computer's version are marked **New**, and the one it runs is marked **You have this**. The update alerts on the Overview and System pages link here, and so does an update push. The computer gets the notes from GitHub, and keeps them for 6 hours.
+Read the [release notes](/api/releases), newest first. **New** marks versions newer than yours and **You have this** marks the installed version. Update alerts on **Overview** and **System** and update pushes link here.
 
 ## Installing it as an app
 
-Over HTTPS, the web client can be installed as an app, which opens in its own window and can be pushed this computer's notifications, even when it's closed. When the browser can install it, as Chrome, Edge and other Chromium-based browsers can, a banner at the top offers **Install**. Choose **Not now** and it stops asking; install it later from the **Install System Bridge** card under **Settings > Devices**. Turn on pushes on the same page. Browsers only allow this on secure addresses, so over plain HTTP on your network, use the [Android app](/using/android/).
+Over HTTPS, you can install the web client as an app. It opens in its own window and can receive [push notifications](/api/push#what-gets-pushed) even when it's closed. Over plain HTTP on your network, use the [Android app](/using/android) instead.
+
+In Chrome, Edge and other browsers that support installation, select **Install** in the banner. **Not now** stops the banner appearing again. To install later, open **Settings > Devices** and use the **Install System Bridge** card. Turn on pushes on the same page.
 
 Anything you share to the installed app from another app, such as a link, can be opened on the computer or copied to its clipboard.
 
@@ -127,8 +135,3 @@ The colour mode follows your device's light or dark setting by default. Switch b
 On the **Appearance** page, pick one theme for dark and one for light. Themes are grouped by family. The web client includes System Bridge's own themes, Catppuccin (Frappé, Macchiato, Mocha and Latte), Tokyo Night (Night, Storm, Moon and Day), Rosé Pine (Main, Moon and Dawn), Midnight, Nord, Dracula, Gruvbox and Solarized.
 
 Appearance settings are kept in your browser, so each browser can have its own.
-
-## Next steps
-
-- Connect programmatically with the [API and WebSocket](/api/).
-- Prefer the terminal? Use the [CLI](/using/cli/).

@@ -1,0 +1,61 @@
+---
+title: Commands and services
+description: Manage and run saved commands, watch services and run their actions from the terminal.
+search:
+  keywords:
+    - system-bridge client command
+    - allowlist
+    - prefabs
+    - working-dir
+    - exit code
+    - services watch
+    - services act
+    - provider
+    - NDJSON
+---
+
+## Commands
+
+List your [saved commands](/features/commands), see the available prefabs or run a command by its ID:
+
+```bash
+system-bridge client command list
+system-bridge client command prefabs
+system-bridge client command run 9ef69bc3-62f8-4d86-952d-5f498bbddf0f
+```
+
+`run` waits for the command to finish, prints its output and returns its exit code so scripts can check it. Add `--json` to `list` or `prefabs` for JSON.
+
+To add a command, give it a name and put the program's full path and arguments after `--`, or choose a prefab. Use its ID to change or remove it:
+
+```bash
+system-bridge client command add --name "Restart audio" -- /usr/bin/systemctl --user restart pipewire
+system-bridge client command add --name "Lock" --prefab lock
+system-bridge client command update 9ef69bc3-62f8-4d86-952d-5f498bbddf0f --name "Restart sound"
+system-bridge client command remove 9ef69bc3-62f8-4d86-952d-5f498bbddf0f
+```
+
+`add` and `update` print the command with its ID. Add `--json` for the saved command as JSON. System Bridge checks the program and working directory as it does in the [web client](/features/commands#adding-a-command).
+
+With `update`, give only what changes. A program after `--` replaces the program and its arguments. Set `--working-dir` to the full path of the directory to run in, or an empty string to go back to the default.
+
+## Services
+
+List what the [services providers](/features/services) report, or watch for changes:
+
+```bash
+system-bridge client services list
+system-bridge client services watch
+```
+
+`list` prints a table with each item's provider, ID, label, health, whether it's busy and its summary. It then lists any providers that failed and the problems they reported. Add `--json` for the module's data on one line.
+
+`watch` prints the data as NDJSON each time it changes, like [`data watch`](/using/cli/data#watch-modules).
+
+To run one of an item's [actions](/features/services#running-actions), give the provider, item and action IDs in that order:
+
+```bash
+system-bridge client services act dot kopia-offsite start
+```
+
+`act` waits for the action to finish, prints its output and exits with `1` if it failed. Add `--json` for the result as JSON. If the action asks for confirmation, it won't run without a terminal. Use `--yes` to run it without asking.

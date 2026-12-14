@@ -1,0 +1,69 @@
+---
+title: The docs site
+description: Write a page, keep old links working and preview the site before it goes live.
+search:
+  keywords:
+    - Blume
+    - docs-kit
+    - Markdown
+    - MDX
+    - PageCards
+    - MovedSections
+    - redirects
+    - serve:docs
+    - Cloudflare Workers
+    - Alchemy
+---
+
+This site lives in `docs/`. It uses [Blume](https://github.com/haydenbleasel/blume) and Groundwork's [docs-kit](https://github.com/timmo001/groundwork/tree/main/packages/docs-kit). It's part of the root Bun workspace. Run `bun install` in `docs/` if you haven't already [installed the dependencies](/developing/building#prerequisites). Pin new dependencies to exact versions.
+
+## Preview a change
+
+For a foreground server, run `mise run docs:dev` from the repository root or `bun run dev` from `docs/`. Open the address Blume prints.
+
+For a background server on Linux, run `mise run serve:docs` from the repository root. With the [pitchfork proxy](/developing/building#background-with-pitchfork-linux) running, open `https://docs.system-bridge.localhost`. Otherwise use `http://127.0.0.1:7660` or the port shown by `mise run serve:docs:status`.
+
+Use `mise run serve:docs:logs` to follow the logs, `mise run serve:docs:restart` to restart the server and `mise run serve:docs:stop` to stop it.
+
+## Add a page
+
+1. Cover one topic per page. If another page already explains it, link there. Otherwise create a Markdown or MDX file under `docs/src/content/docs/`. Use lower-case names with hyphens. For example, `developing/mcp-server.mdx` becomes `/developing/mcp-server`.
+2. Set `title`, a one-sentence `description` and a `search.keywords` list in the frontmatter. Include search terms missing from the title, such as commands and event names.
+3. Start headings at `##` and keep them in order. Write in plain UK English. Give each code block a language and, where useful, a title such as `title="settings.json"`.
+4. Add the route to its tab's sidebar in `docs/blume.config.ts` and link it from the section's index. Keep sidebar groups flat. Use root-relative links without a trailing slash, such as `/api/websocket/media#media-control`. External links open in a new tab.
+
+Use `.mdx` for callouts such as `:::note` and for components. You can use `Tabs`, `Tab`, `Steps`, `Step` and `Badge` without imports. Icons take Lucide names such as `terminal`. Reserve `Card` and `CardGroup` for external links. On an index page, `PageCards` takes each linked page's title and description from its frontmatter:
+
+```mdx
+<PageCards paths={["/developing/building", "/developing/checks"]} />
+```
+
+## Move a page or section
+
+For a whole page, add a redirect from the old route in `docs/blume.config.ts`. When splitting a page, keep its old route as an index or a landing page hidden from the sidebar. Put `<MovedSections />` immediately after its frontmatter. Map each old heading ID to the new page or section in `docs/moved-sections.ts`. The build fails if the component can't find the old route in that file.
+
+Keep the heading text when you move it so the ID stays the same. Update links in the docs to point straight to the new address. The old links still need to work for people following them from released apps and READMEs.
+
+## Layout and images
+
+`docs/components.ts` sets up the home banner, the header search and GitHub link, and the site's MDX components. Import components there directly, as Blume reads the file without running it. `docs/theme.css` imports docs-kit's styles and the Bridge theme. Make shared layout and theme changes in Groundwork.
+
+Edit `.resources/system-bridge-logo.svg` in the repository root, then run `mise run generate:icons`. It updates the header and banner logos in `docs/public/` and the source for share cards in `docs/src/assets/logo.svg`. To rebuild just the brand images from that copy, run `bun run brand` in `docs/`.
+
+## Check the site
+
+| From the repository root | From `docs/` | What it checks |
+| --- | --- | --- |
+| `mise run docs:build` | `bun run build` | Builds the site into `dist/` and fails on content errors |
+| `mise run docs:validate` | `bun run validate` | Checks links and heading IDs |
+| `mise run docs:lint` | | Checks Markdown and runs Oxlint on TypeScript |
+
+Blume won't build in the same directory as a running dev server. Use `bun run build --isolated` in `docs/` while it's running. To preview a normal production build, run `bun run preview` there. Don't edit `.blume/`, `.blume-verify/` or `dist/` by hand.
+
+## Publishing
+
+The build also generates [Markdown copies and indexes for agents](/llms). The docs MCP server at `/mcp` needs a server, so `docs/alchemy.run.ts` defines a Cloudflare Worker called `system-bridge-docs` for `system-bridge.timmo.dev`.
+
+Run `mise run docs:plan` from the repository root to build the site and see what a deployment would change. The **Deploy docs** workflow runs `mise run docs:deploy` on pushes to `dev` that affect the site.
+
+The stack in `docs/stacks/github.ts` creates the Cloudflare token and stores the credentials in GitHub Actions secrets. Maintainers run `mise run docs:deploy:github` from the repository root to set this up and again to rotate the token.

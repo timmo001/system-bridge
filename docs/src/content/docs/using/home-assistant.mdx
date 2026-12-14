@@ -1,22 +1,34 @@
 ---
 title: Home Assistant
-description: Monitor and control System Bridge from Home Assistant.
+description: Connect your computer to Home Assistant, add the System Bridge dashboard or use its sections on another dashboard.
+search:
+  keywords:
+    - integration
+    - pairing code
+    - API token
+    - sensors
+    - media player
+    - notifications
+    - automations
+    - dashboard
+    - Marketplace
+    - Lovelace
+    - custom:system-bridge
+    - system-bridge-dashboard.js
 ---
 
-System Bridge integrates with [Home Assistant](https://www.home-assistant.io/integrations/system_bridge), so you can monitor and control your machine from your Home Assistant instance. The integration uses a local push connection and is maintained by the System Bridge author.
-
-:::tip
-The official [System Bridge integration documentation](https://www.home-assistant.io/integrations/system_bridge) is the most up-to-date reference for entities, actions, and setup. Use this page as a starting point and follow the official docs for the current details.
-:::
+The [System Bridge integration](https://www.home-assistant.io/integrations/system_bridge) lets you monitor and control your computer from Home Assistant. It uses a local push connection and is maintained by the System Bridge author.
 
 ## Prerequisites
 
-- A running System Bridge backend. See [Running](/running/).
-- The API token, until the integration moves to keys. Print it with [`system-bridge client token`](/using/cli/#token).
+- [Start System Bridge](/running) on the computer you want to control.
+- [Make a key](/keys#making-a-key) for Home Assistant or select **Make a pairing code** under **Settings > Devices** in the [web client](/using/web-client). The code or its copied link works once, for 5 minutes.
+
+If an older version of Home Assistant asks for the API token, print it with [`system-bridge client token`](/using/cli/keys#token).
 
 ## Adding the integration
 
-System Bridge can be auto-discovered by Home Assistant. When an instance is found, it appears under **Settings > Devices & services** as a discovered device, ready to set up.
+If Home Assistant discovers your computer, open **Settings > Devices & services** and set it up with the key or pairing code.
 
 To add it manually:
 
@@ -24,15 +36,15 @@ To add it manually:
 
 1. In Home Assistant, go to **Settings > Devices & services**, or use the button above.
 2. Select **Add Integration** and choose **System Bridge**.
-3. Enter the host and your token when prompted, then follow the on-screen steps.
+3. Enter the computer's hostname or IP address, port (`9170` by default) and key or pairing code.
 
 ## Features
 
-The integration exposes your system as sensors, a media player, and a set of actions, plus notifications and update tracking.
+See the [integration documentation](https://www.home-assistant.io/integrations/system_bridge) for the full list of entities, action parameters and examples.
 
 ### Sensors
 
-Sensors report system information such as battery, CPU speed, memory, load, displays, filesystems, GPU usage, processes, and version details. Many are enabled by default, with additional CPU and GPU sensors (temperatures, clock speeds, fan speed, and more) available to enable manually.
+Sensors report system information such as battery, CPU speed, memory, load, displays, filesystems, GPU usage, processes, and version details. Many are enabled by default, with additional CPU and GPU sensors (temperatures, clock speeds, fan speed, and more) available to enable manually. To use them in automations, see [Monitoring](/features/monitoring#in-home-assistant).
 
 ### Binary sensors
 
@@ -40,11 +52,11 @@ Binary sensors report on/off states such as whether the battery is charging, AC 
 
 ### Media player
 
-Control currently playing media on your device from Home Assistant. Media player support is currently limited to devices running System Bridge on Windows.
+See and control [what's playing](/features/media#controlling-playback) on a Linux or Windows computer.
 
 ### Media source
 
-Browse and play media from your system through the Home Assistant media browser and supported media players.
+Browse [shared media folders](/features/media#sharing-media-folders) in the Home Assistant media browser and play files on supported media players.
 
 ### Update
 
@@ -52,16 +64,18 @@ An update entity notifies you when a new version of System Bridge is available.
 
 ### Notifications
 
-Send rich notifications to your device, including a title, message, image, action buttons, and audio.
+Send a [desktop notification](/features/notifications) with a title, message, image, action buttons or sound. See [what each platform supports](/features/notifications#what-each-platform-supports).
 
 ### Actions
 
 Trigger actions on the machine running System Bridge:
 
 - Get a process by its ID, or get processes by name.
-- Open a path or a URL with the default application.
-- Send a keypress or type text.
-- Send a power command such as `sleep`, `lock`, `restart`, or `shutdown`.
+- [Open a path or URL](/features/remote-control#opening-a-url-or-file) with the default application.
+- [Send a keypress or type text](/features/remote-control#typing-and-pressing-keys).
+- Send a [power command](/features/power) such as `sleep`, `lock`, `restart` or `shutdown`.
+
+Home Assistant can also connect to System Bridge's [MCP server](/api/mcp/connecting#home-assistant), so a conversation agent can read data and control the computer.
 
 ## Dashboard
 
@@ -173,9 +187,3 @@ After that, edit the section to change it in the section editor. Choose the **Mo
 `hours_to_show` and `tile_feature` (`none`, `bar` or `trend`) set History and Percentage tiles in YAML.
 
 A section saved with one `section`, such as `section: gpu`, still works. The editor turns it into `module` and `sections` when you next change it, and `section: commands` becomes both command sections.
-
-## Next steps
-
-- See what each feature does in more detail: [monitoring](/features/monitoring/), [notifications](/features/notifications/), [media](/features/media/) and [remote control](/features/remote-control/).
-- Read the official [integration documentation](https://www.home-assistant.io/integrations/system_bridge) for entity names, action parameters, and examples.
-- Connect to System Bridge directly with the [API and WebSocket](/api/).

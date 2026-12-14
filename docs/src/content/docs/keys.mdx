@@ -1,0 +1,36 @@
+---
+title: Keys
+description: Give each app, device or script its own way to sign in and remove its access when you need to.
+search:
+  keywords:
+    - authentication
+    - pairing
+    - Settings > Devices
+    - system-bridge client key create
+    - system-bridge_client_
+    - owner-key
+    - API token
+    - revoke
+---
+
+A key lets a client sign in to System Bridge. Give each app, device or script its own key so you can see which clients connect and sign one out without affecting the others.
+
+Treat each key like a password. Anyone with it can [read data and control your computer](/privacy#what-a-client-with-a-key-can-do).
+
+## Making a key
+
+- **Android:** [pair the app](/using/android#pairing-a-computer) with your computer. It gets its own key automatically.
+- **Web client:** open **Settings > Devices** in the [web client](/using/web-client). Under **Keys**, enter a name you'll recognise and select **New key**.
+- **Terminal:** use [`system-bridge client key create`](/using/cli/keys#keys) on the computer running System Bridge. Keys are stored per user, so run the command as the user that runs the backend, including root for a [system service](/running/linux#system-service).
+
+If you make a key by hand, copy it straight away. The backend keeps only its hash in `keys.json`, so you can't look it up later. See [API authentication](/api#authentication) for what a key looks like and how to send it.
+
+To sign a client out, select **Remove** beside its name under **Settings > Devices**. You can also list and remove keys with the [CLI](/using/cli/keys#keys) or the [HTTP API](/api/keys).
+
+## The owner key
+
+The first time System Bridge starts, it makes an owner key for the local CLI. It writes the key to `owner-key` in the [settings directory](/running/configuration#file-locations), readable only by the user running the backend. If you lose the file or remove the key, [replace it with the CLI](/using/cli/keys#keys).
+
+## The old API token
+
+Older clients shared one API token. It still works until it's removed in a later release. A client that has the token can [exchange it for its own key](/api/keys#exchange-the-api-token) once, then use the key instead. If you need the token for an older client, [print it with the CLI](/using/cli/keys#token).

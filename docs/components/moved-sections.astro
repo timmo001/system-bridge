@@ -1,0 +1,23 @@
+---
+/**
+ * `<MovedSections />`: on a page that was split, sends a link to one of its
+ * moved sections, such as `/api/data#audio`, on to the section's new page.
+ * Only the anchors in `moved-sections.ts` move, so a section that stays on the
+ * page is never sent away.
+ */
+import movedSections from "../moved-sections.ts";
+
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const sections = Object.entries(movedSections).find(([page]) => page === path)?.[1];
+
+if (sections === undefined) throw new Error(`No moved sections for ${path}`);
+---
+
+<script is:inline data-astro-rerun define:vars={{ sections }}>
+  // Runs again on each client-side navigation to this page, through
+  // data-astro-rerun, rather than listening on the window, which the router
+  // keeps across pages that have other sections or none.
+  const to = sections[decodeURIComponent(location.hash.slice(1))];
+
+  if (to !== undefined) location.replace(to);
+</script>

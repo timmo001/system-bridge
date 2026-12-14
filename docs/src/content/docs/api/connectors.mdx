@@ -1,0 +1,109 @@
+---
+title: Connectors
+description: Use the TypeScript or Python connector to read module data and listen for updates.
+search:
+  keywords:
+    - TypeScript
+    - "@timmo001/effect-system-bridge"
+    - Effect
+    - SystemBridgeHttp
+    - SystemBridgeWebSocket
+    - npm
+    - JSR
+    - Python
+    - systembridgeconnector
+    - HTTPClient
+    - WebSocketClient
+    - PyPI
+    - Home Assistant
+---
+
+Both connectors use the [HTTP](/api/http) and [WebSocket](/api/websocket) APIs. [Make a key](/keys#making-a-key) for your client and set `SYSTEM_BRIDGE_KEY` to it for these examples. Both connectors call the key `token`.
+
+## TypeScript
+
+The [web client](/using/web-client) uses `@timmo001/effect-system-bridge`, available on [npm](https://www.npmjs.com/package/@timmo001/effect-system-bridge) and [JSR](https://jsr.io/@timmo001/effect-system-bridge). It checks module data against [Effect](https://effect.website) schemas generated from the backend's Go types.
+
+Install the connector with Effect v4. `effect` is a peer dependency, so choose a version in the package's `peerDependencies` range.
+
+```sh
+bun add @timmo001/effect-system-bridge effect
+```
+
+This example checks the backend's [health](/api/status#health) and reads the [CPU](/api/data/hardware#cpu) over HTTP. It then requests battery and memory data over the WebSocket and prints the next five CPU updates.
+
+```ts
+import { Effect, Layer, Redacted, Stream } from "effect";
+import {
+  SystemBridgeHttp,
+  SystemBridgeWebSocket,
+} from "@timmo001/effect-system-bridge";
+
+const key = process.env.SYSTEM_BRIDGE_KEY;
+if (!key) throw new Error("Set SYSTEM_BRIDGE_KEY");
+
+const options = { host: "localhost", port: 9170, token: Redacted.make(key) };
+
+const program = Effect.gen(function* () {
+  const http = yield* SystemBridgeHttp;
+  const ws = yield* SystemBridgeWebSocket;
+
+  const health = yield* http.health;
+  const cpu = yield* http.getModuleData("cpu");
+  const data = yield* ws.getData(["battery", "memory"]);
+  yield* Effect.log(health, cpu, data);
+
+  yield* ws.registerDataListener(["cpu"]);
+  yield* ws.updates.pipe(
+    Stream.take(5),
+    Stream.runForEach((update) => Effect.log(update.module, update.data)),
+  );
+});
+
+await program.pipe(
+  Effect.provide(
+    Layer.mergeAll(
+      SystemBridgeHttp.layerFetch(options),
+      SystemBridgeWebSocket.layerGlobal(options),
+    ),
+  ),
+  Effect.runPromise,
+);
+```
+
+`Redacted` keeps the key out of logs. `SystemBridgeHttp.layerFetch` uses the global `fetch` and `SystemBridgeWebSocket.layerGlobal` uses the global `WebSocket`. The socket closes when the layer's scope ends. To supply your own `HttpClient` or `WebSocketConstructor`, use the corresponding service's `layer` instead.
+
+Failures are tagged errors: `ConnectionError`, `AuthenticationError`, `BadRequestError`, `NotFoundError`, `RequestTimeoutError`, `DataMissingError` and `DecodeError`.
+
+## Python
+
+Install [systembridgeconnector from PyPI](https://pypi.org/project/systembridgeconnector/) with Python 3.14.2 or later:
+
+```sh
+python -m pip install systembridgeconnector
+```
+
+`HTTPClient.get_module_data()` returns the [module's data](/api/data) as a Python model, or a list of models for modules that return arrays. To print the current CPU usage:
+
+```python
+import asyncio
+import os
+
+from aiohttp import ClientSession
+from systembridgeconnector.http_client import HTTPClient
+from systembridgeconnector.models.modules import Module
+
+
+async def main():
+    async with ClientSession() as session:
+        client = HTTPClient("localhost", 9170, os.environ["SYSTEM_BRIDGE_KEY"], session)
+        cpu = await client.get_module_data(Module.CPU)
+        print(cpu.usage)
+
+
+asyncio.run(main())
+```
+
+The [Home Assistant integration](/using/home-assistant) uses `HTTPClient` to get [signed media URLs](/api/media-file-data#get-a-signed-url). It uses `WebSocketClient` to [listen for module updates](/api/websocket/data#registering-as-a-listener), keep entities up to date and send actions such as [media controls](/api/websocket/media#media-control).
+
+For the source, checks and release process, see [Developing the connectors](/developing/connectors).

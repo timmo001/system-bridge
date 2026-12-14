@@ -1,0 +1,132 @@
+---
+title: Settings
+description: Read and change backend settings, follow changes from other clients and set up Discord.
+search:
+  keywords:
+    - GET_SETTINGS
+    - SETTINGS_RESULT
+    - UPDATE_SETTINGS
+    - SETTINGS_UPDATED
+    - SETTINGS_CHANGED
+    - GET_DISCORD_SETUP
+    - DISCORD_SETUP
+    - UPDATE_DISCORD_SETUP
+    - DISCORD_SETUP_UPDATED
+    - commands.allowlist
+    - media.directories
+    - cameras.capture
+    - desktop.hyprlandCode
+    - desktop.windowTitles
+---
+
+Read and change backend settings over the [WebSocket](/api/websocket), or set up the Discord application System Bridge uses to sign in.
+
+## Settings
+
+### Get settings
+
+Send `GET_SETTINGS` with no data to get the current [settings](/api/websocket/settings#settings-keys). The response type is `SETTINGS_RESULT`.
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "GET_SETTINGS",
+    "data": {}
+}
+```
+
+### Update settings
+
+Send `UPDATE_SETTINGS` with the settings you want to change. The `SETTINGS_UPDATED` response contains the updated settings.
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "UPDATE_SETTINGS",
+    "data": {
+        "autostart": true,
+        "logLevel": "INFO"
+    }
+}
+```
+
+If you include `commands.allowlist`, `UPDATE_SETTINGS` replaces the whole list. Two clients saving at once can undo each other's changes. To change one command, use the [command events](/api/websocket/commands#add-change-or-remove-a-command).
+
+### Settings changes
+
+Whenever a client saves settings or changes a command, every connected client gets a `SETTINGS_CHANGED` message with the `id` `system`. Its `data` contains the new settings, so clients can show them without asking again.
+
+### Settings keys
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `autostart` | boolean | Start the backend automatically when you log in. |
+| `systemTray` | boolean | Show the [tray icon](/using/desktop). |
+| `logLevel` | string | One of `DEBUG`, `INFO`, `WARN`, `ERROR`. Defaults to `WARN`. |
+| `hotkeys` | array | List of `{ name, key }` hotkey bindings. |
+| `cameras.capture` | boolean | Allow [camera capture](/api/websocket/devices#camera-capture). Off by default. |
+| `commands.allowlist` | array | [Commands you can run](/api/websocket/commands#execute-command). Each entry is `{ id, name, command, workingDir, arguments, prefab }`. `prefab` is a [prefab](/api/websocket/commands#list-command-prefabs)'s ID, or empty. With a prefab and an empty `command`, the prefab's program runs. |
+| `desktop.windowTitles` | boolean | Include window titles in the [`desktop` module](/api/data/desktop#desktop). Off by default. |
+| `desktop.hyprlandCode` | boolean | Allow [commands, dispatches and Lua through Hyprland](/api/websocket/desktop#running-code). Off by default. |
+| `disks.allowedSecondaryMountPoints` | array | Secondary mount points to include in the [`disks` module](/api/data/hardware#disks). |
+| `media.directories` | array | Custom media directories as `{ name, path }`, exposed as [base directories](/api/websocket/files#files--directories). |
+| `theme` | string | The web client's own theme, as a Groundwork theme document's JSON text, so every client of this host gets it. Empty when there's none. |
+
+:::note
+The backend applies changes to `autostart` and `logLevel` straight away.
+:::
+
+## Discord setup
+
+See [Discord](/features/discord) for how to create the application. Once it's set up, the [`discord` module](/api/data/media#discord) reports the state of the desktop app.
+
+### Get the Discord setup
+
+Send `GET_DISCORD_SETUP` with no data to see how far you've got with setup. The response type is `DISCORD_SETUP`. System Bridge never sends back the client secret.
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "GET_DISCORD_SETUP",
+    "data": {}
+}
+```
+
+```json title="Response data"
+{
+    "configured": true,
+    "clientId": "123456789012345678",
+    "redirectUri": "http://localhost",
+    "running": true,
+    "connected": true,
+    "authenticated": false,
+    "error": ""
+}
+```
+
+| Key | Description |
+| --- | --- |
+| `configured` | Valid credentials are saved. |
+| `clientId` | The saved client ID, or empty. |
+| `redirectUri` | The redirect to add on the application's **OAuth2** page. |
+| `running` | The Discord desktop app can be reached. |
+| `connected` | System Bridge is connected to Discord. |
+| `authenticated` | You've approved System Bridge in Discord. |
+| `error` | Why the last attempt to connect or sign in failed, or empty. |
+
+### Update the Discord setup
+
+Send `UPDATE_DISCORD_SETUP` with the application's `clientId` and `clientSecret`. System Bridge saves them to [`discord.json`](/running/configuration#file-locations), readable only by your user, then connects to Discord straight away. Changing the application drops the saved Discord token, so Discord asks you to approve it again. The `DISCORD_SETUP_UPDATED` response contains the [setup details](/api/websocket/settings#get-the-discord-setup).
+
+```json title="Request"
+{
+    "id": "abc123",
+    "event": "UPDATE_DISCORD_SETUP",
+    "data": {
+        "clientId": "123456789012345678",
+        "clientSecret": "YOUR_CLIENT_SECRET"
+    }
+}
+```
+
+A client ID that isn't the long number from the **OAuth2** page, or a missing secret, returns an `ERROR` response with the `BAD_REQUEST` subtype.

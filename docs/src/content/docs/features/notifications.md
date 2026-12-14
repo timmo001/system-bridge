@@ -1,50 +1,62 @@
 ---
 title: Notifications
-description: Show desktop notifications on the machine running System Bridge from the web client, the terminal, Home Assistant or the API.
+description: Send a desktop notification and find out when someone clicks it, presses a button or dismisses it.
+search:
+  keywords:
+    - alert
+    - reminder
+    - sound
+    - urgency
+    - buttons
+    - NOTIFICATION_SENT
+    - NOTIFICATION_ACTION
+    - NOTIFICATION_CLOSED
+    - NOTIFICATION_DISMISS
+    - NOTIFICATION_PRESS
 ---
 
-System Bridge shows notifications through your desktop's own notifications, so they look and behave like any other app's. Use them for things like a backup finishing, a door opening, or a reminder to take a break.
+System Bridge uses your desktop's notification system, so messages look and behave like any other app's. Use them to tell you when a backup finishes, a door opens or it's time to take a break.
 
 ## Sending one
 
 ### In the web client
 
-1. Open the **System** page in the [web client](/using/web-client/) and scroll to **Notifications**.
+1. Open the **System** page in the [web client](/using/web-client) and scroll to **Notifications**.
 2. Enter a **Title** and **Message**.
 3. Optionally add:
    - **Icon**: the path to an image on that machine.
    - **Link**: a URL to open when the notification is clicked.
    - **Sound**: the path to a sound file on that machine.
    - **Urgency**: low, normal or critical. Critical notifications stay until they're dismissed. Linux only.
-   - **Buttons**: up to 3, each with an id and a label. Linux and Windows only.
+   - **Buttons**: up to 3, each with an ID and a label. Linux and Windows only.
 4. Select **Send**. **Clear** empties the form.
 
 ### From the terminal
 
-```bash
+```bash title="Terminal"
 system-bridge client notification --title "Backup finished" --message "All files were copied"
 ```
 
-The [CLI](/using/cli/#notification) also takes `--icon`, `--sound`, `--action-url` and `--action-path`.
+See the [CLI options](/using/cli/system#notification) to add an icon, play a sound or open a URL or path when clicked.
 
 ### From Home Assistant
 
-The integration can send notifications to your machine, so an automation can tell you when something happens at home. See [Home Assistant](/using/home-assistant/#notifications) and the [integration's documentation](https://www.home-assistant.io/integrations/system_bridge) for the action to use.
+Use the [Home Assistant integration](/using/home-assistant#notifications) to send a notification from an automation when something happens at home. See the [integration's documentation](https://www.home-assistant.io/integrations/system_bridge) for the action to use.
 
 ### From your own code or an agent
 
-- Send [`NOTIFICATION`](/api/websocket/control/#send-notification) over the WebSocket. It also takes a `duration` in milliseconds, an `actionPath` to open a file or folder when clicked, an `urgency`, and up to 3 `buttons`.
-- Agents can use the [MCP server](/api/mcp/)'s `system_bridge_send_notification` tool.
+- Send [`NOTIFICATION`](/api/websocket/notifications#send-notification) over the WebSocket. You can also set a duration in milliseconds and a file or folder to open when clicked.
+- Agents can use the [MCP notification tool](/api/mcp/system#system_bridge_send_notification).
 
 ## Following a notification
 
-Every connected client gets a [`NOTIFICATION_SENT`](/api/websocket/control/#notification-events) event when System Bridge sends a notification, with its `id`, title, message and buttons, whoever sent it. The events below carry the same `id`, so a notification can be followed from being sent to being clicked or closed, even one sent from Home Assistant, which gets no `id` back. The web client lists the recent ones this way, under **Notifications** on the **System** page.
+On **System**, look under **Notifications** for recent messages from any client. Every connected client gets a [`NOTIFICATION_SENT` event](/api/websocket/notifications#notification-events) with the ID, title, message and buttons. The same ID appears in later events, so you can follow a notification even when Home Assistant sent it and didn't get an ID back.
 
 ## Buttons, clicks and dismissing
 
-On Linux and Windows, a notification can have up to 3 buttons, such as **Snooze** and **Done**. When one is pressed, or the notification itself is clicked, every connected client gets a [`NOTIFICATION_ACTION`](/api/websocket/control/#notification-events) event with the notification's `id` and which button it was. So an automation can react to the answer. On Linux, a `NOTIFICATION_CLOSED` event follows when it closes, saying whether it expired or was dismissed. Windows sends no event when a notification closes.
+On Linux and Windows, add buttons such as **Snooze** and **Done**. When someone presses one or clicks the notification itself, every connected client gets a [`NOTIFICATION_ACTION` event](/api/websocket/notifications#notification-events) with the notification ID and the action, so an automation can react to the answer.
 
-Clients can also close a notification they sent with [`NOTIFICATION_DISMISS`](/api/websocket/control/#dismiss-notification), such as once the door it was about has closed again.
+On Linux, a client can [press a button remotely](/api/websocket/notifications#press-a-notification-button) or [dismiss a notification](/api/websocket/notifications#dismiss-notification) sent through System Bridge, for example once the door it was about has closed again. `NOTIFICATION_CLOSED` tells clients whether it expired or was dismissed. Windows sends no event when a notification closes.
 
 Set `urgency` to `critical` for a notification that stays until it's dismissed, or `low` for one that matters less. How each looks is up to your notification daemon.
 

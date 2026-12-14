@@ -1,49 +1,34 @@
 ---
-title: HTTP API
-description: The System Bridge HTTP API for simple request/response reads, and when to use the WebSocket API instead.
+title: HTTP
+description: Check the backend, read data, send an event or manage clients with individual requests.
+search:
+  keywords:
+    - REST
+    - endpoints
+    - GET
+    - POST
+    - DELETE
+    - /api/quit
+    - shutdown
 ---
 
-The HTTP API handles simple request/response reads: confirming the backend is running and fetching a module's current data. For everything else, use the [WebSocket API](/api/websocket/), which is the primary interface and covers most operations: live data, input, media and power control, notifications, settings, and commands.
-
-:::note
-Most endpoints need a key. See [Authentication](/api/#authentication).
-:::
+Use HTTP for one-off requests, such as checking a reading or [stopping the local backend](/api/http#quit). For live updates and control, use the [WebSocket API](/api/websocket). Agents can connect to the [MCP server](/api/mcp/connecting) over HTTP too.
 
 ## Base URL
 
-By default the backend listens on port `9170`, so the base URL is:
-
-```text
-http://{host}:9170
-```
-
-Replace `{host}` with the hostname or IP address of the machine running System Bridge. The port can be changed with the `SYSTEM_BRIDGE_PORT` environment variable.
+Add the request path to the [backend's base URL](/api#base-url). Most endpoints need a [key in the request header](/api#authentication).
 
 ## Endpoints
 
-<CardGroup cols={3}>
-  <Card title="Status and health" href="/api/status" icon="heart-pulse">
-    Confirm the backend is running. No key required.
-  </Card>
-  <Card title="Data" href="/api/data" icon="database">
-    Fetch a module's current data on demand.
-  </Card>
-  <Card title="Media file data" href="/api/media-file-data" icon="file-down">
-    Download a media file by base directory and path.
-  </Card>
-  <Card title="Events" href="/api/event" icon="send">
-    Send one WebSocket event, such as locking the computer.
-  </Card>
-  <Card title="Keys" href="/api/keys" icon="key-round">
-    List, make and remove keys, and trade the API token for one.
-  </Card>
-  <Card title="Pairing" href="/api/pairing" icon="qr-code">
-    Give a phone its own key through a one-time code.
-  </Card>
-  <Card title="Push" href="/api/push" icon="bell-ring">
-    Subscribe a phone or browser to pushes.
-  </Card>
-  <Card title="Releases" href="/api/releases" icon="sparkles">
-    Get the newest releases and their notes.
-  </Card>
-</CardGroup>
+<PageCards paths={["/api/status", "/api/data", "/api/media-file-data", "/api/event", "/api/keys", "/api/pairing", "/api/push", "/api/releases"]} />
+
+## Quit
+
+The [CLI's quit command](/using/cli/app#quit) asks the backend to shut down cleanly. This endpoint only accepts requests over the loopback interface on the computer running System Bridge.
+
+```http
+POST /api/quit
+Authorization: Bearer {key}
+```
+
+The backend replies with `204 No Content` before it stops. A request from another computer gets `403 Forbidden`, and a local request with a missing or invalid key gets `401 Unauthorized`.

@@ -1,0 +1,93 @@
+---
+title: Desktop, Hyprland and Omarchy
+description: Manage windows, workspaces and keyboard layouts, run Hyprland dispatchers and open Omarchy menus and panels.
+search:
+  keywords:
+    - system-bridge client desktop
+    - fullscreen
+    - maximised
+    - workspace
+    - keyboard layout
+    - dispatcher
+    - shortcut
+    - submap
+    - cursor
+    - hyprlandCode
+    - Lua
+    - panel
+---
+
+## Desktop
+
+Use the window and workspace IDs from the [desktop module](/api/data/desktop#desktop) to focus, close or change a window or switch workspaces. Use `layout` to switch the keyboard layout:
+
+```bash
+system-bridge client desktop focus 0x555dbf21c9e0
+system-bridge client desktop close 0x555dbf21c9e0
+system-bridge client desktop state 0x555dbf21c9e0 --fullscreen --maximised=false
+system-bridge client desktop workspace 2
+system-bridge client desktop layout us
+```
+
+`state` takes `--fullscreen`, `--maximised` and `--minimised`. Add `=false` to turn each one off. See [Desktop](/features/desktop) for the actions each desktop supports.
+
+## Hyprland
+
+On [Hyprland](/features/desktop#hyprland), float or pin a window, place and resize it, end its app or move it to another workspace:
+
+```bash
+system-bridge client hyprland set 0x555dbf21c9e0 --floating --pinned
+system-bridge client hyprland set 0x555dbf21c9e0 --floating --x 100 --y 100 --width 800 --height 600
+system-bridge client hyprland kill 0x555dbf21c9e0
+system-bridge client hyprland move 0x555dbf21c9e0 2
+```
+
+Turn off `--floating` or `--pinned` with `=false`. Give `--x` and `--y` together for the position and `--width` and `--height` together for the size, in pixels. `kill` ends the app without asking it to close.
+
+Run a [dispatcher](/api/websocket/desktop#dispatchers) on the focused window, trigger a global shortcut, rename a workspace, move it to another display or switch the submap:
+
+```bash
+system-bridge client hyprland dispatch swap_window right
+system-bridge client hyprland shortcut omarchy:panel.omarchy.clock
+system-bridge client hyprland workspace rename 2 Music
+system-bridge client hyprland workspace move 2 HDMI-A-1
+system-bridge client hyprland submap resize
+```
+
+`move_focus` and `swap_window` take `down`, `left`, `right` or `up`. Add `--window` with a window ID to focus it before running the dispatcher. Look up shortcut names in `hyprland.global_shortcuts` in the [desktop module](/api/data/desktop#desktop). Run `submap` without a name to go back to the default.
+
+Run `workspace rename` with only the workspace ID to restore its default name.
+
+Read or set a config option, read or move the cursor, print the end of the log, send a custom event or reload the config:
+
+```bash
+system-bridge client hyprland option general.col.active_border
+system-bridge client hyprland option animations.enabled false
+system-bridge client hyprland cursor
+system-bridge client hyprland cursor 960 540
+system-bridge client hyprland log
+system-bridge client hyprland event dock
+system-bridge client hyprland reload
+```
+
+`option` prints the named option, such as `general.gaps_in` or `general:layout`. Give it a [value](/api/websocket/desktop#options) to set the option until the config reloads. `cursor` prints the pointer's position, or moves it to the x and y coordinates you give, in pixels across all displays.
+
+With [`desktop.hyprlandCode`](/api/websocket/desktop#running-code) on, run a command, a dispatch written in Lua or a line of Lua:
+
+```bash
+system-bridge client hyprland exec kitty
+system-bridge client hyprland raw 'hl.dsp.focus({ workspace = "2" })'
+system-bridge client hyprland eval 'hl.notification.create({ text = "Hi" })'
+```
+
+## Omarchy
+
+While the [Omarchy shell](/features/desktop#omarchy) runs, use `open`, `close` or `toggle` on its menu or a panel:
+
+```bash
+system-bridge client omarchy menu open capture
+system-bridge client omarchy menu close
+system-bridge client omarchy panel toggle omarchy.audio
+```
+
+Look up menu and panel IDs in `omarchy` in the [desktop module](/api/data/desktop#desktop). You can also open a menu by its alias. Closing the menu needs no ID.

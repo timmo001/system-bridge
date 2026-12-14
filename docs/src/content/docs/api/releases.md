@@ -1,11 +1,17 @@
 ---
 title: Releases
-description: Get the newest System Bridge releases and their notes, marked against the computer's version.
+description: Compare recent stable releases with the installed version and read their release notes.
+search:
+  keywords:
+    - GET /api/releases
+    - What's new
+    - changelog
+    - updates
+    - installed
+    - version
 ---
 
-Get the newest stable System Bridge releases, with their release notes, marked against the version the computer runs. The web client's [What's new](/using/web-client#whats-new) page uses it.
-
-Needs a [key](/api/#authentication), as `Authorization: Bearer`.
+The web client's [What's new](/using/web-client#whats-new) page uses this endpoint to show which releases are newer than the installed version. It needs a [client key](/api#authentication).
 
 ## Request
 
@@ -36,7 +42,7 @@ Authorization: Bearer {key}
 
 | Field | Description |
 | --- | --- |
-| `version` | The version the computer runs, as the `system` module reports it. |
+| `version` | The version the computer runs, as the [`system` module](/api/data/system#system) reports it. |
 | `releases` | Up to the 10 newest stable releases, newest first. Drafts and prereleases are left out. |
 | `releases[].notes` | The release notes, in Markdown. |
 | `releases[].newer` | Whether the release is newer than the computer's version. A development build counts the release it was built after as not newer. |

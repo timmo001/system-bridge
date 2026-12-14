@@ -1,25 +1,51 @@
 ---
 title: Push
-description: Subscribe a phone or browser to Web Push from System Bridge, and choose which pushes it gets.
+description: Subscribe a phone or browser to Web Push and choose which notifications it gets.
+search:
+  keywords:
+    - VAPID
+    - UnifiedPush
+    - /api/push/subscriptions
+    - /api/push/preferences
+    - notifications
+    - activity
+    - Live Update
+    - updates
 ---
 
-System Bridge pushes to phones and browsers while their app is closed, with Web Push and VAPID. The Android app subscribes through UnifiedPush, and the web client, installed as an app, through the browser's push service. Both use the same routes.
+System Bridge sends notifications even when the app is closed, using Web Push and VAPID. The [Android app](/using/android) subscribes through UnifiedPush. The [web client installed as an app](/using/web-client#installing-it-as-an-app) uses the browser's push service. Both use the same routes.
 
-Every route needs a [key](/api/#authentication), as `Authorization: Bearer`.
+Every route needs a [client key in the request header](/api#authentication).
 
 ## What gets pushed
 
 | Kind | When |
 | --- | --- |
-| `notifications` | System Bridge shows a notification, such as one sent with [`NOTIFICATION`](/api/websocket/control#send-notification). |
+| `notifications` | System Bridge shows a notification, such as one sent with [`NOTIFICATION`](/api/websocket/notifications#send-notification). |
 | `updates` | A new System Bridge release is out. Checked every 6 hours, and pushed once for each release. Development builds never push this. |
-| `activity` | A [services](/features/services/) item is busy, such as a backup running, until it's done. |
+| `activity` | A [service](/features/services) is busy, such as a backup running, until it's done. |
 
-Each push carries its `kind`, which the Android app files it under. A notification's push also carries its `notification` id and its buttons as `actions`, each with an `id` and `label`, which the Android app shows and presses with [`NOTIFICATION_PRESS`](/api/websocket/control#press-a-notification-button). When the notification is closed on the computer, by hand or with [`NOTIFICATION_DISMISS`](/api/websocket/control#dismiss-notification), but not when it times out, Android clients are sent `{ "dismiss": "notification-47" }`, with no title, to clear it.
+Each push carries its `kind`, which the Android app files it under. A new subscription gets `updates` and `activity`. Turn on `notifications` in the [preferences](/api/push#choose-what-a-client-gets). Each push's `link` opens a page of the web client at the address the subscription was made from.
 
-An `activity` push is ongoing work, as Groundwork's push contract has it: `ongoing` carries an `id` (`service:` then the provider and item), a `status` (the item's summary, or `Running`), `started` (when it started, in Unix milliseconds, from the provider's busy list, or when System Bridge first saw it busy) and, when the item reports one, a `progress` of `{ "value": 40, "max": 100 }`. Phones show `started` as a timer counting up. Each push with the same `id` updates one notification, shown as a Live Update on Android 16. The last has `done: true` and a status of `Finished`, or `Failed` when the item's health is. A busy item is pushed again when its status changes or its progress moves 5 points, at most every 15 seconds.
+### Notification buttons and dismissal
 
-A new subscription gets `updates` and `activity`; turn on `notifications` with the [preferences](#choose-what-a-client-gets). Each push's `link` opens a page of the web client, on the address the subscription was made from.
+A notification push also carries its `notification` ID and its buttons as `actions`, each with an `id` and `label`. The Android app shows the buttons and sends [`NOTIFICATION_PRESS`](/api/websocket/notifications#press-a-notification-button) when you press one.
+
+When someone closes the notification on the computer, by hand or with [`NOTIFICATION_DISMISS`](/api/websocket/notifications#dismiss-notification), System Bridge sends Android clients `{ "dismiss": "notification-47" }` with no title to clear it. It doesn't send this when the notification times out.
+
+### Activity updates
+
+An `activity` push uses Groundwork's `ongoing` object:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | `service:` followed by the provider and item. Pushes with the same `id` update one notification, shown as a Live Update on Android 16. |
+| `status` | The item's summary, or `Running`. |
+| `started` | Start time in Unix milliseconds, from the provider's busy list or when System Bridge first saw it busy. Phones show a timer counting up from this time. |
+| `progress` | Progress such as `{ "value": 40, "max": 100 }`, when the item reports it. |
+| `done` | `true` on the last push. Its status is `Finished`, or `Failed` if the item's health is `failed`. |
+
+System Bridge sends another push when the status changes or progress moves 5 points, at most once every 15 seconds.
 
 ## Get the VAPID key
 
@@ -31,7 +57,7 @@ GET /api/push/vapid-key
 { "publicKey": "BNc…" }
 ```
 
-Pass `publicKey` as `applicationServerKey` to `pushManager.subscribe`. System Bridge makes the key pair the first time it starts, and keeps it with the subscriptions in `push.json` in its [config directory](/running#file-locations).
+Pass `publicKey` as `applicationServerKey` to `pushManager.subscribe`. System Bridge makes the key pair the first time it starts and keeps it with the subscriptions in `push.json` in its [config directory](/running/configuration#file-locations).
 
 ## Subscribe
 
@@ -57,7 +83,7 @@ Content-Type: application/json
 { "endpoint": "https://push.example.com/…" }
 ```
 
-To remove another client, such as one in the [list](#list-subscriptions), which never shows endpoints, send `{ "clientId": "4c1f…" }` instead.
+To remove another client, use its ID from the [subscription list](/api/push#list-subscriptions). Send `{ "clientId": "4c1f…" }` instead.
 
 Answers `204`. A subscription whose push service answers `404` or `410` is dropped too.
 
