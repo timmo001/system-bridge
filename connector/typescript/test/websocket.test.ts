@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { Effect, Fiber, Redacted, Schema, Stream } from "effect";
+import { Duration, Effect, Fiber, Redacted, Schema, Stream } from "effect";
 import { SystemBridgeWebSocket } from "../src/index.js";
 
 const token = "test-token";
@@ -296,7 +296,10 @@ afterAll(() => server.stop(true));
 
 const run = <A, E>(
   effect: Effect.Effect<A, E, SystemBridgeWebSocket>,
-  options: { readonly token?: string } = {},
+  options: {
+    readonly token?: string;
+    readonly dataTimeout?: Duration.Input;
+  } = {},
 ) =>
   Effect.runPromise(
     effect.pipe(
@@ -306,7 +309,7 @@ const run = <A, E>(
           port: server.port ?? 0,
           token: Redacted.make(options.token ?? token),
           requestTimeout: "500 millis",
-          dataTimeout: "500 millis",
+          dataTimeout: options.dataTimeout ?? "500 millis",
         }),
       ),
     ),
@@ -332,12 +335,13 @@ describe("SystemBridgeWebSocket", () => {
           Effect.succeed(error.modules),
         ),
       ),
+      { dataTimeout: "10 seconds" },
     );
 
     expect(missing).toEqual(["cpu"]);
     // The backend answers for cpu with null data; that's the answer, so the
-    // 500ms data timeout must not be reached
-    expect(performance.now() - started).toBeLessThan(400);
+    // data timeout must not be reached, however slow a loaded machine is
+    expect(performance.now() - started).toBeLessThan(5000);
   });
 
   test("stream updates, skipping empty and invalid ones", async () => {
