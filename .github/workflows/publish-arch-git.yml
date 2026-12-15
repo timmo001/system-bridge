@@ -36,7 +36,7 @@ jobs:
   publish:
     name: Publish Arch package (system-bridge-git)
     # yamllint disable-line rule:line-length
-    uses: timmo001/workflows/.github/workflows/build-arch-package.yml@deb696ee7ba2edec222c4451b030865364c02376 # 20261213.0
+    uses: timmo001/workflows/.github/workflows/build-arch-package.yml@ec83ce0c29daba5e0b7beac14cf27ec2f2b814ec # 20261215.0
     with:
       package-name: system-bridge-git
       pkgbuild-path: .scripts/linux/PKGBUILD.dev
