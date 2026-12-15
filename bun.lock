@@ -11,10 +11,10 @@
     "client/android/page": {
       "name": "@system-bridge/android-page",
       "dependencies": {
-        "@timmo001/groundwork-mobile": "0.71.0",
-        "@timmo001/groundwork-pwa": "0.71.0",
-        "@timmo001/groundwork-tokens": "0.71.0",
-        "@timmo001/groundwork-ui": "0.71.0",
+        "@timmo001/groundwork-mobile": "0.72.0",
+        "@timmo001/groundwork-pwa": "0.72.0",
+        "@timmo001/groundwork-tokens": "0.72.0",
+        "@timmo001/groundwork-ui": "0.72.0",
         "effect": "4.2.1",
       },
       "devDependencies": {
@@ -55,11 +55,11 @@
         "@mdi/js": "7.4.47",
         "@tanstack/charts": "1.5.0",
         "@timmo001/effect-system-bridge": "workspace:*",
-        "@timmo001/groundwork-auth": "0.71.0",
-        "@timmo001/groundwork-mobile": "0.71.0",
-        "@timmo001/groundwork-pwa": "0.71.0",
-        "@timmo001/groundwork-tokens": "0.71.0",
-        "@timmo001/groundwork-ui": "0.71.0",
+        "@timmo001/groundwork-auth": "0.72.0",
+        "@timmo001/groundwork-mobile": "0.72.0",
+        "@timmo001/groundwork-pwa": "0.72.0",
+        "@timmo001/groundwork-tokens": "0.72.0",
+        "@timmo001/groundwork-ui": "0.72.0",
         "effect": "4.2.1",
         "lit": "^3.3.2",
       },
@@ -106,7 +106,7 @@
         "@astrojs/cloudflare": "14.4.11",
         "@fontsource-variable/inter": "5.3.2",
         "@fontsource-variable/jetbrains-mono": "5.3.1",
-        "@timmo001/docs-kit": "0.71.0",
+        "@timmo001/docs-kit": "0.72.0",
         "blume": "2.3.0",
         "sharp": "0.35.6",
       },
@@ -982,21 +982,21 @@
 
     "@tanstack/table-core": ["@tanstack/table-core@9.3.1", "", { "dependencies": { "@tanstack/store": "^0.11.2" } }, "sha512-zQvlxSNi2qGM3L4jh85Z6hqMfdIR5qOfD9KHOU32nuKFJGN0RlJ7UvV1lsPb1fPVhpFYI0VP3jJGxLdLDpTKjQ=="],
 
-    "@tanstack/virtual-core": ["@tanstack/virtual-core@3.20.0", "", {}, "sha512-rCoZM0eKlBOwhpZu9Ai/RRyGV4E8z4IrPRYB4wikodOAm70Ty322FEILocX/ZFC8x4AwUBbD7nC4DSDO0gZ93A=="],
+    "@tanstack/virtual-core": ["@tanstack/virtual-core@3.21.0", "", {}, "sha512-O0MrvjOIoDo3tyRhYiMlIb0h1eOlHvpf6olbS61ZsXUOJXNrujJ+1/1psQa53nDPubfohlpvZ3disn4KyR7Wjg=="],
 
-    "@timmo001/docs-kit": ["@timmo001/docs-kit@0.71.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.71.0", "@timmo001/groundwork-ui": "0.71.0", "sharp": "0.35.6" }, "peerDependencies": { "blume": "^2.2.6" } }, "sha512-IQV5MSRtLKHwYV9iwMqqA+Q2Eam+/97XocPoOXNFVM57mWQrPSZo9S09g/l7MbkN6Z4G6h9ONIeWNNgIwT2hcA=="],
+    "@timmo001/docs-kit": ["@timmo001/docs-kit@0.72.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.72.0", "@timmo001/groundwork-ui": "0.72.0", "sharp": "0.35.6" }, "peerDependencies": { "blume": "^2.2.6" } }, "sha512-j0j3cVf4q/nmumqPX2jZ6v/IJ2H6yu+ATmjdZs3Ij44js/P6InC2ze7ec9zela4xJfWn+Qbpu/X/McE0fmKXRw=="],
 
     "@timmo001/effect-system-bridge": ["@timmo001/effect-system-bridge@workspace:connector/typescript"],
 
-    "@timmo001/groundwork-auth": ["@timmo001/groundwork-auth@0.71.0", "", { "dependencies": { "effect": "4.2.1" } }, "sha512-AdSfc4WJJpbbX1lqPAUT8nqLBn49XiROhayc7KaW3WsOBdx5nyLtEWbzbNBh/LFP/j3yScTv/VYc+g0nM5mcbA=="],
+    "@timmo001/groundwork-auth": ["@timmo001/groundwork-auth@0.72.0", "", { "dependencies": { "effect": "4.2.1" } }, "sha512-5BVorWkTz2gJqz+wNUHsmJW51BcftWsLIrzPybzD4jkLqeA6PaPtpfXYdRIg0i8OuoVJJHhxvK1U/64Q85linw=="],
 
-    "@timmo001/groundwork-mobile": ["@timmo001/groundwork-mobile@0.71.0", "", { "dependencies": { "@timmo001/groundwork-pwa": "0.71.0", "@timmo001/groundwork-tokens": "0.71.0", "effect": "4.2.1" } }, "sha512-nRwDNdQjNBk3/5qWa7ryqtPKHEqtwq8Hsc4ddKSLOzRfbqDqHwW6GvHYnoo3CbF8z9z1jAA09h2YPp9xR3+CdQ=="],
+    "@timmo001/groundwork-mobile": ["@timmo001/groundwork-mobile@0.72.0", "", { "dependencies": { "@timmo001/groundwork-pwa": "0.72.0", "@timmo001/groundwork-tokens": "0.72.0", "effect": "4.2.1" } }, "sha512-d7eyex5QZwmqQBD+jULluiu+XK5tvJT30aXOcGQYSZL3soSLzFoi9ovaKownuSgUrbwgKVKyBlW9GczCFsJYxQ=="],
 
-    "@timmo001/groundwork-pwa": ["@timmo001/groundwork-pwa@0.71.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.71.0", "effect": "4.2.1", "sharp": "0.35.6" }, "peerDependencies": { "vite": "^8.0.0" }, "optionalPeers": ["vite"] }, "sha512-RCbneMtomccIkfZEwhMHA4QimC1wY7gqqYvrAlkPUiExMnKahnLidp83e/i+M8xNvuaOXb/ZT5aQzG3ZL17wkA=="],
+    "@timmo001/groundwork-pwa": ["@timmo001/groundwork-pwa@0.72.0", "", { "dependencies": { "@timmo001/groundwork-tokens": "0.72.0", "effect": "4.2.1", "sharp": "0.35.6" }, "peerDependencies": { "vite": "^8.0.0" }, "optionalPeers": ["vite"] }, "sha512-OyVc8lZykGRiJJiLzpNYlcoHxjxMimgiG2AC1r8xeku5Nd9hCaElk1s/HfBQPbDoNHfv523WX/sgbxEg8qAopw=="],
 
-    "@timmo001/groundwork-tokens": ["@timmo001/groundwork-tokens@0.71.0", "", { "dependencies": { "@effect/platform-node": "4.2.1", "@types/culori": "4.0.1", "culori": "4.0.2", "effect": "4.2.1" }, "bin": { "groundwork-tokens": "src/bin.ts" } }, "sha512-rlraGNvvxJYYbmRt2cp6dh1Qmx+bfkp/Y9Vdpf6xpB6mwpJB+HWEe38rZWRfd+aWqomsmMNGDIOCwtwlekL9gQ=="],
+    "@timmo001/groundwork-tokens": ["@timmo001/groundwork-tokens@0.72.0", "", { "dependencies": { "@effect/platform-node": "4.2.1", "@types/culori": "4.0.1", "culori": "4.0.2", "effect": "4.2.1" }, "bin": { "groundwork-tokens": "src/bin.ts" } }, "sha512-CmUZv4qPvbQw1zn7rYq18kcswg7UABS+QdI9tLMpd5Wf9rKMakxHJJgwtM33JX0mLm6BrKeRzSRuKOXSW/4hPQ=="],
 
-    "@timmo001/groundwork-ui": ["@timmo001/groundwork-ui@0.71.0", "", { "dependencies": { "@codemirror/lang-json": "6.0.2", "@codemirror/search": "6.7.3", "@tanstack/table-core": "9.3.1", "@tanstack/virtual-core": "3.20.0", "micromark": "4.0.3", "micromark-extension-gfm": "3.0.0", "uqr": "0.1.3" }, "peerDependencies": { "@codemirror/language": "^6.13.1", "@codemirror/state": "^6.7.6", "@codemirror/view": "^6.44.3", "@lezer/highlight": "^1.2.5", "mermaid": "^12.4.1" }, "optionalPeers": ["mermaid"] }, "sha512-+IXB1Qc+eKAJtF4526A6ikfovtaw1HBFZOgEcSXHp347oqlFdXRc7QCy273akz2bh0TEowEs7fi5r6Zn0aU2Ig=="],
+    "@timmo001/groundwork-ui": ["@timmo001/groundwork-ui@0.72.0", "", { "dependencies": { "@codemirror/lang-json": "6.0.2", "@codemirror/search": "6.7.3", "@tanstack/table-core": "9.3.1", "@tanstack/virtual-core": "3.21.0", "micromark": "4.0.3", "micromark-extension-gfm": "3.0.0", "uqr": "0.1.3" }, "peerDependencies": { "@codemirror/language": "^6.13.1", "@codemirror/state": "^6.7.6", "@codemirror/view": "^6.44.3", "@lezer/highlight": "^1.2.5", "mermaid": "^12.4.1" }, "optionalPeers": ["mermaid"] }, "sha512-UPOXG+pI0qP12xd7L/5SSMwGccAEbBjIFkPBj714rdFC5/jII1rFfQg5jffX6QP+YnLtF/VLAc6Dyj2mKMRvxw=="],
 
     "@timmo001/oxlint-rules": ["@timmo001/oxlint-rules@0.7.1", "", { "peerDependencies": { "@oxlint/plugins": "^1.91.0", "oxlint": "^1.91.0" }, "bin": { "oxlint-rules": "dist/cli.js" } }, "sha512-d4ZmZ03tWs4l0AKhrDWOaKayLC56HH0EtmhFb2GGMD1kOxN7Nkzo3p1wSNJFpJ06O9rj8TF7VJThYdpmTprxLg=="],
 
