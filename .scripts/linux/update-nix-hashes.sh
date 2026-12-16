@@ -48,8 +48,23 @@ prune_superseded() {
     echo "Couldn't remove every superseded dependency build" >&2
 }
 
+# The dependency builds' names stay the same across commits, so their store
+# path only changes with their hash. Nix takes one already in the store as
+# built even when the lock files now fetch something else, so rebuild those to
+# check their hash.
+build_targets() {
+  local target
+  for target in "${targets[@]}"; do
+    if nix_cmd path-info "$target" >/dev/null 2>&1; then
+      nix_cmd build "$target" --no-link --rebuild -L || return
+    else
+      nix_cmd build "$target" --no-link -L || return
+    fi
+  done
+}
+
 for _ in 1 2 3; do
-  if output=$(nix_cmd build "${targets[@]}" --no-link -L 2>&1); then
+  if output=$(build_targets 2>&1); then
     echo "The Nix dependency hashes are current"
     prune_superseded
     exit 0
