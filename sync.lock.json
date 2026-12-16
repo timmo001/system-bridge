@@ -52,8 +52,8 @@
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/Notifications.kt": {
       "item": "android-shell",
-      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
-      "hash": "4be58a436ac90e581247d8de2a32e2b8d61379530f63d48211209780f49b0981"
+      "sha": "f0a45200f66a8cc980fffc45902763e4253aebd8",
+      "hash": "f104dc1f0a6141ec72db29fcb81fa72ee7be4e54a7902d01821a6a36f98a6e5a"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/Push.kt": {
       "item": "android-shell",

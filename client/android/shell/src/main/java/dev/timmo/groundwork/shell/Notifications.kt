@@ -77,13 +77,22 @@ class Notifications(private val context: Context, private val config: ShellConfi
    * Shows a push's `PushPayload`: its ongoing work when it has some,
    * otherwise a notification. False when it isn't a payload or can't show.
    * `service` is the base URL the push came from, which a relative `image`
-   * resolves against; it falls back to `config.url`.
+   * resolves against; it falls back to `config.url`. A `PushClose` takes
+   * back the notifications with its tags instead.
    *
    * A notification with an `image` shows at once, then gains the picture
    * once it's fetched, with the WebView's cookies and the subscription's
    * headers so it can sit behind the service's sign-in.
    */
   fun showPush(payload: JSONObject, service: String? = null): Boolean {
+    payload.optJSONArray("close")?.let { tags ->
+      val manager = context.getSystemService(NotificationManager::class.java)
+
+      for (index in 0 until tags.length()) tags.optString(index).ifEmpty { null }?.let { manager.cancel(it, 0) }
+
+      return true
+    }
+
     val ongoing = payload.optJSONObject("ongoing")
 
     if (ongoing != null && ongoing.optBoolean("cancel", false)) {
