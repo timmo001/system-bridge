@@ -34,6 +34,7 @@ data class ShellConfig(
   val media: Boolean = true,
   val files: Boolean = true,
   val androidTheme: Boolean = true,
+  val systemBars: Boolean = true,
   val devTools: Boolean = true,
   val labels: ShellLabels = ShellLabels(),
 ) {
@@ -71,6 +72,7 @@ data class ShellConfig(
         media = flag("media", defaults.media),
         files = flag("files", defaults.files),
         androidTheme = flag("androidTheme", defaults.androidTheme),
+        systemBars = flag("systemBars", defaults.systemBars),
         devTools = flag("devTools", defaults.devTools),
         labels =
           ShellLabels(

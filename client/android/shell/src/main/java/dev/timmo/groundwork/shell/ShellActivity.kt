@@ -32,6 +32,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.webkit.WebSettingsCompat
@@ -200,6 +201,10 @@ open class ShellActivity : ComponentActivity() {
       reply.ok(notifications.show(request.paramsObject))
     }
     bridge.handle("androidTheme") { _, reply -> reply.ok(currentTheme()) }
+    bridge.handle("systemBars") { request, reply ->
+      if (config.systemBars) setSystemBars(request.paramsObject.getString("scheme") == "light")
+      reply.ok(config.systemBars)
+    }
     bridge.handle("localNetwork") { _, reply -> withLocalNetwork { reply.ok(it) } }
     bridge.handle("discoverServices") { request, reply ->
       val params = request.paramsObject
@@ -360,6 +365,19 @@ open class ShellActivity : ComponentActivity() {
 
   private fun currentTheme(): JSONObject =
     if (config.androidTheme) AndroidTheme.read(this) else AndroidTheme.none
+
+  /**
+   * Gives the status and navigation bars dark icons over a light page and
+   * light ones over a dark page, as the view reports the page's scheme.
+   * Until it does, they follow the phone's dark mode. Override it to style
+   * the bars another way.
+   */
+  protected open fun setSystemBars(light: Boolean) {
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+      isAppearanceLightStatusBars = light
+      isAppearanceLightNavigationBars = light
+    }
+  }
 
   /** Sends the dynamic color again when it changed, such as with a new wallpaper. */
   private fun sendThemeIfChanged() {

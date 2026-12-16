@@ -77,13 +77,13 @@
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellActivity.kt": {
       "item": "android-shell",
-      "sha": "939171e637f994b4d423fc183c2e53f9a83ebfea",
-      "hash": "804a3d8bcc1850db931e18f6a1253bf34c488b8ff5d674614b1d90435827a4de"
+      "sha": "21075db32af325c1e466283c578fce6a6a5cb9c5",
+      "hash": "5ff77b0bf43323d181724bdec26f62d773ec166189959283a7c7e18403f74ce9"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellConfig.kt": {
       "item": "android-shell",
-      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
-      "hash": "0d94aefb75493190971a22ea6d85c9b637bda937fb189ba2c60c5cd212b0e4b4"
+      "sha": "21075db32af325c1e466283c578fce6a6a5cb9c5",
+      "hash": "711c4211f52c565b0677f3758b795b8f3dd5d407d8bd537c191c00d2fcaefcfe"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellTileService.kt": {
       "item": "android-shell",
