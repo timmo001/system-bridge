@@ -20,6 +20,10 @@
       </intent-filter>
     </service>
 
+    <receiver
+      android:name="dev.timmo.groundwork.shell.PushActionReceiver"
+      android:exported="false" />
+
     <activity
       android:name="dev.timmo.groundwork.shell.ScanActivity"
       android:exported="false"

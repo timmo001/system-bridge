@@ -10,6 +10,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.webkit.CookieManager
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -117,6 +118,77 @@ object Push {
 
   /** The headers a service's subscription was made with, such as its sign-in, or null when it has none. */
   fun headers(context: Context, service: String): JSONObject? = saved(context, service)?.optJSONObject("headers")
+
+  /**
+   * Sends an in-place notification action back to its service. Refuses
+   * cross-origin targets so stored auth headers cannot leak, and falls back
+   * to the WebView's cookies only when no `Authorization` header is stored.
+   */
+  internal fun sendAction(
+    context: Context,
+    service: String,
+    method: String,
+    path: String,
+    bodyJson: String?,
+  ): Pair<Int, String> =
+    runCatching {
+        val base = URL(service)
+        val target = URL(base, path)
+
+        if (!sameOrigin(base, target)) return 0 to "Cross-origin action refused"
+
+        val verb =
+          when (method.uppercase()) {
+            "POST",
+            "PUT",
+            "DELETE" -> method.uppercase()
+            else -> return 0 to "Unsupported method"
+          }
+
+        val requestHeaders = JSONObject()
+        var hasAuth = false
+
+        headers(context, service)?.let { stored ->
+          stored.keys().forEach { key ->
+            if (key.equals("authorization", ignoreCase = true)) hasAuth = true
+            requestHeaders.put(key, stored.getString(key))
+          }
+        }
+
+        if (!hasAuth) {
+          runCatching { CookieManager.getInstance().getCookie(target.toString()) }
+            .getOrNull()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { requestHeaders.put("Cookie", it) }
+        }
+
+        request(verb, target, requestHeaders, bodyJson)
+      }
+      .getOrDefault(0 to "")
+
+  /** Runs [sendAction] on the push I/O executor and passes the result to [done]. */
+  internal fun sendActionAsync(
+    context: Context,
+    service: String,
+    method: String,
+    path: String,
+    bodyJson: String?,
+    done: (Pair<Int, String>) -> Unit,
+  ) {
+    io.execute { done(sendAction(context, service, method, path, bodyJson)) }
+  }
+
+  private fun sameOrigin(a: URL, b: URL): Boolean {
+    val protocol = b.protocol.lowercase()
+    if (protocol != "http" && protocol != "https") return false
+
+    val portA = if (a.port != -1) a.port else a.defaultPort
+    val portB = if (b.port != -1) b.port else b.defaultPort
+
+    return a.protocol.equals(b.protocol, ignoreCase = true) &&
+      a.host.equals(b.host, ignoreCase = true) &&
+      portA == portB
+  }
 
   internal fun onFailed(service: String) = finish(service, "default")
 

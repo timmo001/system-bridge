@@ -32,8 +32,8 @@
     },
     "client/android/shell/src/main/AndroidManifest.xml": {
       "item": "android-shell",
-      "sha": "4dc3e278d686a7619ed217a07bc877b662e1414a",
-      "hash": "b28f4086b309ae41d53a2eeb44906951b9c6de1fc0cdb3538a824aa86652ccf3"
+      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
+      "hash": "f5c39e5a3c6ec352c420101ecc229e31da0efb7db3aec7bb0695367ff78420f9"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/AndroidTheme.kt": {
       "item": "android-shell",
@@ -52,13 +52,18 @@
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/Notifications.kt": {
       "item": "android-shell",
-      "sha": "881d9b9b3a2410aadb104c04f23b28a3bc802c1f",
-      "hash": "a55b6f27a0e1ede1e407d7227b78e90161a42563074bd03b5aecc2eaa22b081e"
+      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
+      "hash": "4be58a436ac90e581247d8de2a32e2b8d61379530f63d48211209780f49b0981"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/Push.kt": {
       "item": "android-shell",
-      "sha": "2b2cd892d684c6046940d741f75baea7a18e0281",
-      "hash": "4af0b4c6910972485c1a7928ed813b86924ca22f010c7dac80ef3b3284a3999a"
+      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
+      "hash": "5688efb000925244a5f501eaea8a05f25c4f3a04320c3e4bf31e255c71dcde96"
+    },
+    "client/android/shell/src/main/java/dev/timmo/groundwork/shell/PushActionReceiver.kt": {
+      "item": "android-shell",
+      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
+      "hash": "d49f233427df3e1e944548a3545e8c941f1b31a057772c87faab45c9c32333fd"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ScanActivity.kt": {
       "item": "android-shell",
@@ -72,13 +77,13 @@
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellActivity.kt": {
       "item": "android-shell",
-      "sha": "104ae8f06a151058d907b6fa4b92a19d43c9c7e1",
-      "hash": "23162c310590f525082f4122f4070900e8319b549ee3311513037aa8f81e6547"
+      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
+      "hash": "56887937936a9a370ce8e796661e61840e2e163469d03925fd7aa7bde3b5edca"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellConfig.kt": {
       "item": "android-shell",
-      "sha": "104ae8f06a151058d907b6fa4b92a19d43c9c7e1",
-      "hash": "31d1a13d22412e0b7a0f6b176652e524828c78b0866ed54341bfdd212033dfd2"
+      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
+      "hash": "0d94aefb75493190971a22ea6d85c9b637bda937fb189ba2c60c5cd212b0e4b4"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellTileService.kt": {
       "item": "android-shell",

@@ -22,6 +22,7 @@ import android.os.Build
 import android.webkit.CookieManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.RemoteInput
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
@@ -83,16 +84,24 @@ class Notifications(private val context: Context, private val config: ShellConfi
    * headers so it can sit behind the service's sign-in.
    */
   fun showPush(payload: JSONObject, service: String? = null): Boolean {
+    val ongoing = payload.optJSONObject("ongoing")
+
+    if (ongoing != null && ongoing.optBoolean("cancel", false)) {
+      val id = ongoing.optString("id").ifEmpty { return false }
+      context.getSystemService(NotificationManager::class.java).cancel(ONGOING_TAG + id, 0)
+      return true
+    }
+
     val title = payload.optString("title").ifEmpty { return false }
     val link = payload.optString("link").ifEmpty { null }
 
-    payload.optJSONObject("ongoing")?.let { return showOngoing(title, it, link) }
+    if (ongoing != null) return showOngoing(title, ongoing, link)
 
     val body = payload.optString("body").ifEmpty { null }
     val tag = payload.optString("tag").ifEmpty { null }
     val silent = payload.optString("level") == "passive"
     val actions = actionsOf(payload)
-    val id = post(title, body, tag, link, silent, actions) ?: return false
+    val id = post(title, body, tag, link, silent, actions, service = service) ?: return false
     val image = imageUrl(payload.optString("image"), service) ?: return true
 
     pictures.execute {
@@ -104,7 +113,7 @@ class Notifications(private val context: Context, private val config: ShellConfi
           it.tag == tag && it.id == id
         }
 
-      if (showing) post(title, body, tag, link, silent, actions, picture, id)
+      if (showing) post(title, body, tag, link, silent, actions, picture, id, service)
     }
 
     return true
@@ -161,30 +170,80 @@ class Notifications(private val context: Context, private val config: ShellConfi
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
   }
 
-  /** A payload's `actions`, each a button's title and the page it opens. */
-  private fun actionsOf(payload: JSONObject): List<Pair<String, String>> {
+  /** A parsed notification button: either a page link or an in-place request. */
+  private sealed class ActionSpec {
+    abstract val title: String
+
+    data class Link(override val title: String, val link: String) : ActionSpec()
+
+    data class Request(
+      override val title: String,
+      val path: String,
+      val method: String,
+      val body: String?,
+      val replyField: String?,
+      val replyPlaceholder: String?,
+      val link: String?,
+    ) : ActionSpec()
+  }
+
+  /** A payload's `actions`, each a link button or an in-place request. */
+  private fun actionsOf(payload: JSONObject): List<ActionSpec> {
     val actions = payload.optJSONArray("actions") ?: return emptyList()
 
     return (0 until actions.length()).mapNotNull { index ->
       val action = actions.optJSONObject(index) ?: return@mapNotNull null
-      val title = action.optString("title").ifEmpty { return@mapNotNull null }
-      val link = action.optString("link").ifEmpty { return@mapNotNull null }
+      val request = action.optJSONObject("request")
+      val reply = action.optJSONObject("reply")
+      val link = action.optString("link").ifEmpty { null }
 
-      title to link
+      if (request != null) {
+        val path = request.optString("path").ifEmpty { return@mapNotNull null }
+        val title =
+          action.optString("title").ifEmpty {
+            if (reply != null) config.labels.reply else return@mapNotNull null
+          }
+        val method = request.optString("method").ifEmpty { "POST" }
+        val body = request.optJSONObject("body")?.toString()
+        val replyField = reply?.let { it.optString("field").ifEmpty { "reply" } }
+        val replyPlaceholder =
+          reply?.let { it.optString("placeholder").ifEmpty { config.labels.replyHint } }
+
+        ActionSpec.Request(
+          title = title,
+          path = path,
+          method = method,
+          body = body,
+          replyField = replyField,
+          replyPlaceholder = replyPlaceholder,
+          link = link,
+        )
+      } else {
+        val title = action.optString("title").ifEmpty { return@mapNotNull null }
+        val page = link ?: return@mapNotNull null
+
+        ActionSpec.Link(title = title, link = page)
+      }
     }
   }
 
   /**
-   * Ongoing work (`id`, `status`, `progress`, `started`, `done`): each call
-   * with the same id updates one notification, promoted to a Live Update on
-   * Android 16. With `started`, it shows a timer counting up from then.
-   * `subText` names where the work runs, such as which of several services
-   * it came from, beside the app's name.
+   * Ongoing work (`id`, `status`, `progress`, `started`, `done`, `cancel`):
+   * each call with the same id updates one notification, promoted to a Live
+   * Update on Android 16, or cancels it when `cancel` is true. With `started`,
+   * it shows a timer counting up from then. `subText` names where the work
+   * runs, such as which of several services it came from, beside the app's name.
    */
   fun showOngoing(title: String, ongoing: JSONObject, link: String?, subText: String? = null): Boolean {
+    val id = ongoing.optString("id").ifEmpty { return false }
+
+    if (ongoing.optBoolean("cancel", false)) {
+      context.getSystemService(NotificationManager::class.java).cancel(ONGOING_TAG + id, 0)
+      return true
+    }
+
     if (!allowed) return false
 
-    val id = ongoing.optString("id").ifEmpty { return false }
     val status = ongoing.optString("status")
     val done = ongoing.optBoolean("done", false)
     val progress = ongoing.optJSONObject("progress")
@@ -227,15 +286,28 @@ class Notifications(private val context: Context, private val config: ShellConfi
     return true
   }
 
+  /** Re-posts a notification with `answerFailed` and its tap link when an in-place action fails. */
+  internal fun showFailure(title: String, tag: String?, id: Int, link: String?) {
+    post(
+      heading = title,
+      body = config.labels.answerFailed,
+      tag = tag,
+      link = link,
+      silent = false,
+      id = id,
+    )
+  }
+
   private fun post(
     heading: String,
     body: String?,
     tag: String?,
     link: String?,
     silent: Boolean,
-    actions: List<Pair<String, String>> = emptyList(),
+    actions: List<ActionSpec> = emptyList(),
     picture: Bitmap? = null,
     id: Int? = null,
+    service: String? = null,
   ): Int? {
     if (!allowed || heading.isEmpty()) return null
 
@@ -251,8 +323,44 @@ class Notifications(private val context: Context, private val config: ShellConfi
         .setContentIntent(tapIntent(link, key))
         .apply {
           // Android shows the first three
-          actions.take(3).forEachIndexed { index, (title, page) ->
-            addAction(0, title, tapIntent(page, "$key#$index"))
+          actions.take(3).forEachIndexed { index, spec ->
+            when (spec) {
+              is ActionSpec.Link -> addAction(0, spec.title, tapIntent(spec.link, "$key#$index"))
+              is ActionSpec.Request -> {
+                if (config.answerInPlace && service != null) {
+                  val intent =
+                    Intent(context, PushActionReceiver::class.java).apply {
+                      putExtra(PushActionReceiver.EXTRA_SERVICE, service)
+                      putExtra(PushActionReceiver.EXTRA_PATH, spec.path)
+                      putExtra(PushActionReceiver.EXTRA_METHOD, spec.method)
+                      spec.body?.let { putExtra(PushActionReceiver.EXTRA_BODY, it) }
+                      spec.replyField?.let { putExtra(PushActionReceiver.EXTRA_REPLY_FIELD, it) }
+                      tag?.let { putExtra(PushActionReceiver.EXTRA_TAG, it) }
+                      putExtra(PushActionReceiver.EXTRA_ID, number)
+                      (spec.link ?: link)?.let { putExtra(PushActionReceiver.EXTRA_LINK, it) }
+                      putExtra(PushActionReceiver.EXTRA_TITLE, heading)
+                    }
+                  val flags =
+                    (if (spec.replyField != null) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE) or
+                      PendingIntent.FLAG_UPDATE_CURRENT
+                  val pending = PendingIntent.getBroadcast(context, "$key#$index".hashCode(), intent, flags)
+                  val builder = NotificationCompat.Action.Builder(0, spec.title, pending)
+
+                  if (spec.replyField != null) {
+                    val remoteInput =
+                      RemoteInput.Builder(PushActionReceiver.KEY_REPLY_TEXT)
+                        .setLabel(spec.replyPlaceholder ?: config.labels.replyHint)
+                        .build()
+
+                    builder.addRemoteInput(remoteInput)
+                  }
+
+                  addAction(builder.build())
+                } else {
+                  addAction(0, spec.title, tapIntent(spec.link ?: link, "$key#$index"))
+                }
+              }
+            }
           }
         }
         .apply {
