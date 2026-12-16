@@ -77,8 +77,8 @@
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellActivity.kt": {
       "item": "android-shell",
-      "sha": "bcc315e6a64e27089f752c4d61b74aa9aeb07078",
-      "hash": "56887937936a9a370ce8e796661e61840e2e163469d03925fd7aa7bde3b5edca"
+      "sha": "54bb841719047ad4c1a6b0dac259e975ed44a748",
+      "hash": "8457322d67ee5179fda242bbae04883c878cf92e77fab4ed941aac6ca5838b37"
     },
     "client/android/shell/src/main/java/dev/timmo/groundwork/shell/ShellConfig.kt": {
       "item": "android-shell",

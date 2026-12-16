@@ -91,7 +91,14 @@ open class ShellActivity : ComponentActivity() {
 
   private val chooseFiles =
     registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-      pendingFiles?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
+      val clip = result.data?.clipData
+      val files =
+        if (result.resultCode == RESULT_OK && clip != null && clip.itemCount > 0) {
+          Array(clip.itemCount) { clip.getItemAt(it).uri }
+        } else {
+          WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        }
+      pendingFiles?.onReceiveValue(files)
       pendingFiles = null
     }
 
@@ -508,7 +515,11 @@ open class ShellActivity : ComponentActivity() {
       pendingFiles = callback
 
       return try {
-        chooseFiles.launch(params.createIntent())
+        val intent = params.createIntent()
+        if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) {
+          intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        chooseFiles.launch(intent)
         true
       } catch (_: ActivityNotFoundException) {
         pendingFiles = null
@@ -522,7 +533,7 @@ open class ShellActivity : ComponentActivity() {
     const val APP_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
 
     /** The shell's version, reported to the view by `info`. */
-    const val VERSION = "0.5.0"
+    const val VERSION = "0.5.1"
 
     /** Android 17's local network permission, by name so older SDKs compile. */
     const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
