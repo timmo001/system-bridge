@@ -133,14 +133,16 @@ open class ShellActivity : ComponentActivity() {
     webView = createWebView()
     // The page draws under the system bars and cutout and pads itself with
     // `env(safe-area-inset-*)`, which the WebView fills in; only the
-    // keyboard pads the frame, so the page resizes above it
+    // keyboard pads the frame, so the page resizes above it. The WebView
+    // gets the insets less that padding, so with the keyboard open the
+    // navigation bar under it no longer pads the page's bottom as well
     val frame = FrameLayout(this).apply { addView(webView) }
 
     setContentView(frame)
     ViewCompat.setOnApplyWindowInsetsListener(frame) { view, insets ->
       val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
       view.updatePadding(bottom = keyboard.bottom)
-      insets
+      insets.inset(0, 0, 0, keyboard.bottom)
     }
 
     registerShellHandlers()
