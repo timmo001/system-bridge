@@ -39,7 +39,7 @@ tools:
     reviewed: 5.4.10.0
     review: Check the Fedora package checks. data/module/system/updates_linux.go runs dnf --quiet check-update with LC_ALL=C, takes exit code 100 as updates waiting, counts its three-field lines and stops at the Obsoleting section. data/module/system/system_linux.go runs dnf --disablerepo=* needs-restarting --reboothint and reads exit code 1 with "Reboot is required". Check both against changed commands, flags, output and exit codes.
   - repo: flatpak/xdg-desktop-portal
-    reviewed: 1.22.1
+    reviewed: 1.22.2
     review: Check the screenshot prefab's built-in in utils/handlers/command/prefab/screenshot_linux.go, which calls org.freedesktop.portal.Screenshot.Screenshot with interactive false, waits for org.freedesktop.portal.Request.Response and reads its uri, against changed methods, options, response codes and results.
   - repo: swaywm/sway
     reviewed: "1.12"
