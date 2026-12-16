@@ -470,9 +470,26 @@ open class ShellActivity : ComponentActivity() {
     getSystemService(DownloadManager::class.java).enqueue(request)
   }
 
+  /**
+   * Back closes the page's open sheet, dialog or menu first, as it would in
+   * a browser, since the gesture never reaches the page's close watchers:
+   * the page takes `gw-close-request` by canceling it. Only when nothing
+   * took it does Back step through the page's history, then leave the app.
+   */
   private val backCallback =
     object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
+        val page = webView.url?.let(Uri::parse)
+
+        if (page == null || !isAllowed(page)) return goBack()
+
+        webView.evaluateJavascript(closeRequest) { closed -> if (closed != "true") goBack() }
+      }
+
+      // True when an overlay canceled it
+      private val closeRequest = "!dispatchEvent(new Event('gw-close-request', { cancelable: true }))"
+
+      private fun goBack() {
         if (webView.canGoBack()) {
           webView.goBack()
           return
