@@ -515,11 +515,7 @@ open class ShellActivity : ComponentActivity() {
       pendingFiles = callback
 
       return try {
-        val intent = params.createIntent()
-        if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) {
-          intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        }
-        chooseFiles.launch(intent)
+        chooseFiles.launch(fileChooserIntent(params))
         true
       } catch (_: ActivityNotFoundException) {
         pendingFiles = null
@@ -528,12 +524,50 @@ open class ShellActivity : ComponentActivity() {
     }
   }
 
+  /**
+   * The picker for a file input: the WebView's own intent, with the types
+   * it may pick set from the input's `accept`. The WebView sets the first
+   * type alone as the intent's, so accepting any image then PDFs opens the
+   * photo picker, which shows only pictures, and it drops extensions it doesn't
+   * know, such as `.md`. Here a single type stays the intent's, several go
+   * in `EXTRA_MIME_TYPES` with the intent open to any type, and any
+   * extension lets every file through, since the app providing a file
+   * decides its type and the page checks what it gets. Override it to
+   * choose differently.
+   */
+  protected open fun fileChooserIntent(params: WebChromeClient.FileChooserParams): Intent {
+    val intent = params.createIntent()
+
+    if (params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+      intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+    }
+
+    // A folder or a new file to save takes no types
+    if (intent.action != Intent.ACTION_GET_CONTENT && intent.action != Intent.ACTION_OPEN_DOCUMENT) return intent
+
+    val accepted =
+      params.acceptTypes.orEmpty().map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
+
+    intent.removeExtra(Intent.EXTRA_MIME_TYPES)
+
+    when {
+      accepted.isEmpty() || accepted.any { it.startsWith(".") || '/' !in it } -> intent.type = "*/*"
+      accepted.size == 1 -> intent.type = accepted.single()
+      else -> {
+        intent.type = "*/*"
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, accepted.toTypedArray())
+      }
+    }
+
+    return intent
+  }
+
   companion object {
     /** The bundled build's origin, served from `assets/web/` by the asset loader. */
     const val APP_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
 
     /** The shell's version, reported to the view by `info`. */
-    const val VERSION = "0.5.1"
+    const val VERSION = "0.5.2"
 
     /** Android 17's local network permission, by name so older SDKs compile. */
     const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
