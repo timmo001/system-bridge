@@ -100,7 +100,8 @@ func (pm ProcessModule) Update(ctx context.Context) (any, error) {
 		// Get Parent Process ID
 		ppid, err := p.PpidWithContext(ctx)
 		if err == nil {
-			proc.Parent = float64(ppid)
+			parentProcessID := float64(ppid)
+			proc.Parent = &parentProcessID
 		}
 
 		// Add process to data

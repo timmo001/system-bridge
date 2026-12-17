@@ -3,7 +3,7 @@ package types
 // Process represents information about a system process
 type Process struct {
 	ID               float64  `json:"id"`
-	Parent           float64  `json:"parent"`
+	Parent           *float64 `json:"parent"`
 	Name             *string  `json:"name"`
 	CPUUsage         *float64 `json:"cpu_usage"`
 	Created          *float64 `json:"created"`
