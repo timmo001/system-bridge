@@ -74,7 +74,7 @@ dependencies {
   // The shell's WebView client, which MainActivity extends for its offline page
   implementation("androidx.webkit:webkit:1.18.0")
   // Insets for the refresh spinner, at the shell's version
-  implementation("androidx.core:core:1.19.1")
+  implementation("androidx.core:core:1.20.0")
   // Swipe down to refresh
   implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
   // The shell's push service, which the app's own extends, at the shell's
