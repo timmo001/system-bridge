@@ -174,7 +174,7 @@ func TestMapGoTypeToEffectSchema(t *testing.T) {
 		{
 			name:     "nullable string",
 			field:    FieldInfo{Name: "Field", Type: "string", JSONName: "field", IsPtr: true},
-			expected: "Schema.NullOr(Schema.String)",
+			expected: "NullOrMissing(Schema.String)",
 		},
 		{
 			name:     "array of numbers",
@@ -284,12 +284,12 @@ func TestGenerateEffectSchemas(t *testing.T) {
 
 	expectedElements := []string{
 		"Auto-generated file",
-		`import { Schema } from "effect";`,
+		`import { Effect, Schema } from "effect";`,
 		`export const TestEnum = Schema.Literals(["value1", "value2"]);`,
 		"export type TestEnum = typeof TestEnum.Type;",
 		"export const TestData = Schema.Struct({",
 		"name: Schema.String,",
-		"count: Schema.NullOr(Schema.Finite),",
+		"count: NullOrMissing(Schema.Finite),",
 		"mode: TestEnum,",
 		"export interface TestData extends Schema.Schema.Type<typeof TestData> {}",
 		"export interface TestTree {",

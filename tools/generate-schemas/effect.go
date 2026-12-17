@@ -14,7 +14,12 @@ func generateEffectSchemas(structs map[string]StructInfo, enums map[string]EnumI
 	buf.WriteString(`// Auto-generated file. Do not edit manually.
 // Generated from backend types in types/ directory
 
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
+
+// An older backend leaves out a nullable field added since, so a missing key
+// decodes as null
+const NullOrMissing = <S extends Schema.Top>(schema: S) =>
+  Schema.NullOr(schema).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null)));
 
 `)
 
@@ -184,6 +189,9 @@ func mapGoTypeToEffectSchema(field FieldInfo, parentStruct string, structs map[s
 		schema = fmt.Sprintf("Schema.Array(%s)", schema)
 	}
 	// Go writes null for a nil pointer unless the field is omitempty
+	if field.IsPtr && !field.OmitEmpty && !field.IsMap {
+		return fmt.Sprintf("NullOrMissing(%s)", schema)
+	}
 	if field.IsPtr {
 		schema = fmt.Sprintf("Schema.NullOr(%s)", schema)
 	}

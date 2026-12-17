@@ -50,7 +50,7 @@ const responseFor = (module: string): Response => {
     case "gpus":
       return Response.json({ error: "Bad module" }, { status: 400 });
     case "memory":
-      return Response.json({ unexpected: true });
+      return Response.json({ swap: "unexpected" });
     default:
       return Response.json(battery);
   }

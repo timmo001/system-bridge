@@ -1,7 +1,14 @@
 // Auto-generated file. Do not edit manually.
 // Generated from backend types in types/ directory
 
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
+
+// An older backend leaves out a nullable field added since, so a missing key
+// decodes as null
+const NullOrMissing = <S extends Schema.Top>(schema: S) =>
+  Schema.NullOr(schema).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(null)),
+  );
 
 export const BatteryScope = Schema.Literals(["system", "device"]);
 
@@ -171,11 +178,11 @@ export type ServiceStatKind = typeof ServiceStatKind.Type;
 export const AudioApp = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
-  title: Schema.NullOr(Schema.String),
-  volume: Schema.NullOr(Schema.Finite),
-  muted: Schema.NullOr(Schema.Boolean),
+  title: NullOrMissing(Schema.String),
+  volume: NullOrMissing(Schema.Finite),
+  muted: NullOrMissing(Schema.Boolean),
   playing: Schema.Boolean,
-  output: Schema.NullOr(Schema.String),
+  output: NullOrMissing(Schema.String),
 });
 
 export interface AudioApp extends Schema.Schema.Type<typeof AudioApp> {}
@@ -183,8 +190,8 @@ export interface AudioApp extends Schema.Schema.Type<typeof AudioApp> {}
 export const AudioDevice = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
-  volume: Schema.NullOr(Schema.Finite),
-  muted: Schema.NullOr(Schema.Boolean),
+  volume: NullOrMissing(Schema.Finite),
+  muted: NullOrMissing(Schema.Boolean),
   default: Schema.Boolean,
 });
 
@@ -200,26 +207,26 @@ export interface AudioData extends Schema.Schema.Type<typeof AudioData> {}
 
 export const BatteryInfo = Schema.Struct({
   name: Schema.String,
-  model: Schema.NullOr(Schema.String),
-  serial: Schema.NullOr(Schema.String),
+  model: NullOrMissing(Schema.String),
+  serial: NullOrMissing(Schema.String),
   scope: BatteryScope,
   state: BatteryState,
-  percentage: Schema.NullOr(Schema.Finite),
-  time_remaining: Schema.NullOr(Schema.Finite),
-  power: Schema.NullOr(Schema.Finite),
-  voltage: Schema.NullOr(Schema.Finite),
+  percentage: NullOrMissing(Schema.Finite),
+  time_remaining: NullOrMissing(Schema.Finite),
+  power: NullOrMissing(Schema.Finite),
+  voltage: NullOrMissing(Schema.Finite),
 });
 
 export interface BatteryInfo extends Schema.Schema.Type<typeof BatteryInfo> {}
 
 export const BatteryData = Schema.Struct({
-  is_charging: Schema.NullOr(Schema.Boolean),
-  percentage: Schema.NullOr(Schema.Finite),
-  time_remaining: Schema.NullOr(Schema.Finite),
-  state: Schema.NullOr(BatteryState),
-  power: Schema.NullOr(Schema.Finite),
-  voltage: Schema.NullOr(Schema.Finite),
-  ac_connected: Schema.NullOr(Schema.Boolean),
+  is_charging: NullOrMissing(Schema.Boolean),
+  percentage: NullOrMissing(Schema.Finite),
+  time_remaining: NullOrMissing(Schema.Finite),
+  state: NullOrMissing(BatteryState),
+  power: NullOrMissing(Schema.Finite),
+  voltage: NullOrMissing(Schema.Finite),
+  ac_connected: NullOrMissing(Schema.Boolean),
   batteries: Schema.Array(BatteryInfo),
 });
 
@@ -228,7 +235,7 @@ export interface BatteryData extends Schema.Schema.Type<typeof BatteryData> {}
 export const BluetoothDevice = Schema.Struct({
   address: Schema.String,
   name: Schema.String,
-  type: Schema.NullOr(Schema.String),
+  type: NullOrMissing(Schema.String),
   connected: Schema.Boolean,
 });
 
@@ -238,7 +245,7 @@ export interface BluetoothDevice extends Schema.Schema.Type<
 
 export const BluetoothData = Schema.Struct({
   devices: Schema.Array(BluetoothDevice),
-  powered: Schema.NullOr(Schema.Boolean),
+  powered: NullOrMissing(Schema.Boolean),
 });
 
 export interface BluetoothData extends Schema.Schema.Type<
@@ -246,61 +253,61 @@ export interface BluetoothData extends Schema.Schema.Type<
 > {}
 
 export const CPUFrequency = Schema.Struct({
-  current: Schema.NullOr(Schema.Finite),
-  min: Schema.NullOr(Schema.Finite),
-  max: Schema.NullOr(Schema.Finite),
+  current: NullOrMissing(Schema.Finite),
+  min: NullOrMissing(Schema.Finite),
+  max: NullOrMissing(Schema.Finite),
 });
 
 export interface CPUFrequency extends Schema.Schema.Type<typeof CPUFrequency> {}
 
 export const CPUTimes = Schema.Struct({
-  user: Schema.NullOr(Schema.Finite),
-  system: Schema.NullOr(Schema.Finite),
-  idle: Schema.NullOr(Schema.Finite),
-  interrupt: Schema.NullOr(Schema.Finite),
-  dpc: Schema.NullOr(Schema.Finite),
+  user: NullOrMissing(Schema.Finite),
+  system: NullOrMissing(Schema.Finite),
+  idle: NullOrMissing(Schema.Finite),
+  interrupt: NullOrMissing(Schema.Finite),
+  dpc: NullOrMissing(Schema.Finite),
 });
 
 export interface CPUTimes extends Schema.Schema.Type<typeof CPUTimes> {}
 
 export const PerCPU = Schema.Struct({
   id: Schema.Finite,
-  frequency: Schema.NullOr(CPUFrequency),
-  power: Schema.NullOr(Schema.Finite),
-  times: Schema.NullOr(CPUTimes),
-  times_percent: Schema.NullOr(CPUTimes),
-  usage: Schema.NullOr(Schema.Finite),
-  voltage: Schema.NullOr(Schema.Finite),
+  frequency: NullOrMissing(CPUFrequency),
+  power: NullOrMissing(Schema.Finite),
+  times: NullOrMissing(CPUTimes),
+  times_percent: NullOrMissing(CPUTimes),
+  usage: NullOrMissing(Schema.Finite),
+  voltage: NullOrMissing(Schema.Finite),
 });
 
 export interface PerCPU extends Schema.Schema.Type<typeof PerCPU> {}
 
 export const CPUStats = Schema.Struct({
-  ctx_switches: Schema.NullOr(Schema.Finite),
-  interrupts: Schema.NullOr(Schema.Finite),
-  soft_interrupts: Schema.NullOr(Schema.Finite),
-  syscalls: Schema.NullOr(Schema.Finite),
+  ctx_switches: NullOrMissing(Schema.Finite),
+  interrupts: NullOrMissing(Schema.Finite),
+  soft_interrupts: NullOrMissing(Schema.Finite),
+  syscalls: NullOrMissing(Schema.Finite),
 });
 
 export interface CPUStats extends Schema.Schema.Type<typeof CPUStats> {}
 
 export const CPUData = Schema.Struct({
-  count: Schema.NullOr(Schema.Finite),
-  name: Schema.NullOr(Schema.String),
-  vendor: Schema.NullOr(Schema.String),
-  family: Schema.NullOr(Schema.String),
-  frequency: Schema.NullOr(CPUFrequency),
-  load_average: Schema.NullOr(Schema.Finite),
-  load_average_5: Schema.NullOr(Schema.Finite),
-  load_average_15: Schema.NullOr(Schema.Finite),
+  count: NullOrMissing(Schema.Finite),
+  name: NullOrMissing(Schema.String),
+  vendor: NullOrMissing(Schema.String),
+  family: NullOrMissing(Schema.String),
+  frequency: NullOrMissing(CPUFrequency),
+  load_average: NullOrMissing(Schema.Finite),
+  load_average_5: NullOrMissing(Schema.Finite),
+  load_average_15: NullOrMissing(Schema.Finite),
   per_cpu: Schema.Array(PerCPU),
-  power: Schema.NullOr(Schema.Finite),
-  stats: Schema.NullOr(CPUStats),
-  temperature: Schema.NullOr(Schema.Finite),
-  times: Schema.NullOr(CPUTimes),
-  times_percent: Schema.NullOr(CPUTimes),
-  usage: Schema.NullOr(Schema.Finite),
-  voltage: Schema.NullOr(Schema.Finite),
+  power: NullOrMissing(Schema.Finite),
+  stats: NullOrMissing(CPUStats),
+  temperature: NullOrMissing(Schema.Finite),
+  times: NullOrMissing(CPUTimes),
+  times_percent: NullOrMissing(CPUTimes),
+  usage: NullOrMissing(Schema.Finite),
+  voltage: NullOrMissing(Schema.Finite),
 });
 
 export interface CPUData extends Schema.Schema.Type<typeof CPUData> {}
@@ -353,8 +360,8 @@ export const Camera = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   device: Schema.String,
-  driver: Schema.NullOr(Schema.String),
-  format: Schema.NullOr(CameraFormat),
+  driver: NullOrMissing(Schema.String),
+  format: NullOrMissing(CameraFormat),
   formats: Schema.Array(CameraFormat),
   sizes: Schema.Array(CameraSize),
   controls: Schema.Array(CameraControl),
@@ -401,8 +408,8 @@ export interface CommandPrefab extends Schema.Schema.Type<
 > {}
 
 export const DesktopKeyboard = Schema.Struct({
-  layout: Schema.NullOr(Schema.String),
-  name: Schema.NullOr(Schema.String),
+  layout: NullOrMissing(Schema.String),
+  name: NullOrMissing(Schema.String),
   layouts: Schema.Array(Schema.String),
 });
 
@@ -412,23 +419,23 @@ export interface DesktopKeyboard extends Schema.Schema.Type<
 
 export const DesktopWindow = Schema.Struct({
   id: Schema.String,
-  app: Schema.NullOr(Schema.String),
-  title: Schema.NullOr(Schema.String),
-  pid: Schema.NullOr(Schema.Finite),
-  workspace: Schema.NullOr(Schema.String),
-  display: Schema.NullOr(Schema.String),
-  x: Schema.NullOr(Schema.Finite),
-  y: Schema.NullOr(Schema.Finite),
-  width: Schema.NullOr(Schema.Finite),
-  height: Schema.NullOr(Schema.Finite),
+  app: NullOrMissing(Schema.String),
+  title: NullOrMissing(Schema.String),
+  pid: NullOrMissing(Schema.Finite),
+  workspace: NullOrMissing(Schema.String),
+  display: NullOrMissing(Schema.String),
+  x: NullOrMissing(Schema.Finite),
+  y: NullOrMissing(Schema.Finite),
+  width: NullOrMissing(Schema.Finite),
+  height: NullOrMissing(Schema.Finite),
   focused: Schema.Boolean,
-  fullscreen: Schema.NullOr(Schema.Boolean),
-  maximised: Schema.NullOr(Schema.Boolean),
-  minimised: Schema.NullOr(Schema.Boolean),
-  floating: Schema.NullOr(Schema.Boolean),
-  urgent: Schema.NullOr(Schema.Boolean),
-  inhibiting_idle: Schema.NullOr(Schema.Boolean),
-  content_type: Schema.NullOr(Schema.String),
+  fullscreen: NullOrMissing(Schema.Boolean),
+  maximised: NullOrMissing(Schema.Boolean),
+  minimised: NullOrMissing(Schema.Boolean),
+  floating: NullOrMissing(Schema.Boolean),
+  urgent: NullOrMissing(Schema.Boolean),
+  inhibiting_idle: NullOrMissing(Schema.Boolean),
+  content_type: NullOrMissing(Schema.String),
 });
 
 export interface DesktopWindow extends Schema.Schema.Type<
@@ -437,13 +444,13 @@ export interface DesktopWindow extends Schema.Schema.Type<
 
 export const DesktopWorkspace = Schema.Struct({
   id: Schema.String,
-  name: Schema.NullOr(Schema.String),
-  display: Schema.NullOr(Schema.String),
+  name: NullOrMissing(Schema.String),
+  display: NullOrMissing(Schema.String),
   active: Schema.Boolean,
   focused: Schema.Boolean,
-  special: Schema.NullOr(Schema.Boolean),
-  windows: Schema.NullOr(Schema.Finite),
-  fullscreen: Schema.NullOr(Schema.Boolean),
+  special: NullOrMissing(Schema.Boolean),
+  windows: NullOrMissing(Schema.Finite),
+  fullscreen: NullOrMissing(Schema.Boolean),
 });
 
 export interface DesktopWorkspace extends Schema.Schema.Type<
@@ -455,8 +462,8 @@ export const HyprlandVersion = Schema.Struct({
   tag: Schema.String,
   commit: Schema.String,
   branch: Schema.String,
-  config_provider: Schema.NullOr(Schema.String),
-  backend: Schema.NullOr(Schema.String),
+  config_provider: NullOrMissing(Schema.String),
+  backend: NullOrMissing(Schema.String),
 });
 
 export interface HyprlandVersion extends Schema.Schema.Type<
@@ -465,8 +472,8 @@ export interface HyprlandVersion extends Schema.Schema.Type<
 
 export const HyprlandScreencast = Schema.Struct({
   type: HyprlandScreencastType,
-  display: Schema.NullOr(Schema.String),
-  window: Schema.NullOr(Schema.String),
+  display: NullOrMissing(Schema.String),
+  window: NullOrMissing(Schema.String),
 });
 
 export interface HyprlandScreencast extends Schema.Schema.Type<
@@ -501,12 +508,12 @@ export const HyprlandDisplay = Schema.Struct({
   vrr: Schema.Boolean,
   tearing: Schema.Boolean,
   direct_scanout: Schema.Boolean,
-  colour_preset: Schema.NullOr(Schema.String),
-  format: Schema.NullOr(Schema.String),
+  colour_preset: NullOrMissing(Schema.String),
+  format: NullOrMissing(Schema.String),
   dpms: Schema.Boolean,
-  mirror_of: Schema.NullOr(Schema.String),
+  mirror_of: NullOrMissing(Schema.String),
   reserved: HyprlandReserved,
-  special_workspace: Schema.NullOr(Schema.String),
+  special_workspace: NullOrMissing(Schema.String),
   layers: HyprlandLayers,
 });
 
@@ -517,10 +524,10 @@ export interface HyprlandDisplay extends Schema.Schema.Type<
 export const HyprlandKeyboard = Schema.Struct({
   name: Schema.String,
   layouts: Schema.Array(Schema.String),
-  variant: Schema.NullOr(Schema.String),
-  options: Schema.NullOr(Schema.String),
+  variant: NullOrMissing(Schema.String),
+  options: NullOrMissing(Schema.String),
   active_layout: Schema.Finite,
-  active_keymap: Schema.NullOr(Schema.String),
+  active_keymap: NullOrMissing(Schema.String),
   main: Schema.Boolean,
 });
 
@@ -541,10 +548,10 @@ export interface HyprlandMouse extends Schema.Schema.Type<
 export const HyprlandBind = Schema.Struct({
   modifiers: Schema.Array(Schema.String),
   key: Schema.String,
-  submap: Schema.NullOr(Schema.String),
-  description: Schema.NullOr(Schema.String),
-  dispatcher: Schema.NullOr(Schema.String),
-  argument: Schema.NullOr(Schema.String),
+  submap: NullOrMissing(Schema.String),
+  description: NullOrMissing(Schema.String),
+  dispatcher: NullOrMissing(Schema.String),
+  argument: NullOrMissing(Schema.String),
   locked: Schema.Boolean,
   release: Schema.Boolean,
   repeat: Schema.Boolean,
@@ -569,16 +576,16 @@ export const HyprlandWindow = Schema.Struct({
   xwayland: Schema.Boolean,
   hidden: Schema.Boolean,
   group: Schema.Array(Schema.String),
-  swallowing: Schema.NullOr(Schema.String),
+  swallowing: NullOrMissing(Schema.String),
   tags: Schema.Array(Schema.String),
   focus_history: Schema.Finite,
-  initial_app: Schema.NullOr(Schema.String),
-  xdg_tag: Schema.NullOr(Schema.String),
-  xdg_description: Schema.NullOr(Schema.String),
+  initial_app: NullOrMissing(Schema.String),
+  xdg_tag: NullOrMissing(Schema.String),
+  xdg_description: NullOrMissing(Schema.String),
   tearing_hint: Schema.Boolean,
   visible: Schema.Boolean,
   stable_id: Schema.String,
-  initial_title: Schema.NullOr(Schema.String),
+  initial_title: NullOrMissing(Schema.String),
 });
 
 export interface HyprlandWindow extends Schema.Schema.Type<
@@ -586,9 +593,9 @@ export interface HyprlandWindow extends Schema.Schema.Type<
 > {}
 
 export const HyprlandWorkspace = Schema.Struct({
-  layout: Schema.NullOr(Schema.String),
+  layout: NullOrMissing(Schema.String),
   persistent: Schema.Boolean,
-  last_window: Schema.NullOr(Schema.String),
+  last_window: NullOrMissing(Schema.String),
 });
 
 export interface HyprlandWorkspace extends Schema.Schema.Type<
@@ -598,8 +605,8 @@ export interface HyprlandWorkspace extends Schema.Schema.Type<
 export const HyprlandOption = Schema.Struct({
   name: Schema.String,
   type: HyprlandOptionType,
-  bool: Schema.NullOr(Schema.Boolean),
-  int: Schema.NullOr(Schema.Finite),
+  bool: NullOrMissing(Schema.Boolean),
+  int: NullOrMissing(Schema.Finite),
 });
 
 export interface HyprlandOption extends Schema.Schema.Type<
@@ -608,7 +615,7 @@ export interface HyprlandOption extends Schema.Schema.Type<
 
 export const HyprlandData = Schema.Struct({
   version: HyprlandVersion,
-  submap: Schema.NullOr(Schema.String),
+  submap: NullOrMissing(Schema.String),
   screencasts: Schema.Array(HyprlandScreencast),
   config_errors: Schema.Array(Schema.String),
   config_notices: Schema.Array(Schema.String),
@@ -681,27 +688,27 @@ export interface OmarchyData extends Schema.Schema.Type<typeof OmarchyData> {}
 
 export const DesktopData = Schema.Struct({
   compositor: DesktopCompositor,
-  focused_window: Schema.NullOr(Schema.String),
-  focused_workspace: Schema.NullOr(Schema.String),
-  focused_display: Schema.NullOr(Schema.String),
+  focused_window: NullOrMissing(Schema.String),
+  focused_workspace: NullOrMissing(Schema.String),
+  focused_display: NullOrMissing(Schema.String),
   keyboard: DesktopKeyboard,
   windows: Schema.Array(DesktopWindow),
   workspaces: Schema.Array(DesktopWorkspace),
-  hyprland: Schema.NullOr(HyprlandData),
-  omarchy: Schema.NullOr(OmarchyData),
+  hyprland: NullOrMissing(HyprlandData),
+  omarchy: NullOrMissing(OmarchyData),
 });
 
 export interface DesktopData extends Schema.Schema.Type<typeof DesktopData> {}
 
 export const DeviceInfo = Schema.Struct({
-  manufacturer: Schema.NullOr(Schema.String),
-  model: Schema.NullOr(Schema.String),
-  version: Schema.NullOr(Schema.String),
-  board_vendor: Schema.NullOr(Schema.String),
-  board_name: Schema.NullOr(Schema.String),
-  bios_vendor: Schema.NullOr(Schema.String),
-  bios_version: Schema.NullOr(Schema.String),
-  chassis_type: Schema.NullOr(Schema.String),
+  manufacturer: NullOrMissing(Schema.String),
+  model: NullOrMissing(Schema.String),
+  version: NullOrMissing(Schema.String),
+  board_vendor: NullOrMissing(Schema.String),
+  board_name: NullOrMissing(Schema.String),
+  bios_vendor: NullOrMissing(Schema.String),
+  bios_version: NullOrMissing(Schema.String),
+  chassis_type: NullOrMissing(Schema.String),
 });
 
 export interface DeviceInfo extends Schema.Schema.Type<typeof DeviceInfo> {}
@@ -709,10 +716,10 @@ export interface DeviceInfo extends Schema.Schema.Type<typeof DeviceInfo> {}
 export const DiagnosticsModule = Schema.Struct({
   name: ModuleName,
   has_data: Schema.Boolean,
-  updated: Schema.NullOr(Schema.String),
+  updated: NullOrMissing(Schema.String),
   failures: Schema.Finite,
-  last_error: Schema.NullOr(Schema.String),
-  last_error_at: Schema.NullOr(Schema.Finite),
+  last_error: NullOrMissing(Schema.String),
+  last_error_at: NullOrMissing(Schema.Finite),
 });
 
 export interface DiagnosticsModule extends Schema.Schema.Type<
@@ -739,9 +746,9 @@ export const DiagnosticsLogRecord = Schema.Struct({
   time: Schema.Finite,
   level: Schema.String,
   message: Schema.String,
-  error: Schema.NullOr(Schema.String),
-  module: Schema.NullOr(Schema.String),
-  event: Schema.NullOr(Schema.String),
+  error: NullOrMissing(Schema.String),
+  module: NullOrMissing(Schema.String),
+  event: NullOrMissing(Schema.String),
 });
 
 export interface DiagnosticsLogRecord extends Schema.Schema.Type<
@@ -755,7 +762,7 @@ export const Diagnostics = Schema.Struct({
   started_at: Schema.Finite,
   log_level: Schema.String,
   modules: Schema.Array(DiagnosticsModule),
-  settings: Schema.NullOr(DiagnosticsSettings),
+  settings: NullOrMissing(DiagnosticsSettings),
   recent_errors: Schema.Array(DiagnosticsLogRecord),
 });
 
@@ -771,8 +778,8 @@ export interface DiscordDevice extends Schema.Schema.Type<
 > {}
 
 export const DiscordAudio = Schema.Struct({
-  volume: Schema.NullOr(Schema.Finite),
-  device_id: Schema.NullOr(Schema.String),
+  volume: NullOrMissing(Schema.Finite),
+  device_id: NullOrMissing(Schema.String),
   devices: Schema.Array(DiscordDevice),
 });
 
@@ -781,9 +788,9 @@ export interface DiscordAudio extends Schema.Schema.Type<typeof DiscordAudio> {}
 export const DiscordChannel = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
-  type: Schema.NullOr(Schema.String),
-  bitrate: Schema.NullOr(Schema.Finite),
-  user_limit: Schema.NullOr(Schema.Finite),
+  type: NullOrMissing(Schema.String),
+  bitrate: NullOrMissing(Schema.Finite),
+  user_limit: NullOrMissing(Schema.Finite),
 });
 
 export interface DiscordChannel extends Schema.Schema.Type<
@@ -793,7 +800,7 @@ export interface DiscordChannel extends Schema.Schema.Type<
 export const DiscordServer = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
-  icon_url: Schema.NullOr(Schema.String),
+  icon_url: NullOrMissing(Schema.String),
 });
 
 export interface DiscordServer extends Schema.Schema.Type<
@@ -802,8 +809,8 @@ export interface DiscordServer extends Schema.Schema.Type<
 
 export const DiscordVoiceConnection = Schema.Struct({
   state: Schema.String,
-  last_ping: Schema.NullOr(Schema.Finite),
-  average_ping: Schema.NullOr(Schema.Finite),
+  last_ping: NullOrMissing(Schema.Finite),
+  average_ping: NullOrMissing(Schema.Finite),
 });
 
 export interface DiscordVoiceConnection extends Schema.Schema.Type<
@@ -813,23 +820,23 @@ export interface DiscordVoiceConnection extends Schema.Schema.Type<
 export const DiscordUser = Schema.Struct({
   id: Schema.String,
   username: Schema.String,
-  global_name: Schema.NullOr(Schema.String),
-  avatar_url: Schema.NullOr(Schema.String),
+  global_name: NullOrMissing(Schema.String),
+  avatar_url: NullOrMissing(Schema.String),
 });
 
 export interface DiscordUser extends Schema.Schema.Type<typeof DiscordUser> {}
 
 export const DiscordCallMember = Schema.Struct({
   user: DiscordUser,
-  nick: Schema.NullOr(Schema.String),
+  nick: NullOrMissing(Schema.String),
   server_mute: Schema.Boolean,
   server_deaf: Schema.Boolean,
   self_mute: Schema.Boolean,
   self_deaf: Schema.Boolean,
   suppress: Schema.Boolean,
   speaking: Schema.Boolean,
-  local_mute: Schema.NullOr(Schema.Boolean),
-  volume: Schema.NullOr(Schema.Finite),
+  local_mute: NullOrMissing(Schema.Boolean),
+  volume: NullOrMissing(Schema.Finite),
 });
 
 export interface DiscordCallMember extends Schema.Schema.Type<
@@ -838,19 +845,19 @@ export interface DiscordCallMember extends Schema.Schema.Type<
 
 export const DiscordCall = Schema.Struct({
   channel: DiscordChannel,
-  server: Schema.NullOr(DiscordServer),
-  connection: Schema.NullOr(DiscordVoiceConnection),
-  me: Schema.NullOr(DiscordCallMember),
+  server: NullOrMissing(DiscordServer),
+  connection: NullOrMissing(DiscordVoiceConnection),
+  me: NullOrMissing(DiscordCallMember),
   members: Schema.Array(DiscordCallMember),
 });
 
 export interface DiscordCall extends Schema.Schema.Type<typeof DiscordCall> {}
 
 export const DiscordVoiceMode = Schema.Struct({
-  type: Schema.NullOr(Schema.String),
-  auto_threshold: Schema.NullOr(Schema.Boolean),
-  threshold: Schema.NullOr(Schema.Finite),
-  delay: Schema.NullOr(Schema.Finite),
+  type: NullOrMissing(Schema.String),
+  auto_threshold: NullOrMissing(Schema.Boolean),
+  threshold: NullOrMissing(Schema.Finite),
+  delay: NullOrMissing(Schema.Finite),
 });
 
 export interface DiscordVoiceMode extends Schema.Schema.Type<
@@ -858,9 +865,9 @@ export interface DiscordVoiceMode extends Schema.Schema.Type<
 > {}
 
 export const DiscordVoiceProcessing = Schema.Struct({
-  noise_suppression: Schema.NullOr(Schema.Boolean),
-  echo_cancellation: Schema.NullOr(Schema.Boolean),
-  automatic_gain_control: Schema.NullOr(Schema.Boolean),
+  noise_suppression: NullOrMissing(Schema.Boolean),
+  echo_cancellation: NullOrMissing(Schema.Boolean),
+  automatic_gain_control: NullOrMissing(Schema.Boolean),
 });
 
 export interface DiscordVoiceProcessing extends Schema.Schema.Type<
@@ -870,19 +877,19 @@ export interface DiscordVoiceProcessing extends Schema.Schema.Type<
 export const DiscordSound = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
-  server_id: Schema.NullOr(Schema.String),
-  emoji: Schema.NullOr(Schema.String),
-  emoji_url: Schema.NullOr(Schema.String),
+  server_id: NullOrMissing(Schema.String),
+  emoji: NullOrMissing(Schema.String),
+  emoji_url: NullOrMissing(Schema.String),
 });
 
 export interface DiscordSound extends Schema.Schema.Type<typeof DiscordSound> {}
 
 export const DiscordNotification = Schema.Struct({
-  message_id: Schema.NullOr(Schema.String),
+  message_id: NullOrMissing(Schema.String),
   channel_id: Schema.String,
   title: Schema.String,
   body: Schema.String,
-  icon_url: Schema.NullOr(Schema.String),
+  icon_url: NullOrMissing(Schema.String),
 });
 
 export interface DiscordNotification extends Schema.Schema.Type<
@@ -892,20 +899,20 @@ export interface DiscordNotification extends Schema.Schema.Type<
 export const DiscordData = Schema.Struct({
   connected: Schema.Boolean,
   authenticated: Schema.Boolean,
-  user: Schema.NullOr(DiscordUser),
-  call: Schema.NullOr(DiscordCall),
-  mute: Schema.NullOr(Schema.Boolean),
-  deaf: Schema.NullOr(Schema.Boolean),
-  input: Schema.NullOr(DiscordAudio),
-  output: Schema.NullOr(DiscordAudio),
-  mode: Schema.NullOr(DiscordVoiceMode),
-  processing: Schema.NullOr(DiscordVoiceProcessing),
-  qos: Schema.NullOr(Schema.Boolean),
-  silence_warning: Schema.NullOr(Schema.Boolean),
-  video: Schema.NullOr(Schema.Boolean),
-  screenshare: Schema.NullOr(Schema.Boolean),
-  sounds: Schema.NullOr(Schema.Array(DiscordSound)),
-  notification: Schema.NullOr(DiscordNotification),
+  user: NullOrMissing(DiscordUser),
+  call: NullOrMissing(DiscordCall),
+  mute: NullOrMissing(Schema.Boolean),
+  deaf: NullOrMissing(Schema.Boolean),
+  input: NullOrMissing(DiscordAudio),
+  output: NullOrMissing(DiscordAudio),
+  mode: NullOrMissing(DiscordVoiceMode),
+  processing: NullOrMissing(DiscordVoiceProcessing),
+  qos: NullOrMissing(Schema.Boolean),
+  silence_warning: NullOrMissing(Schema.Boolean),
+  video: NullOrMissing(Schema.Boolean),
+  screenshare: NullOrMissing(Schema.Boolean),
+  sounds: NullOrMissing(Schema.Array(DiscordSound)),
+  notification: NullOrMissing(DiscordNotification),
   error: Schema.optionalKey(Schema.NullOr(Schema.String)),
 });
 
@@ -928,7 +935,7 @@ export const DiskPartition = Schema.Struct({
   max_file_size: Schema.Finite,
   max_path_length: Schema.Finite,
   category: DiskMountCategory,
-  usage: Schema.NullOr(DiskUsage),
+  usage: NullOrMissing(DiskUsage),
 });
 
 export interface DiskPartition extends Schema.Schema.Type<
@@ -942,8 +949,8 @@ export const DiskIOCounters = Schema.Struct({
   write_bytes: Schema.Finite,
   read_time: Schema.Finite,
   write_time: Schema.Finite,
-  read_bytes_rate: Schema.NullOr(Schema.Finite),
-  write_bytes_rate: Schema.NullOr(Schema.Finite),
+  read_bytes_rate: NullOrMissing(Schema.Finite),
+  write_bytes_rate: NullOrMissing(Schema.Finite),
 });
 
 export interface DiskIOCounters extends Schema.Schema.Type<
@@ -953,8 +960,8 @@ export interface DiskIOCounters extends Schema.Schema.Type<
 export const Disk = Schema.Struct({
   name: Schema.String,
   partitions: Schema.Array(DiskPartition),
-  io_counters: Schema.NullOr(DiskIOCounters),
-  temperature: Schema.NullOr(Schema.Finite),
+  io_counters: NullOrMissing(DiskIOCounters),
+  temperature: NullOrMissing(Schema.Finite),
 });
 
 export interface Disk extends Schema.Schema.Type<typeof Disk> {}
@@ -964,7 +971,7 @@ export const DiskMountInfo = Schema.Struct({
   mount_point: Schema.String,
   filesystem_type: Schema.String,
   category: DiskMountCategory,
-  usage: Schema.NullOr(DiskUsage),
+  usage: NullOrMissing(DiskUsage),
 });
 
 export interface DiskMountInfo extends Schema.Schema.Type<
@@ -991,7 +998,7 @@ export interface DiskMountsResponse extends Schema.Schema.Type<
 
 export const DisksData = Schema.Struct({
   devices: Schema.Array(Disk),
-  io_counters: Schema.NullOr(DiskIOCounters),
+  io_counters: NullOrMissing(DiskIOCounters),
 });
 
 export interface DisksData extends Schema.Schema.Type<typeof DisksData> {}
@@ -1001,15 +1008,15 @@ export const Display = Schema.Struct({
   name: Schema.String,
   resolution_horizontal: Schema.Finite,
   resolution_vertical: Schema.Finite,
-  x: Schema.NullOr(Schema.Finite),
-  y: Schema.NullOr(Schema.Finite),
-  width: Schema.NullOr(Schema.Finite),
-  height: Schema.NullOr(Schema.Finite),
-  is_primary: Schema.NullOr(Schema.Boolean),
-  pixel_clock: Schema.NullOr(Schema.Finite),
-  refresh_rate: Schema.NullOr(Schema.Finite),
-  brightness: Schema.NullOr(Schema.Finite),
-  power_state: Schema.NullOr(DisplayPowerState),
+  x: NullOrMissing(Schema.Finite),
+  y: NullOrMissing(Schema.Finite),
+  width: NullOrMissing(Schema.Finite),
+  height: NullOrMissing(Schema.Finite),
+  is_primary: NullOrMissing(Schema.Boolean),
+  pixel_clock: NullOrMissing(Schema.Finite),
+  refresh_rate: NullOrMissing(Schema.Finite),
+  brightness: NullOrMissing(Schema.Finite),
+  power_state: NullOrMissing(DisplayPowerState),
 });
 
 export interface Display extends Schema.Schema.Type<typeof Display> {}
@@ -1022,9 +1029,9 @@ export const Fan = Schema.Struct({
   key: Schema.String,
   name: Schema.String,
   label: Schema.String,
-  speed_rpm: Schema.NullOr(Schema.Finite),
-  speed_min: Schema.NullOr(Schema.Finite),
-  speed_max: Schema.NullOr(Schema.Finite),
+  speed_rpm: NullOrMissing(Schema.Finite),
+  speed_min: NullOrMissing(Schema.Finite),
+  speed_max: NullOrMissing(Schema.Finite),
 });
 
 export interface Fan extends Schema.Schema.Type<typeof Fan> {}
@@ -1032,21 +1039,21 @@ export interface Fan extends Schema.Schema.Type<typeof Fan> {}
 export const GPU = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
-  core_clock: Schema.NullOr(Schema.Finite),
-  core_load: Schema.NullOr(Schema.Finite),
-  decoder_load: Schema.NullOr(Schema.Finite),
-  encoder_load: Schema.NullOr(Schema.Finite),
-  fan_speed: Schema.NullOr(Schema.Finite),
-  fan_speed_percent: Schema.NullOr(Schema.Finite),
-  memory_clock: Schema.NullOr(Schema.Finite),
-  memory_load: Schema.NullOr(Schema.Finite),
-  memory_free: Schema.NullOr(Schema.Finite),
-  memory_used: Schema.NullOr(Schema.Finite),
-  memory_total: Schema.NullOr(Schema.Finite),
-  performance_state: Schema.NullOr(Schema.String),
-  power_limit: Schema.NullOr(Schema.Finite),
-  power_usage: Schema.NullOr(Schema.Finite),
-  temperature: Schema.NullOr(Schema.Finite),
+  core_clock: NullOrMissing(Schema.Finite),
+  core_load: NullOrMissing(Schema.Finite),
+  decoder_load: NullOrMissing(Schema.Finite),
+  encoder_load: NullOrMissing(Schema.Finite),
+  fan_speed: NullOrMissing(Schema.Finite),
+  fan_speed_percent: NullOrMissing(Schema.Finite),
+  memory_clock: NullOrMissing(Schema.Finite),
+  memory_load: NullOrMissing(Schema.Finite),
+  memory_free: NullOrMissing(Schema.Finite),
+  memory_used: NullOrMissing(Schema.Finite),
+  memory_total: NullOrMissing(Schema.Finite),
+  performance_state: NullOrMissing(Schema.String),
+  power_limit: NullOrMissing(Schema.Finite),
+  power_usage: NullOrMissing(Schema.Finite),
+  temperature: NullOrMissing(Schema.Finite),
 });
 
 export interface GPU extends Schema.Schema.Type<typeof GPU> {}
@@ -1101,11 +1108,11 @@ export const HyprlandOptionValue = Schema.Struct({
   name: Schema.String,
   type: HyprlandOptionType,
   set: Schema.Boolean,
-  bool: Schema.NullOr(Schema.Boolean),
-  int: Schema.NullOr(Schema.Finite),
+  bool: NullOrMissing(Schema.Boolean),
+  int: NullOrMissing(Schema.Finite),
   vec2: Schema.Array(Schema.Finite),
-  float: Schema.NullOr(Schema.Finite),
-  string: Schema.NullOr(Schema.String),
+  float: NullOrMissing(Schema.Finite),
+  string: NullOrMissing(Schema.String),
 });
 
 export interface HyprlandOptionValue extends Schema.Schema.Type<
@@ -1114,8 +1121,8 @@ export interface HyprlandOptionValue extends Schema.Schema.Type<
 
 export const InputStatus = Schema.Struct({
   available: Schema.Boolean,
-  backend: Schema.NullOr(Schema.String),
-  reason: Schema.NullOr(Schema.String),
+  backend: NullOrMissing(Schema.String),
+  reason: NullOrMissing(Schema.String),
 });
 
 export interface InputStatus extends Schema.Schema.Type<typeof InputStatus> {}
@@ -1126,80 +1133,80 @@ export const MediaPlayer = Schema.Struct({
   status: Schema.String,
   title: Schema.String,
   artist: Schema.String,
-  album_artist: Schema.NullOr(Schema.String),
-  album_title: Schema.NullOr(Schema.String),
-  duration: Schema.NullOr(Schema.Finite),
-  is_next_enabled: Schema.NullOr(Schema.Boolean),
-  is_pause_enabled: Schema.NullOr(Schema.Boolean),
-  is_play_enabled: Schema.NullOr(Schema.Boolean),
-  is_previous_enabled: Schema.NullOr(Schema.Boolean),
-  is_seek_enabled: Schema.NullOr(Schema.Boolean),
-  is_stop_enabled: Schema.NullOr(Schema.Boolean),
-  playback_rate: Schema.NullOr(Schema.Finite),
-  position: Schema.NullOr(Schema.Finite),
-  repeat: Schema.NullOr(Schema.String),
-  shuffle: Schema.NullOr(Schema.Boolean),
-  thumbnail: Schema.NullOr(Schema.String),
-  track_number: Schema.NullOr(Schema.Finite),
-  volume: Schema.NullOr(Schema.Finite),
+  album_artist: NullOrMissing(Schema.String),
+  album_title: NullOrMissing(Schema.String),
+  duration: NullOrMissing(Schema.Finite),
+  is_next_enabled: NullOrMissing(Schema.Boolean),
+  is_pause_enabled: NullOrMissing(Schema.Boolean),
+  is_play_enabled: NullOrMissing(Schema.Boolean),
+  is_previous_enabled: NullOrMissing(Schema.Boolean),
+  is_seek_enabled: NullOrMissing(Schema.Boolean),
+  is_stop_enabled: NullOrMissing(Schema.Boolean),
+  playback_rate: NullOrMissing(Schema.Finite),
+  position: NullOrMissing(Schema.Finite),
+  repeat: NullOrMissing(Schema.String),
+  shuffle: NullOrMissing(Schema.Boolean),
+  thumbnail: NullOrMissing(Schema.String),
+  track_number: NullOrMissing(Schema.Finite),
+  volume: NullOrMissing(Schema.Finite),
 });
 
 export interface MediaPlayer extends Schema.Schema.Type<typeof MediaPlayer> {}
 
 export const MediaData = Schema.Struct({
-  album_artist: Schema.NullOr(Schema.String),
-  album_title: Schema.NullOr(Schema.String),
-  artist: Schema.NullOr(Schema.String),
-  duration: Schema.NullOr(Schema.Finite),
-  is_fast_forward_enabled: Schema.NullOr(Schema.Boolean),
-  is_next_enabled: Schema.NullOr(Schema.Boolean),
-  is_pause_enabled: Schema.NullOr(Schema.Boolean),
-  is_play_enabled: Schema.NullOr(Schema.Boolean),
-  is_previous_enabled: Schema.NullOr(Schema.Boolean),
-  is_rewind_enabled: Schema.NullOr(Schema.Boolean),
-  is_seek_enabled: Schema.NullOr(Schema.Boolean),
-  is_stop_enabled: Schema.NullOr(Schema.Boolean),
-  playback_rate: Schema.NullOr(Schema.Finite),
-  player: Schema.NullOr(Schema.String),
+  album_artist: NullOrMissing(Schema.String),
+  album_title: NullOrMissing(Schema.String),
+  artist: NullOrMissing(Schema.String),
+  duration: NullOrMissing(Schema.Finite),
+  is_fast_forward_enabled: NullOrMissing(Schema.Boolean),
+  is_next_enabled: NullOrMissing(Schema.Boolean),
+  is_pause_enabled: NullOrMissing(Schema.Boolean),
+  is_play_enabled: NullOrMissing(Schema.Boolean),
+  is_previous_enabled: NullOrMissing(Schema.Boolean),
+  is_rewind_enabled: NullOrMissing(Schema.Boolean),
+  is_seek_enabled: NullOrMissing(Schema.Boolean),
+  is_stop_enabled: NullOrMissing(Schema.Boolean),
+  playback_rate: NullOrMissing(Schema.Finite),
+  player: NullOrMissing(Schema.String),
   players: Schema.Array(MediaPlayer),
-  position: Schema.NullOr(Schema.Finite),
-  repeat: Schema.NullOr(Schema.String),
-  shuffle: Schema.NullOr(Schema.Boolean),
-  status: Schema.NullOr(Schema.String),
-  subtitle: Schema.NullOr(Schema.String),
-  thumbnail: Schema.NullOr(Schema.String),
-  title: Schema.NullOr(Schema.String),
-  track_number: Schema.NullOr(Schema.Finite),
-  type: Schema.NullOr(Schema.String),
-  updated_at: Schema.NullOr(Schema.Finite),
-  volume: Schema.NullOr(Schema.Finite),
+  position: NullOrMissing(Schema.Finite),
+  repeat: NullOrMissing(Schema.String),
+  shuffle: NullOrMissing(Schema.Boolean),
+  status: NullOrMissing(Schema.String),
+  subtitle: NullOrMissing(Schema.String),
+  thumbnail: NullOrMissing(Schema.String),
+  title: NullOrMissing(Schema.String),
+  track_number: NullOrMissing(Schema.Finite),
+  type: NullOrMissing(Schema.String),
+  updated_at: NullOrMissing(Schema.Finite),
+  volume: NullOrMissing(Schema.Finite),
 });
 
 export interface MediaData extends Schema.Schema.Type<typeof MediaData> {}
 
 export const MemorySwap = Schema.Struct({
-  total: Schema.NullOr(Schema.Finite),
-  used: Schema.NullOr(Schema.Finite),
-  free: Schema.NullOr(Schema.Finite),
-  percent: Schema.NullOr(Schema.Finite),
-  sin: Schema.NullOr(Schema.Finite),
-  sout: Schema.NullOr(Schema.Finite),
+  total: NullOrMissing(Schema.Finite),
+  used: NullOrMissing(Schema.Finite),
+  free: NullOrMissing(Schema.Finite),
+  percent: NullOrMissing(Schema.Finite),
+  sin: NullOrMissing(Schema.Finite),
+  sout: NullOrMissing(Schema.Finite),
 });
 
 export interface MemorySwap extends Schema.Schema.Type<typeof MemorySwap> {}
 
 export const MemoryVirtual = Schema.Struct({
-  total: Schema.NullOr(Schema.Finite),
-  available: Schema.NullOr(Schema.Finite),
-  percent: Schema.NullOr(Schema.Finite),
-  used: Schema.NullOr(Schema.Finite),
-  free: Schema.NullOr(Schema.Finite),
-  active: Schema.NullOr(Schema.Finite),
-  inactive: Schema.NullOr(Schema.Finite),
-  buffers: Schema.NullOr(Schema.Finite),
-  cached: Schema.NullOr(Schema.Finite),
-  wired: Schema.NullOr(Schema.Finite),
-  shared: Schema.NullOr(Schema.Finite),
+  total: NullOrMissing(Schema.Finite),
+  available: NullOrMissing(Schema.Finite),
+  percent: NullOrMissing(Schema.Finite),
+  used: NullOrMissing(Schema.Finite),
+  free: NullOrMissing(Schema.Finite),
+  active: NullOrMissing(Schema.Finite),
+  inactive: NullOrMissing(Schema.Finite),
+  buffers: NullOrMissing(Schema.Finite),
+  cached: NullOrMissing(Schema.Finite),
+  wired: NullOrMissing(Schema.Finite),
+  shared: NullOrMissing(Schema.Finite),
 });
 
 export interface MemoryVirtual extends Schema.Schema.Type<
@@ -1207,8 +1214,8 @@ export interface MemoryVirtual extends Schema.Schema.Type<
 > {}
 
 export const MemoryData = Schema.Struct({
-  swap: Schema.NullOr(MemorySwap),
-  virtual: Schema.NullOr(MemoryVirtual),
+  swap: NullOrMissing(MemorySwap),
+  virtual: NullOrMissing(MemoryVirtual),
 });
 
 export interface MemoryData extends Schema.Schema.Type<typeof MemoryData> {}
@@ -1255,11 +1262,11 @@ export const Module = Schema.Struct({
 export interface Module extends Schema.Schema.Type<typeof Module> {}
 
 export const NetworkAddress = Schema.Struct({
-  address: Schema.NullOr(Schema.String),
-  family: Schema.NullOr(Schema.String),
-  netmask: Schema.NullOr(Schema.String),
-  broadcast: Schema.NullOr(Schema.String),
-  ptp: Schema.NullOr(Schema.String),
+  address: NullOrMissing(Schema.String),
+  family: NullOrMissing(Schema.String),
+  netmask: NullOrMissing(Schema.String),
+  broadcast: NullOrMissing(Schema.String),
+  ptp: NullOrMissing(Schema.String),
 });
 
 export interface NetworkAddress extends Schema.Schema.Type<
@@ -1267,57 +1274,57 @@ export interface NetworkAddress extends Schema.Schema.Type<
 > {}
 
 export const NetworkStats = Schema.Struct({
-  isup: Schema.NullOr(Schema.Boolean),
-  duplex: Schema.NullOr(Schema.String),
-  speed: Schema.NullOr(Schema.Finite),
-  mtu: Schema.NullOr(Schema.Finite),
+  isup: NullOrMissing(Schema.Boolean),
+  duplex: NullOrMissing(Schema.String),
+  speed: NullOrMissing(Schema.Finite),
+  mtu: NullOrMissing(Schema.Finite),
   flags: Schema.Array(Schema.String),
 });
 
 export interface NetworkStats extends Schema.Schema.Type<typeof NetworkStats> {}
 
 export const NetworkIO = Schema.Struct({
-  bytes_sent: Schema.NullOr(Schema.Finite),
-  bytes_recv: Schema.NullOr(Schema.Finite),
-  packets_sent: Schema.NullOr(Schema.Finite),
-  packets_recv: Schema.NullOr(Schema.Finite),
-  errin: Schema.NullOr(Schema.Finite),
-  errout: Schema.NullOr(Schema.Finite),
-  dropin: Schema.NullOr(Schema.Finite),
-  dropout: Schema.NullOr(Schema.Finite),
-  bytes_sent_rate: Schema.NullOr(Schema.Finite),
-  bytes_recv_rate: Schema.NullOr(Schema.Finite),
+  bytes_sent: NullOrMissing(Schema.Finite),
+  bytes_recv: NullOrMissing(Schema.Finite),
+  packets_sent: NullOrMissing(Schema.Finite),
+  packets_recv: NullOrMissing(Schema.Finite),
+  errin: NullOrMissing(Schema.Finite),
+  errout: NullOrMissing(Schema.Finite),
+  dropin: NullOrMissing(Schema.Finite),
+  dropout: NullOrMissing(Schema.Finite),
+  bytes_sent_rate: NullOrMissing(Schema.Finite),
+  bytes_recv_rate: NullOrMissing(Schema.Finite),
 });
 
 export interface NetworkIO extends Schema.Schema.Type<typeof NetworkIO> {}
 
 export const NetworkWifi = Schema.Struct({
-  ssid: Schema.NullOr(Schema.String),
-  signal: Schema.NullOr(Schema.Finite),
-  signal_percent: Schema.NullOr(Schema.Finite),
-  link_rate: Schema.NullOr(Schema.Finite),
+  ssid: NullOrMissing(Schema.String),
+  signal: NullOrMissing(Schema.Finite),
+  signal_percent: NullOrMissing(Schema.Finite),
+  link_rate: NullOrMissing(Schema.Finite),
 });
 
 export interface NetworkWifi extends Schema.Schema.Type<typeof NetworkWifi> {}
 
 export const Network = Schema.Struct({
-  name: Schema.NullOr(Schema.String),
+  name: NullOrMissing(Schema.String),
   addresses: Schema.Array(NetworkAddress),
-  stats: Schema.NullOr(NetworkStats),
-  io: Schema.NullOr(NetworkIO),
-  wifi: Schema.NullOr(NetworkWifi),
+  stats: NullOrMissing(NetworkStats),
+  io: NullOrMissing(NetworkIO),
+  wifi: NullOrMissing(NetworkWifi),
 });
 
 export interface Network extends Schema.Schema.Type<typeof Network> {}
 
 export const NetworkConnection = Schema.Struct({
-  fd: Schema.NullOr(Schema.Finite),
-  family: Schema.NullOr(Schema.Finite),
-  type: Schema.NullOr(Schema.Finite),
-  laddr: Schema.NullOr(Schema.String),
-  raddr: Schema.NullOr(Schema.String),
-  status: Schema.NullOr(Schema.String),
-  pid: Schema.NullOr(Schema.Finite),
+  fd: NullOrMissing(Schema.Finite),
+  family: NullOrMissing(Schema.Finite),
+  type: NullOrMissing(Schema.Finite),
+  laddr: NullOrMissing(Schema.String),
+  raddr: NullOrMissing(Schema.String),
+  status: NullOrMissing(Schema.String),
+  pid: NullOrMissing(Schema.Finite),
 });
 
 export interface NetworkConnection extends Schema.Schema.Type<
@@ -1326,7 +1333,7 @@ export interface NetworkConnection extends Schema.Schema.Type<
 
 export const NetworksData = Schema.Struct({
   connections: Schema.Array(NetworkConnection),
-  io: Schema.NullOr(NetworkIO),
+  io: NullOrMissing(NetworkIO),
   networks: Schema.Array(Network),
 });
 
@@ -1342,15 +1349,15 @@ export interface PowerStateEvent extends Schema.Schema.Type<
 
 export const Process = Schema.Struct({
   id: Schema.Finite,
-  parent: Schema.NullOr(Schema.Finite),
-  name: Schema.NullOr(Schema.String),
-  cpu_usage: Schema.NullOr(Schema.Finite),
-  created: Schema.NullOr(Schema.Finite),
-  memory_usage: Schema.NullOr(Schema.Finite),
-  path: Schema.NullOr(Schema.String),
-  status: Schema.NullOr(Schema.String),
-  username: Schema.NullOr(Schema.String),
-  working_directory: Schema.NullOr(Schema.String),
+  parent: NullOrMissing(Schema.Finite),
+  name: NullOrMissing(Schema.String),
+  cpu_usage: NullOrMissing(Schema.Finite),
+  created: NullOrMissing(Schema.Finite),
+  memory_usage: NullOrMissing(Schema.Finite),
+  path: NullOrMissing(Schema.String),
+  status: NullOrMissing(Schema.String),
+  username: NullOrMissing(Schema.String),
+  working_directory: NullOrMissing(Schema.String),
 });
 
 export interface Process extends Schema.Schema.Type<typeof Process> {}
@@ -1450,18 +1457,18 @@ export interface SensorsNVIDIADriver extends Schema.Schema.Type<
 export const SensorsNVIDIAGPU = Schema.Struct({
   id: Schema.Finite,
   name: Schema.String,
-  bios_oem_revision: Schema.NullOr(Schema.Finite),
-  bios_revision: Schema.NullOr(Schema.Finite),
-  bios_version: Schema.NullOr(Schema.String),
-  current_fan_speed_level: Schema.NullOr(Schema.Finite),
-  current_fan_speed_rpm: Schema.NullOr(Schema.Finite),
-  driver_model: Schema.NullOr(Schema.Finite),
-  memory_available: Schema.NullOr(Schema.Finite),
-  memory_capacity: Schema.NullOr(Schema.Finite),
-  memory_maker: Schema.NullOr(Schema.String),
-  serial: Schema.NullOr(Schema.String),
-  system_type: Schema.NullOr(Schema.String),
-  type: Schema.NullOr(Schema.String),
+  bios_oem_revision: NullOrMissing(Schema.Finite),
+  bios_revision: NullOrMissing(Schema.Finite),
+  bios_version: NullOrMissing(Schema.String),
+  current_fan_speed_level: NullOrMissing(Schema.Finite),
+  current_fan_speed_rpm: NullOrMissing(Schema.Finite),
+  driver_model: NullOrMissing(Schema.Finite),
+  memory_available: NullOrMissing(Schema.Finite),
+  memory_capacity: NullOrMissing(Schema.Finite),
+  memory_maker: NullOrMissing(Schema.String),
+  serial: NullOrMissing(Schema.String),
+  system_type: NullOrMissing(Schema.String),
+  type: NullOrMissing(Schema.String),
 });
 
 export interface SensorsNVIDIAGPU extends Schema.Schema.Type<
@@ -1469,9 +1476,9 @@ export interface SensorsNVIDIAGPU extends Schema.Schema.Type<
 > {}
 
 export const SensorsNVIDIA = Schema.Struct({
-  chipset: Schema.NullOr(SensorsNVIDIAChipset),
+  chipset: NullOrMissing(SensorsNVIDIAChipset),
   displays: Schema.Array(SensorsNVIDIADisplay),
-  driver: Schema.NullOr(SensorsNVIDIADriver),
+  driver: NullOrMissing(SensorsNVIDIADriver),
   gpus: Schema.Array(SensorsNVIDIAGPU),
 });
 
@@ -1481,7 +1488,7 @@ export interface SensorsNVIDIA extends Schema.Schema.Type<
 
 export const SensorsWindows = Schema.Struct({
   hardware: Schema.Array(SensorsWindowsHardware),
-  nvidia: Schema.NullOr(SensorsNVIDIA),
+  nvidia: NullOrMissing(SensorsNVIDIA),
 });
 
 export interface SensorsWindows extends Schema.Schema.Type<
@@ -1491,7 +1498,7 @@ export interface SensorsWindows extends Schema.Schema.Type<
 export const SensorsData = Schema.Struct({
   fans: Schema.Array(Fan),
   temperatures: Schema.Array(Temperature),
-  windows_sensors: Schema.NullOr(SensorsWindows),
+  windows_sensors: NullOrMissing(SensorsWindows),
 });
 
 export interface SensorsData extends Schema.Schema.Type<typeof SensorsData> {}
@@ -1499,8 +1506,8 @@ export interface SensorsData extends Schema.Schema.Type<typeof SensorsData> {}
 export const ServiceAction = Schema.Struct({
   id: Schema.String,
   label: Schema.String,
-  confirm: Schema.NullOr(Schema.String),
-  disabled: Schema.NullOr(Schema.String),
+  confirm: NullOrMissing(Schema.String),
+  disabled: NullOrMissing(Schema.String),
 });
 
 export interface ServiceAction extends Schema.Schema.Type<
@@ -1524,7 +1531,7 @@ export const ServiceBusy = Schema.Struct({
   provider: Schema.String,
   item: Schema.String,
   label: Schema.String,
-  since: Schema.NullOr(Schema.Finite),
+  since: NullOrMissing(Schema.Finite),
 });
 
 export interface ServiceBusy extends Schema.Schema.Type<typeof ServiceBusy> {}
@@ -1541,8 +1548,8 @@ export const ServiceStat = Schema.Struct({
   id: Schema.String,
   label: Schema.String,
   value: Schema.Unknown,
-  unit: Schema.NullOr(Schema.String),
-  kind: Schema.NullOr(ServiceStatKind),
+  unit: NullOrMissing(Schema.String),
+  kind: NullOrMissing(ServiceStatKind),
 });
 
 export interface ServiceStat extends Schema.Schema.Type<typeof ServiceStat> {}
@@ -1570,12 +1577,12 @@ export const ServiceItem = Schema.Struct({
   label: Schema.String,
   kind: Schema.String,
   health: ServiceHealth,
-  summary: Schema.NullOr(Schema.String),
+  summary: NullOrMissing(Schema.String),
   busy: Schema.Boolean,
-  last_run: Schema.NullOr(Schema.Finite),
-  last_success: Schema.NullOr(Schema.Finite),
-  next_run: Schema.NullOr(Schema.Finite),
-  progress: Schema.NullOr(Schema.Finite),
+  last_run: NullOrMissing(Schema.Finite),
+  last_success: NullOrMissing(Schema.Finite),
+  next_run: NullOrMissing(Schema.Finite),
+  progress: NullOrMissing(Schema.Finite),
   stats: Schema.Array(ServiceStat),
   notes: Schema.Array(Schema.String),
   lists: Schema.Array(ServiceList),
@@ -1586,8 +1593,8 @@ export interface ServiceItem extends Schema.Schema.Type<typeof ServiceItem> {}
 
 export const ServiceProvider = Schema.Struct({
   id: Schema.String,
-  updated: Schema.NullOr(Schema.Finite),
-  error: Schema.NullOr(Schema.String),
+  updated: NullOrMissing(Schema.Finite),
+  error: NullOrMissing(Schema.String),
 });
 
 export interface ServiceProvider extends Schema.Schema.Type<
@@ -1617,7 +1624,7 @@ export interface SystemUser extends Schema.Schema.Type<typeof SystemUser> {}
 export const SystemPackageUpdate = Schema.Struct({
   name: Schema.String,
   version: Schema.String,
-  current_version: Schema.NullOr(Schema.String),
+  current_version: NullOrMissing(Schema.String),
 });
 
 export interface SystemPackageUpdate extends Schema.Schema.Type<
@@ -1629,8 +1636,8 @@ export const SystemFailedUnit = Schema.Struct({
   description: Schema.String,
   scope: Schema.String,
   load_state: Schema.String,
-  result: Schema.NullOr(Schema.String),
-  since: Schema.NullOr(Schema.Finite),
+  result: NullOrMissing(Schema.String),
+  since: NullOrMissing(Schema.Finite),
 });
 
 export interface SystemFailedUnit extends Schema.Schema.Type<
@@ -1646,7 +1653,7 @@ export const SystemData = Schema.Struct({
   mac_address: Schema.String,
   platform_version: Schema.String,
   platform: Schema.String,
-  power_usage: Schema.NullOr(Schema.Finite),
+  power_usage: NullOrMissing(Schema.Finite),
   uptime: Schema.Finite,
   users: Schema.Array(SystemUser),
   uuid: Schema.String,
@@ -1654,21 +1661,21 @@ export const SystemData = Schema.Struct({
   camera_usage: Schema.Array(Schema.String),
   microphone_usage: Schema.Array(Schema.String),
   ip_address_6: Schema.String,
-  pending_reboot: Schema.NullOr(Schema.Boolean),
-  package_updates: Schema.NullOr(Schema.Finite),
-  package_update_list: Schema.NullOr(Schema.Array(SystemPackageUpdate)),
+  pending_reboot: NullOrMissing(Schema.Boolean),
+  package_updates: NullOrMissing(Schema.Finite),
+  package_update_list: NullOrMissing(Schema.Array(SystemPackageUpdate)),
   run_mode: RunMode,
-  version_latest_url: Schema.NullOr(Schema.String),
-  version_latest: Schema.NullOr(Schema.String),
-  version_newer_available: Schema.NullOr(Schema.Boolean),
-  device_info: Schema.NullOr(DeviceInfo),
-  failed_units: Schema.NullOr(Schema.Array(SystemFailedUnit)),
-  idle_time: Schema.NullOr(Schema.Finite),
-  locked: Schema.NullOr(Schema.Boolean),
-  power_profile: Schema.NullOr(Schema.String),
+  version_latest_url: NullOrMissing(Schema.String),
+  version_latest: NullOrMissing(Schema.String),
+  version_newer_available: NullOrMissing(Schema.Boolean),
+  device_info: NullOrMissing(DeviceInfo),
+  failed_units: NullOrMissing(Schema.Array(SystemFailedUnit)),
+  idle_time: NullOrMissing(Schema.Finite),
+  locked: NullOrMissing(Schema.Boolean),
+  power_profile: NullOrMissing(Schema.String),
   power_profiles: Schema.Array(Schema.String),
-  keep_awake: Schema.NullOr(Schema.Boolean),
-  keep_awake_until: Schema.NullOr(Schema.Finite),
+  keep_awake: NullOrMissing(Schema.Boolean),
+  keep_awake_until: NullOrMissing(Schema.Finite),
 });
 
 export interface SystemData extends Schema.Schema.Type<typeof SystemData> {}
