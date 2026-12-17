@@ -22,8 +22,8 @@
     },
     "client/android/shell/build.gradle.kts": {
       "item": "android-shell",
-      "sha": "5aefefab47d3b4637dac68a6febc4e387d6379fe",
-      "hash": "f79c72a8ce606d31ba4d7dca21561e4748640e486dbde0519a12e74bfc2732bf"
+      "sha": "7d153a7d6e7f2bb37652db446aef4abe68683905",
+      "hash": "6c52ef49c34579c7988c19a5bb267c698d763611b99840d36db510b0c922bc97"
     },
     "client/android/shell/consumer-rules.pro": {
       "item": "android-shell",
