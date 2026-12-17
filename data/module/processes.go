@@ -97,6 +97,13 @@ func (pm ProcessModule) Update(ctx context.Context) (any, error) {
 			proc.WorkingDirectory = &cwd
 		}
 
+		// Get Parent Process ID
+		ppid, err := p.PpidWithContext(ctx)
+		if err == nil {
+			parentProcessID := float64(ppid)
+			proc.Parent = &parentProcessID
+		}
+
 		// Add process to data
 		processesData = append(processesData, proc)
 	}

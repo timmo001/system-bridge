@@ -11,6 +11,7 @@ class Process:
     """Process."""
 
     id: float
+    parent: float | None = None
     name: str | None = None
     cpu_usage: float | None = None
     created: float | None = None
