@@ -1342,7 +1342,7 @@ export interface PowerStateEvent extends Schema.Schema.Type<
 
 export const Process = Schema.Struct({
   id: Schema.Finite,
-  parent: Schema.Finite,
+  parent: Schema.NullOr(Schema.Finite),
   name: Schema.NullOr(Schema.String),
   cpu_usage: Schema.NullOr(Schema.Finite),
   created: Schema.NullOr(Schema.Finite),
