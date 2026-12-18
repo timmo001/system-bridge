@@ -281,7 +281,7 @@ jobs:
 
       - name: Sign executable
         if: steps.signing.outputs.policy
-        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: a343f0c2-03a8-4040-a811-c98b7b78a89f
@@ -317,7 +317,7 @@ jobs:
 
       - name: Sign installer
         if: steps.signing.outputs.policy && steps.nsis.outcome == 'success'
-        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: a343f0c2-03a8-4040-a811-c98b7b78a89f
