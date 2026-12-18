@@ -12,8 +12,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@opencode/plugin": "2.6.2",
-    "@opencode/schema": "2.6.2",
+    "@opencode/plugin": "2.6.3",
+    "@opencode/schema": "2.6.3",
     "effect": "4.1.0"
   },
   "devDependencies": {
