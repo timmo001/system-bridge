@@ -10,8 +10,10 @@
       "sourceType": "github"
     },
     "code-review": {
-      "computedHash": "62d8744e3a6fa14cd0d8e198f62e040538f5160926af81d93f0ff35fa64e7e59",
-      "ref": "464b598d62528b331021dee2242fc7febb242f11",
+      "commit": "1c22f7a17f641176a64fce74c0839ee01995e2f2",
+      "computedHash": "b0ea3e346a8296978b8f9c218adcff9c74b75450b72c4a19bebb00ab4d41ccf1",
+      "installMode": "copy",
+      "ref": "1c22f7a17f641176a64fce74c0839ee01995e2f2",
       "skillPath": "code-review/SKILL.md",
       "source": "timmo001/skills",
       "sourceType": "github"
