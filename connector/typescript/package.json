@@ -62,7 +62,7 @@
     "@types/bun": "1.4.5",
     "effect": "4.2.1",
     "oxlint": "1.98.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",
     "typescript": "7.0.2"
   }
