@@ -34,6 +34,7 @@ type lastInputInfo struct {
 // wtsInfoEx is WTSINFOEXW up to the level 1 session flags
 type wtsInfoEx struct {
 	Level        uint32
+	_            uint32
 	SessionID    uint32
 	SessionState int32
 	SessionFlags int32
