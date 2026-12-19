@@ -602,7 +602,7 @@ export class PageDiscord extends SbPage {
     const discord = this.#data.value.discord;
 
     // Nothing to control until Discord is connected and signed in
-    if (discord === undefined || !discord.authenticated) return nothing;
+    if (!discord?.authenticated) return nothing;
 
     const result = actionResult(this.#control.value, "");
 
