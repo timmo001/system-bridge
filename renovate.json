@@ -42,11 +42,6 @@
   ],
   "packageRules": [
     {
-      "description": "@effect/tsgo 0.78.0 supports TypeScript 7.0.2 and 7.1 prereleases only, so its prepare script fails on 7.1.2. Hold TypeScript below 7.1 until an @effect/tsgo release supports it.",
-      "matchDepNames": ["typescript"],
-      "allowedVersions": "<7.1"
-    },
-    {
       "description": "Update every Python version that follows Home Assistant together.",
       "matchDatasources": [
         "custom.home-assistant-python",

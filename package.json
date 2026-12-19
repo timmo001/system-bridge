@@ -12,7 +12,7 @@
     "opencode-plugin"
   ],
   "devDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "overrides": {
     "effect": "4.2.1"
