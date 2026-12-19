@@ -12,7 +12,7 @@ uv = "0.14.0"
 hk = "2.17.0"
 pkl = "0.33.2"
 "pipx:yamllint" = "1.38.0"
-"npm:markdownlint-cli2" = "0.24.2"
+"npm:markdownlint-cli2" = "0.25.0"
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
 

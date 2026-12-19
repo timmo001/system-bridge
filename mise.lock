@@ -355,10 +355,10 @@ checksum = "sha256:d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37d
 url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools."npm:markdownlint-cli2"]]
-version = "0.24.2"
-aube = { path = ".mise/locks/npm-markdownlint-cli2/0.24.2", digest = "sha256:db093e2bac71e1c526358d67e3105d4d68674de1f8a7ab8d2150ca4489f89451" }
+version = "0.25.0"
+aube = { path = ".mise/locks/npm-markdownlint-cli2/0.25.0", digest = "sha256:5361336908a187a331ce3da0d66fe3172248cc148b0f3ae9427fadecf4838f21" }
 backend = "npm:markdownlint-cli2"
-specifiers = ["0.24.2"]
+specifiers = ["0.25.0"]
 
 [[tools."pipx:yamllint"]]
 version = "1.38.0"
