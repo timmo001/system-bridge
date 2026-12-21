@@ -8,6 +8,14 @@ import (
 	"time"
 )
 
+// IsLoopbackAddr reports whether an "IP:port" address is on the loopback
+// interface, as a request from the computer itself is. An address that doesn't
+// parse is not loopback.
+func IsLoopbackAddr(addr string) bool {
+	host, _, err := net.SplitHostPort(addr)
+	return err == nil && net.ParseIP(host).IsLoopback()
+}
+
 // PrimaryIPv4Address is the IPv4 address on the default route
 func PrimaryIPv4Address() string {
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)

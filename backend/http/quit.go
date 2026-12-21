@@ -1,10 +1,10 @@
 package http
 
 import (
-	"net"
 	"net/http"
 
 	"github.com/timmo001/system-bridge/keys"
+	"github.com/timmo001/system-bridge/utils"
 )
 
 // QuitHandler lets the local desktop client request a graceful shutdown.
@@ -15,8 +15,7 @@ func QuitHandler(auth *keys.Auth, quit func()) http.HandlerFunc {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		host, _, err := net.SplitHostPort(r.RemoteAddr)
-		if err != nil || !net.ParseIP(host).IsLoopback() {
+		if !utils.IsLoopbackAddr(r.RemoteAddr) {
 			http.Error(w, "Local requests only", http.StatusForbidden)
 			return
 		}

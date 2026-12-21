@@ -119,7 +119,7 @@ The response type is `PROCESS_KILLED`, and the processes module updates straight
 
 ## Exit application
 
-Send `EXIT_APPLICATION` with empty `data` to stop the System Bridge backend.
+Send `EXIT_APPLICATION` with empty `data` to stop the System Bridge backend. It's only accepted from the computer itself: from another computer it gets an `ERROR` with the subtype `BAD_REQUEST`.
 
 ```json title="Request"
 {
