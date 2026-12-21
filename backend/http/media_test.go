@@ -78,3 +78,47 @@ func TestServeMediaFileDataHandlerAuth(t *testing.T) {
 		})
 	}
 }
+
+func TestServeMediaFileDataStaysInsideBase(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", t.TempDir())
+	musicDir := filepath.Join(home, "Music")
+	outsideDir := filepath.Join(home, "Secret")
+	for _, dir := range []string{musicDir, outsideDir} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, file := range []string{
+		filepath.Join(musicDir, "..hidden.mp3"),
+		filepath.Join(outsideDir, "secret.mp3"),
+	} {
+		if err := os.WriteFile(file, []byte("audio"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(outsideDir, filepath.Join(musicDir, "link-out")); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	auth := &keys.Auth{Shared: "shared-token"}
+
+	for _, test := range []struct {
+		name, path string
+		status     int
+	}{
+		{"name starting with dots", "..hidden.mp3", http.StatusOK},
+		{"parent folder", "../Secret/secret.mp3", http.StatusForbidden},
+		{"symlink out of the base", "link-out/secret.mp3", http.StatusForbidden},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			query := url.Values{"base": {"music"}, "path": {test.path}, "token": {"shared-token"}}
+			request := httptest.NewRequest(http.MethodGet, "/api/media/file/data?"+query.Encode(), nil)
+			response := httptest.NewRecorder()
+			ServeMediaFileDataHandler(auth)(response, request)
+			if response.Code != test.status {
+				t.Fatalf("got status %d, want %d: %s", response.Code, test.status, response.Body.String())
+			}
+		})
+	}
+}

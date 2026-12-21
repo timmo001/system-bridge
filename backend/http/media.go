@@ -20,6 +20,7 @@ import (
 
 	"github.com/timmo001/system-bridge/keys"
 	"github.com/timmo001/system-bridge/settings"
+	"github.com/timmo001/system-bridge/utils"
 	"github.com/timmo001/system-bridge/utils/handlers/filesystem"
 )
 
@@ -76,14 +77,10 @@ func serveMediaFile(w http.ResponseWriter, r *http.Request, auth *keys.Auth) {
 		return
 	}
 
-	// Construct full file path
-	fullPath := filepath.Join(basePath, path)
-
-	// Security: Clean and validate path to prevent directory traversal
-	cleanPath := filepath.Clean(fullPath)
-	relPath, err := filepath.Rel(basePath, cleanPath)
-	if err != nil || strings.HasPrefix(relPath, "..") {
-		slog.Error("Path traversal attempt detected", "requested_path", fullPath, "base_path", basePath, "rel_path", relPath)
+	// Construct the full file path, refusing one that leaves the base
+	cleanPath, err := utils.JoinWithin(basePath, path)
+	if err != nil {
+		slog.Error("Path traversal attempt detected", "requested_path", path, "base_path", basePath)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusForbidden)
 		if err := json.NewEncoder(w).Encode(map[string]string{"error": "Access denied"}); err != nil {

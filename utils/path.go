@@ -1,16 +1,67 @@
 package utils
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 
 	"github.com/adrg/xdg"
 )
 
 const logDirPermissions os.FileMode = 0700
+
+// ErrOutsideBase is returned for a path that leaves its base directory
+var ErrOutsideBase = errors.New("path is outside the base directory")
+
+// outside reports whether path is not base or inside it, by name alone
+func outside(base, path string) bool {
+	rel, err := filepath.Rel(base, path)
+	return err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel)
+}
+
+// resolveExisting resolves the symlinks in the part of a path that exists,
+// and keeps the rest as it is
+func resolveExisting(path string) (string, error) {
+	resolved, err := filepath.EvalSymlinks(path)
+	if err == nil {
+		return resolved, nil
+	}
+	parent := filepath.Dir(path)
+	if !errors.Is(err, fs.ErrNotExist) || parent == path {
+		return "", err
+	}
+	resolvedParent, err := resolveExisting(parent)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(resolvedParent, filepath.Base(path)), nil
+}
+
+// JoinWithin joins a path a client gave onto a base directory, and refuses a
+// result outside it, such as "../../etc" or a symlink in the base that leads
+// out of it. The base may itself be a symlink, and a symlink that stays
+// inside the base is fine. It returns the joined path, not the resolved one.
+// A symlink made between this check and the use of the path isn't caught.
+func JoinWithin(base, path string) (string, error) {
+	full := filepath.Join(base, path)
+	if outside(base, full) {
+		return "", ErrOutsideBase
+	}
+	realBase, err := resolveExisting(base)
+	if err != nil {
+		return "", ErrOutsideBase
+	}
+	realFull, err := resolveExisting(full)
+	if err != nil || outside(realBase, realFull) {
+		return "", ErrOutsideBase
+	}
+	return full, nil
+}
 
 // GetConfigPath returns the path to the config directory: in the user's data
 // directory, such as ~/.local/share on Linux, ~/Library/Application Support

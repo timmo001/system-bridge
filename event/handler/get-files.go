@@ -3,10 +3,10 @@ package event_handler
 import (
 	"log/slog"
 	"os"
-	"path/filepath"
 
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/timmo001/system-bridge/event"
+	"github.com/timmo001/system-bridge/utils"
 )
 
 type GetFilesRequestData struct {
@@ -72,12 +72,20 @@ func RegisterGetFilesHandler(router *event.MessageRouter) {
 		}
 
 		// Get files
-		var files []GetFileResponseData
+		directory := baseDirectory.Path
 		if data.Path != "" {
-			files = GetFiles(filepath.Join(baseDirectory.Path, data.Path))
-		} else {
-			files = GetFiles(baseDirectory.Path)
+			joined, err := utils.JoinWithin(baseDirectory.Path, data.Path)
+			if err != nil {
+				return event.MessageResponse{
+					ID:      message.ID,
+					Type:    event.ResponseTypeError,
+					Subtype: event.ResponseSubtypeBadPath,
+					Message: "Path is outside the base directory",
+				}
+			}
+			directory = joined
 		}
+		files := GetFiles(directory)
 
 		return event.MessageResponse{
 			ID:      message.ID,

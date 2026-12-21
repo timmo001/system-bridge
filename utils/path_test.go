@@ -372,6 +372,64 @@ func TestPathIntegration(t *testing.T) {
 	})
 }
 
+func TestJoinWithin(t *testing.T) {
+	root := t.TempDir()
+	base := filepath.Join(root, "base")
+	outsideDir := filepath.Join(root, "outside")
+	for _, dir := range []string{filepath.Join(base, "sub"), outsideDir} {
+		require.NoError(t, os.MkdirAll(dir, 0o755))
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(base, "..hidden.txt"), nil, 0o600))
+	symlink := func(target, link string) {
+		t.Helper()
+		if err := os.Symlink(target, link); err != nil {
+			t.Skipf("symlinks are not available: %v", err)
+		}
+	}
+	symlink(filepath.Join(base, "sub"), filepath.Join(base, "link-in"))
+	symlink(outsideDir, filepath.Join(base, "link-out"))
+	symlink(filepath.Join(root, "missing"), filepath.Join(base, "link-dangling"))
+	symlinkedBase := filepath.Join(root, "base-link")
+	symlink(base, symlinkedBase)
+	// Absolute client paths are joined onto the base, so they stay inside it
+	absolute := string(filepath.Separator) + "etc"
+
+	for _, test := range []struct {
+		name, base, path string
+		want             string
+		outside          bool
+	}{
+		{"empty", base, "", base, false},
+		{"dot", base, ".", base, false},
+		{"subfolder", base, "sub", filepath.Join(base, "sub"), false},
+		{"file named with leading dots", base, "..hidden.txt", filepath.Join(base, "..hidden.txt"), false},
+		{"missing path", base, "missing/file", filepath.Join(base, "missing", "file"), false},
+		{"absolute path joined onto the base", base, absolute, filepath.Join(base, "etc"), false},
+		{"up and back in", base, "sub/../sub", filepath.Join(base, "sub"), false},
+		{"parent", base, "..", "", true},
+		{"parent with slash", base, "../", "", true},
+		{"sibling with the base's name as prefix", base, "../base-other", "", true},
+		{"up out of a subfolder", base, "sub/../..", "", true},
+		{"symlink inside the base", base, "link-in", filepath.Join(base, "link-in"), false},
+		{"symlink out of the base", base, "link-out", "", true},
+		{"below a symlink out of the base", base, "link-out/new", "", true},
+		{"dangling symlink", base, "link-dangling", filepath.Join(base, "link-dangling"), false},
+		{"symlinked base", symlinkedBase, "sub", filepath.Join(symlinkedBase, "sub"), false},
+		{"symlinked base, out of it", symlinkedBase, "link-out", "", true},
+		{"base that doesn't exist", filepath.Join(root, "nope"), "sub", filepath.Join(root, "nope", "sub"), false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := JoinWithin(test.base, test.path)
+			if test.outside {
+				require.ErrorIs(t, err, ErrOutsideBase)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, test.want, got)
+		})
+	}
+}
+
 func TestPathPermissions(t *testing.T) {
 	t.Run("Created directories have correct permissions", func(t *testing.T) {
 		if runtime.GOOS == "windows" {
