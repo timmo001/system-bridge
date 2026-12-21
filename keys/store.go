@@ -55,6 +55,9 @@ type Info struct {
 // ErrNotFound is returned when removing a client that has no key
 var ErrNotFound = errors.New("no key for that client")
 
+// ErrReservedID is returned when a client asks for the owner's ID
+var ErrReservedID = errors.New("that client ID is reserved for the owner key")
+
 // Store keeps the client records in a file only the service user can read. It
 // reads the file again when another process, such as the command line, has
 // changed it.
@@ -156,8 +159,12 @@ func (s *Store) create(client Client, kind string) (string, error) {
 }
 
 // Create makes a key for a client and keeps its hash, replacing the client's
-// key if it has one. Show the key once.
+// key if it has one. The owner's ID is reserved for MakeOwner, so a client
+// can't replace the owner key. Show the key once.
 func (s *Store) Create(client Client) (string, error) {
+	if client.ID == OwnerID {
+		return "", ErrReservedID
+	}
 	return s.create(client, KindClient)
 }
 

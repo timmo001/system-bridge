@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/base32"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net"
 	"net/http"
@@ -210,6 +211,10 @@ func PairHandler(auth *keys.Auth, codes *PairCodes, service PairedService) http.
 		}
 		key, err := auth.Store.Create(client)
 		if err != nil {
+			if errors.Is(err, keys.ErrReservedID) {
+				writeError(w, http.StatusForbidden, "That client ID is reserved")
+				return
+			}
 			slog.Error("Failed to make a client key", "error", err)
 			writeError(w, http.StatusInternalServerError, "Failed to make a key")
 			return

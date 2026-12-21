@@ -90,7 +90,7 @@ DELETE /api/keys?id={client id}
 Authorization: Bearer {key}
 ```
 
-Returns `204` when removed, `400` if `id` is missing or `404` if there's no client with that ID.
+Returns `204` when removed, `400` if `id` is missing, `403` for the [owner key](/keys#the-owner-key), which only the CLI on the computer can replace, or `404` if there's no client with that ID.
 
 ## Exchange the API token
 
@@ -113,4 +113,4 @@ Content-Type: application/json
 }
 ```
 
-A wrong token, or a key, gets `401`. A client without an `id`, `name` or `kind` gets `400`.
+A wrong token, or a key, gets `401`. A client without an `id`, `name` or `kind` gets `400`. The `id` `owner` is reserved for the owner key and gets `403`.

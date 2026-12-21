@@ -74,6 +74,9 @@ const clientKinds = new Map([
   ["owner", "Owner key"],
 ]);
 
+/** The owner's key can't be removed over the API, so it gets no button. */
+const ownerId = "owner";
+
 /** A key's line in the list, such as "Browser · Made 3 Nov 2026 · Last used 5 Nov 2026". */
 const keyDescription = (client: KeyedClient, thisClient?: string) =>
   [
@@ -407,15 +410,19 @@ export class PageSettingsDevices extends SbPage {
                       heading=${client.name}
                       description=${keyDescription(client, this.client?.id)}
                     >
-                      <gw-button
-                        variant="danger"
-                        appearance="plain"
-                        icon=${mdiDeleteOutline}
-                        data-key=${client.id}
-                        ?loading=${this.#removeKey.value.waiting}
-                        @click=${this.#onRemoveKey}
-                        >Remove</gw-button
-                      >
+                      ${
+                        client.id === ownerId
+                          ? nothing
+                          : html`<gw-button
+                              variant="danger"
+                              appearance="plain"
+                              icon=${mdiDeleteOutline}
+                              data-key=${client.id}
+                              ?loading=${this.#removeKey.value.waiting}
+                              @click=${this.#onRemoveKey}
+                              >Remove</gw-button
+                            >`
+                      }
                     </gw-setting-row>
                   `,
                 )

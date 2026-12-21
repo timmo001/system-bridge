@@ -60,4 +60,4 @@ Content-Type: application/json
 
 `token` is the phone's own key, shown this once. The phone keeps `client.id`, so pairing again replaces its key. `service.id` is the same `uuid` System Bridge advertises over mDNS, so a computer found that way matches the one paired. `service.name` is its hostname.
 
-An unknown, used or expired code gets `401`. Each code contains 160 random bits.
+An unknown, used or expired code gets `401`. A `client.id` of `owner`, which is reserved for the owner key, gets `403`. Each code contains 160 random bits.

@@ -2,6 +2,7 @@ package http
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -49,6 +50,10 @@ func KeyExchangeHandler(auth *keys.Auth) http.HandlerFunc {
 		}
 		key, err := auth.Store.Create(client)
 		if err != nil {
+			if errors.Is(err, keys.ErrReservedID) {
+				writeError(w, http.StatusForbidden, "That client ID is reserved")
+				return
+			}
 			slog.Error("Failed to make a client key", "error", err)
 			writeError(w, http.StatusInternalServerError, "Failed to make a key")
 			return
@@ -94,6 +99,10 @@ func KeysHandler(auth *keys.Auth) http.HandlerFunc {
 			id := r.URL.Query().Get("id")
 			if id == "" {
 				writeError(w, http.StatusBadRequest, "A key to remove needs an id")
+				return
+			}
+			if id == keys.OwnerID {
+				writeError(w, http.StatusForbidden, "The owner key can't be removed over the API")
 				return
 			}
 			if err := auth.Store.Remove(id); err != nil {
