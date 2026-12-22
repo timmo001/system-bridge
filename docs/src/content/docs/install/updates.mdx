@@ -73,14 +73,14 @@ Then start its timer:
 sudo systemctl enable --now dnf5-automatic.timer
 ```
 
-On RHEL 9 or 10, use the timer that installs updates, which needs no configuration:
+On RHEL 10, use the timer that installs updates, which needs no configuration:
 
 ```bash
 sudo dnf install dnf-automatic
 sudo systemctl enable --now dnf-automatic-install.timer
 ```
 
-RHEL 8 can't check the repository's signature, so [update by hand](#updating-by-hand) there.
+RHEL 8 and 9 can't check the repository's signature, so [update by hand](#updating-by-hand) there.
 
 </Tab>
 </Tabs>
