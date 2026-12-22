@@ -31,7 +31,7 @@ Arch [asks you not to upgrade blindly](https://wiki.archlinux.org/title/Pacman#U
 sudo apt install unattended-upgrades
 ```
 
-Create this file:
+Create `/etc/apt/apt.conf.d/51system-bridge`:
 
 ```text title="/etc/apt/apt.conf.d/51system-bridge"
 Unattended-Upgrade::Origins-Pattern {
@@ -60,7 +60,7 @@ On Fedora 41 or later, install the plugin:
 sudo dnf install dnf5-plugin-automatic
 ```
 
-Tell it to install updates, creating the file if it doesn't exist:
+Tell it to install updates in `/etc/dnf/automatic.conf`, creating the file if it doesn't exist:
 
 ```ini title="/etc/dnf/automatic.conf"
 [commands]
@@ -73,14 +73,14 @@ Then start its timer:
 sudo systemctl enable --now dnf5-automatic.timer
 ```
 
-On RHEL 10, use the timer that installs updates, which needs no configuration:
+On RHEL 9 or 10, use the timer that installs updates, which needs no configuration:
 
 ```bash
 sudo dnf install dnf-automatic
 sudo systemctl enable --now dnf-automatic-install.timer
 ```
 
-RHEL 8 and 9 can't check the repository's signature, so [update by hand](#updating-by-hand) there.
+RHEL 8 can't check the repository's signature, so [update by hand](#updating-by-hand) there.
 
 </Tab>
 </Tabs>
