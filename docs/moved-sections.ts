@@ -19,6 +19,8 @@ const movedSections = {
     "code-signing-policy": "/install/windows#code-signing-policy",
     "optional-dependencies": "/install/optional-dependencies",
     "power-readings-on-linux": "/install/optional-dependencies#power-readings-on-linux",
+    updating: "/install/updates",
+    "mise-and-aqua": "/install/updates#mise-and-aqua",
   },
   "/running": {
     linux: "/running/linux",

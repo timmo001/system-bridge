@@ -1,0 +1,106 @@
+---
+title: Updating
+description: Turn on automatic updates from the package repositories, or update another kind of install by hand.
+search:
+  keywords:
+    - upgrade
+    - automatic updates
+    - unattended-upgrades
+    - dnf-automatic
+    - pacman
+    - Flatpak
+    - mise
+    - aqua
+---
+
+The [package repositories](/install/linux) keep System Bridge current along with the rest of your computer. On Linux, System Bridge restarts itself within a minute of a package update replacing the executable, so the new version runs without you doing anything.
+
+## Automatic updates
+
+<Tabs syncKey="distro">
+<Tab title="Arch Linux">
+
+Arch [asks you not to upgrade blindly](https://wiki.archlinux.org/title/Pacman#Upgrading_packages), so don't set up unattended upgrades. `sudo pacman -Syu` updates System Bridge from the `timmo` repository with the rest of your system.
+
+</Tab>
+<Tab title="Debian / Ubuntu">
+
+[unattended-upgrades](https://github.com/mvo5/unattended-upgrades) only installs from the origins it's told about, so add the `timmo` repository to them. Install it:
+
+```bash
+sudo apt install unattended-upgrades
+```
+
+Create this file:
+
+```text title="/etc/apt/apt.conf.d/51system-bridge"
+Unattended-Upgrade::Origins-Pattern {
+    "origin=timmo";
+};
+```
+
+This adds to your distribution's origins rather than replacing them. It covers every package you've installed from the `timmo` repository.
+
+Then turn unattended upgrades on, answering **Yes**:
+
+```bash
+sudo dpkg-reconfigure -plow unattended-upgrades
+```
+
+To check it, run `sudo unattended-upgrade --dry-run --debug` and look for `origin=timmo` in the allowed origins.
+
+</Tab>
+<Tab title="Fedora / RHEL">
+
+dnf's automatic updates upgrade your whole system, not only System Bridge.
+
+On Fedora 41 or later, install the plugin:
+
+```bash
+sudo dnf install dnf5-plugin-automatic
+```
+
+Tell it to install updates, creating the file if it doesn't exist:
+
+```ini title="/etc/dnf/automatic.conf"
+[commands]
+apply_updates = yes
+```
+
+Then start its timer:
+
+```bash
+sudo systemctl enable --now dnf5-automatic.timer
+```
+
+On RHEL 9 and 10, use the timer that installs updates, which needs no configuration:
+
+```bash
+sudo dnf install dnf-automatic
+sudo systemctl enable --now dnf-automatic-install.timer
+```
+
+</Tab>
+</Tabs>
+
+## Updating by hand
+
+Other installs don't update themselves:
+
+- **Release package** (`.deb`, `.rpm` or `.pkg.tar.zst`): install the new one, or switch to a [package repository](/install/linux).
+- **AUR**: upgrade it with your AUR helper.
+- **NixOS**: update the `system-bridge` flake input, rebuild, then restart System Bridge.
+- **Flatpak**: install the new `.flatpak` bundle, as the bundle has no repository to update from. Then restart System Bridge, which otherwise keeps running the old version.
+- **Windows**: quit System Bridge from the [system tray](/using/desktop#system-tray), run the new installer, then open it from the Start Menu.
+- **Archive**: replace the executable. On Linux, System Bridge restarts itself. On Windows, quit it first and start it again after.
+
+## Knowing when there's an update
+
+- Home Assistant has an [update entity](/using/home-assistant#update) that shows the installed and latest versions and links the release notes. It can't install the update.
+- The [Android app](/using/android#notifications) and the [installed web client](/using/web-client#installing-it-as-an-app) can get a [push notification](/api/push#what-gets-pushed) for each new release.
+
+## mise and aqua
+
+On Linux and Windows, restart System Bridge after `mise upgrade`. mise installs each version in its own folder and checks the download against the release's [GitHub attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations).
+
+To pin a version, use `aqua:timmo001/system-bridge@<version>`. Archives start at 5.20.0. To use [aqua](https://aquaproj.github.io) directly, run `aqua g -i timmo001/system-bridge` and then `aqua i`.

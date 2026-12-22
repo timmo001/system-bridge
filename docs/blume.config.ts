@@ -43,6 +43,7 @@ export default defineConfig(
               "/install/linux",
               "/install/windows",
               "/install/macos",
+              "/install/updates",
               "/install/optional-dependencies",
             ],
           },
