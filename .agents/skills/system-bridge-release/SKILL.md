@@ -34,13 +34,12 @@ Bring each connector in line, or, when a difference is deliberate, add it with a
 
 ### Notes
 
-Write the release notes by hand rather than using GitHub's generated list. Read `git log <previous version>..<dev commit>` and the previous releases (`gh release view <version> --json body -q .body`), and follow the `writing-style` skill. Match their shape:
+Write the notes with the `groundwork-release-notes` skill, from `git log <previous version>..<dev commit>`. For System Bridge:
 
-- One or two sentences on what the release does. Say "No changes to the application" when that's true.
-- `##` sections by area (a module such as `Discord`, a platform such as `Linux`, `CLI`, `Connector`, `Docs`), then `Moved` for anything that breaks automations, `Dependencies` and `Maintenance`.
-- Bullets that start with a verb and name real identifiers in backticks. Link PRs as `(#1234)` and the docs pages for new features.
-- Credit first-time contributors under `New contributors`.
-- End with `**Full Changelog**: https://github.com/timmo001/system-bridge/compare/<previous version>...<version>`.
+- Say "No changes to the application" in the opening sentence when only the connectors, docs or packaging changed.
+- Anything that breaks automations, such as a renamed module, field, event or setting, goes under `### Breaking` with how to update them.
+- In `### Other changes`, group what the sections above don't already explain by part: `**Application**:`, `**Android**:`, `**Python connector**:`, `**TypeScript connector**:` and `**Docs**:`. Leave out a part with nothing left to say.
+- Link new features to their page on [system-bridge.timmo.dev](https://system-bridge.timmo.dev).
 
 ### Publish
 
