@@ -23,6 +23,9 @@ on:
       - .scripts/linux/60-system-bridge-rapl.rules
       - .scripts/linux/system-bridge.service
       - .scripts/linux/system-bridge.install
+      - event/handler/system-bridge.autostart.desktop
+      - tray/icon.png
+      - tray/icon.ico
       - .github/workflows/publish-arch-git.yml
   workflow_dispatch: {}
 

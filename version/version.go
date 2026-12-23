@@ -49,7 +49,7 @@ var (
 	// compareAPIURL is the base of the URL comparing two commits
 	compareAPIURL = "https://api.github.com/repos/timmo001/system-bridge/compare/"
 
-	// appPaths are the files that end up in a development build. Keep in step
+	// appPaths are the files that end up in the Arch -git package. Keep in step
 	// with on.push.paths in .github/workflows/publish-arch-git.yml
 	appPaths = []string{
 		"**/*.go",
@@ -67,6 +67,9 @@ var (
 		".scripts/linux/60-system-bridge-rapl.rules",
 		".scripts/linux/system-bridge.service",
 		".scripts/linux/system-bridge.install",
+		"event/handler/system-bridge.autostart.desktop",
+		"tray/icon.png",
+		"tray/icon.ico",
 	}
 
 	// docsBaseURL is the documentation site root. It is used to build the
@@ -154,11 +157,12 @@ type changedFile struct {
 	PreviousFilename string `json:"previous_filename"`
 }
 
-// appChanged reports whether any changed file is part of the app. GitHub lists
-// at most maxComparedFiles, so a list that long may be cut short and counts as
-// changed.
-func appChanged(files []changedFile) bool {
-	if len(files) >= maxComparedFiles {
+// countsAsUpdate reports whether newer commits changing files are an update for
+// the build with version current. Only Arch -git builds filter by file, as CI
+// builds every commit on dev. A missing list, or one of maxComparedFiles (the
+// most GitHub lists, so it may be cut short), counts as changed.
+func countsAsUpdate(current string, files []changedFile) bool {
+	if !reArchDevVersion.MatchString(current) || files == nil || len(files) >= maxComparedFiles {
 		return true
 	}
 	return slices.ContainsFunc(files, func(file changedFile) bool {
@@ -201,8 +205,9 @@ func compareCommits(base, head string) (ahead, behind int, files []changedFile, 
 
 // GetLatestDevVersion returns the version a development build of the latest
 // commit on the dev branch would have, in the same format as this build, and
-// whether that commit changes the app since the one this build was made from.
-// When it doesn't, the version is this build's.
+// whether that's an update. Arch -git builds only count commits that change the
+// app, other development builds count every newer commit. When there's no
+// update, the version is this build's.
 func GetLatestDevVersion(buildCommit string) (string, bool, error) {
 	latestCommit, err := GetLatestCommit()
 	if err != nil {
@@ -218,7 +223,7 @@ func GetLatestDevVersion(buildCommit string) (string, bool, error) {
 	}
 	// Nothing ahead means this build has commits dev doesn't, and dev has
 	// nothing new
-	if ahead == 0 || !appChanged(files) {
+	if ahead == 0 || !countsAsUpdate(Version, files) {
 		return APIVersion(), false, nil
 	}
 

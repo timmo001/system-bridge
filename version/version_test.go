@@ -106,24 +106,33 @@ func TestIsNewerCommitAvailable(t *testing.T) {
 	}
 }
 
-func TestAppChanged(t *testing.T) {
+func TestCountsAsUpdate(t *testing.T) {
+	const (
+		arch = "5.33.1.r8082.g455c809"
+		ci   = "5.34.0-dev+455c809"
+	)
+	docsOnly := []changedFile{{Filename: "docs/src/content/docs/api/data/system.mdx"}, {Filename: "README.md"}, {Filename: ".github/workflows/test-application.yml"}}
 	cutShort := make([]changedFile, maxComparedFiles)
 	for i := range cutShort {
 		cutShort[i] = changedFile{Filename: "README.md"}
 	}
 	cases := []struct {
 		name     string
+		current  string
 		files    []changedFile
 		expected bool
 	}{
-		{"Docs only", []changedFile{{Filename: "docs/src/content/docs/api/data/system.mdx"}, {Filename: "README.md"}, {Filename: ".github/workflows/test-application.yml"}}, false},
-		{"App file", []changedFile{{Filename: "README.md"}, {Filename: "version/version.go"}}, true},
-		{"Cut-short list", cutShort, true},
+		{"Docs only", arch, docsOnly, false},
+		{"Docs only, CI build", ci, docsOnly, true},
+		{"App file", arch, []changedFile{{Filename: "README.md"}, {Filename: "version/version.go"}}, true},
+		{"Cut-short list", arch, cutShort, true},
+		{"No list", arch, nil, true},
+		{"Empty list", arch, []changedFile{}, false},
 	}
 
 	for _, tc := range cases {
-		if got := appChanged(tc.files); got != tc.expected {
-			t.Errorf("%s: appChanged() = %t, want %t", tc.name, got, tc.expected)
+		if got := countsAsUpdate(tc.current, tc.files); got != tc.expected {
+			t.Errorf("%s: countsAsUpdate() = %t, want %t", tc.name, got, tc.expected)
 		}
 	}
 }
