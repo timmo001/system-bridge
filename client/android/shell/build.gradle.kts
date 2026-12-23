@@ -24,7 +24,7 @@ android {
 }
 
 dependencies {
-  api("androidx.activity:activity:1.13.0")
+  api("androidx.activity:activity:1.13.1")
   implementation("androidx.core:core:1.20.0")
   implementation("androidx.webkit:webkit:1.18.0")
   implementation("androidx.camera:camera-camera2:1.6.2")

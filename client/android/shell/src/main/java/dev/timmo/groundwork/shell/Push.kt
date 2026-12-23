@@ -120,9 +120,39 @@ object Push {
   fun headers(context: Context, service: String): JSONObject? = saved(context, service)?.optJSONObject("headers")
 
   /**
-   * Sends an in-place notification action back to its service. Refuses
-   * cross-origin targets so stored auth headers cannot leak, and falls back
-   * to the WebView's cookies only when no `Authorization` header is stored.
+   * Sends a notification action's request in place of the shell, for an app
+   * that keeps its own client and sign-in. Install one in [actionSender].
+   */
+  fun interface ActionSender {
+    /**
+     * Sends [method] (`POST`, `PUT` or `DELETE`, upper case) to [path],
+     * relative to the [service] URL the push was subscribed under, with
+     * [bodyJson] as the JSON body when it isn't null. Returns the HTTP status
+     * and response text; a 2xx status clears the notification, anything else
+     * shows it again as failed.
+     *
+     * Called on the shell's push I/O thread, never the main thread, so it can
+     * block on the request. Resolving [path] and refusing targets outside the
+     * service's origin is up to the sender. A thrown exception counts as a
+     * failure, `0 to ""`.
+     */
+    fun send(context: Context, service: String, method: String, path: String, bodyJson: String?): Pair<Int, String>
+  }
+
+  /**
+   * The app's own [ActionSender] for in-place notification actions, or null
+   * (the default) for the shell's, which posts with the subscription's stored
+   * headers. Set it before a push can arrive, such as in
+   * `Application.onCreate`. The shell still refuses methods other than
+   * `POST`, `PUT` and `DELETE` before calling it.
+   */
+  @Volatile var actionSender: ActionSender? = null
+
+  /**
+   * Sends an in-place notification action back to its service, through
+   * [actionSender] when one is set. Without one, refuses cross-origin targets
+   * so stored auth headers cannot leak, and falls back to the WebView's
+   * cookies only when no `Authorization` header is stored.
    */
   internal fun sendAction(
     context: Context,
@@ -132,11 +162,6 @@ object Push {
     bodyJson: String?,
   ): Pair<Int, String> =
     runCatching {
-        val base = URL(service)
-        val target = URL(base, path)
-
-        if (!sameOrigin(base, target)) return 0 to "Cross-origin action refused"
-
         val verb =
           when (method.uppercase()) {
             "POST",
@@ -144,6 +169,15 @@ object Push {
             "DELETE" -> method.uppercase()
             else -> return 0 to "Unsupported method"
           }
+
+        actionSender?.let {
+          return@runCatching it.send(context, service, verb, path, bodyJson)
+        }
+
+        val base = URL(service)
+        val target = URL(base, path)
+
+        if (!sameOrigin(base, target)) return 0 to "Cross-origin action refused"
 
         val requestHeaders = JSONObject()
         var hasAuth = false
@@ -230,6 +264,9 @@ object Push {
       connection.requestMethod = method
       connection.connectTimeout = 15_000
       connection.readTimeout = 15_000
+      // A redirected write is sent again as a GET, so an expired sign-in's
+      // login page would read as the service taking it
+      connection.instanceFollowRedirects = method == "GET"
       headers.keys().forEach { connection.setRequestProperty(it, headers.getString(it)) }
 
       if (body != null) {

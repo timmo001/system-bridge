@@ -17,6 +17,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
@@ -31,6 +32,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,6 +42,13 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
+import java.io.File
+
+/**
+ * Hands the camera a file to write a capture to. A subclass, so it can't
+ * merge in the manifest with a `FileProvider` of the app's own.
+ */
+class CaptureProvider : FileProvider()
 
 open class ShellActivity : ComponentActivity() {
   lateinit var webView: WebView
@@ -63,7 +72,11 @@ open class ShellActivity : ComponentActivity() {
   private lateinit var assetLoader: WebViewAssetLoader
   private var lastTheme: String? = null
   private var pendingFiles: ValueCallback<Array<Uri>>? = null
+  private var pendingCapture: Uri? = null
   private var pendingPermission: PermissionRequest? = null
+
+  /** The names of the captures the page on screen may still be holding. */
+  private val captures = mutableSetOf<String>()
 
   /** True in debug builds of the app. */
   val dev: Boolean
@@ -99,8 +112,17 @@ open class ShellActivity : ComponentActivity() {
         } else {
           WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
         }
-      pendingFiles?.onReceiveValue(files)
-      pendingFiles = null
+      finishFiles(files)
+    }
+
+  // The camera writes to the file it was given, so the result holds nothing
+  private val camera =
+    registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+      // Null once a newer file input took this one's place, which this result mustn't answer
+      val capture = pendingCapture ?: return@registerForActivityResult
+
+      pendingCapture = null
+      finishFiles(arrayOf(capture).takeIf { result.resultCode == RESULT_OK })
     }
 
   private val askMedia =
@@ -230,6 +252,18 @@ open class ShellActivity : ComponentActivity() {
         result.fold({ reply.ok(it) }, { reply.error(it.message ?: "Scanning failed") })
       }
     }
+    bridge.handle("cameraAvailable") { _, reply -> reply.ok(cameraAvailable()) }
+    bridge.handle("speechAvailable") { _, reply -> reply.ok(speechAvailable()) }
+    bridge.handle("recognizeSpeech") { request, reply ->
+      val params = request.paramsObject
+
+      recognizeSpeech(
+        params.optString("prompt").ifBlank { null },
+        params.optString("language").ifBlank { null },
+      ) { result ->
+        result.fold({ reply.ok(it) }, { reply.error(it.message ?: "Speech recognition failed") })
+      }
+    }
     bridge.handle("setShortcuts") { request, reply ->
       reply.ok(shortcuts.set(request.paramsObject.getJSONArray("shortcuts")))
     }
@@ -278,6 +312,14 @@ open class ShellActivity : ComponentActivity() {
     registerForActivityResult(ScanActivity.Scan()) { text ->
       pendingScan?.invoke(text)
       pendingScan = null
+    }
+
+  private var pendingSpeech: ((Result<String?>) -> Unit)? = null
+
+  private val speech =
+    registerForActivityResult(Speech()) { result ->
+      pendingSpeech?.invoke(result)
+      pendingSpeech = null
     }
 
   private val discovery by lazy { ServiceDiscovery(this) }
@@ -330,6 +372,34 @@ open class ShellActivity : ComponentActivity() {
       pendingScan?.invoke(null)
       pendingScan = { then(Result.success(it)) }
       scan.launch(hint)
+    }
+  }
+
+  /** True when `files` is on and a file input with `capture` can take a photo. */
+  protected fun cameraAvailable(): Boolean = config.files && canCapture(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
+
+  private fun canCapture(intent: Intent): Boolean =
+    packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) &&
+      intent.resolveActivity(packageManager) != null
+
+  /** True when `speech` is on and the phone has an app with a speech prompt. */
+  protected fun speechAvailable(): Boolean = config.speech && Speech.available(this)
+
+  /** Opens the phone's speech prompt and passes on what was said, or null. */
+  protected fun recognizeSpeech(prompt: String?, language: String?, then: (Result<String?>) -> Unit) {
+    if (!config.speech) {
+      then(Result.failure(IllegalStateException("The app's mobile.config turns speech off")))
+      return
+    }
+
+    pendingSpeech?.invoke(Result.success(null))
+    pendingSpeech = then
+
+    try {
+      speech.launch(Speech.Options(prompt, language))
+    } catch (_: ActivityNotFoundException) {
+      pendingSpeech = null
+      then(Result.failure(IllegalStateException("This phone has no speech recognition app")))
     }
   }
 
@@ -523,10 +593,11 @@ open class ShellActivity : ComponentActivity() {
 
     override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
       bridge.detach()
+      captures.clear()
     }
   }
 
-  /** The camera and microphone, and the file chooser, when the config allows them. */
+  /** The camera and microphone, and the file chooser or a capture, when the config allows them. */
   protected open inner class ShellChromeClient : WebChromeClient() {
     override fun onPermissionRequest(request: PermissionRequest) {
       val wanted = request.resources.mapNotNull(::permissionFor)
@@ -550,16 +621,87 @@ open class ShellActivity : ComponentActivity() {
 
       pendingFiles?.onReceiveValue(null)
       pendingFiles = callback
+      pendingCapture = null
 
-      return try {
-        chooseFiles.launch(fileChooserIntent(params))
-        true
-      } catch (_: ActivityNotFoundException) {
-        pendingFiles = null
-        false
+      val capture = captureIntent(params)?.takeIf(::canCapture) ?: return pickFiles(params)
+      val take = { granted: Boolean ->
+        // Another input may have taken this one's place while the person decided
+        if (pendingFiles === callback) {
+          if (granted) takeCapture(capture, params) else finishFiles(null)
+        }
       }
+
+      // Android refuses the camera app to one that declares CAMERA without holding it
+      if (declares(Manifest.permission.CAMERA)) withPermission(Manifest.permission.CAMERA, take) else take(true)
+
+      return true
     }
   }
+
+  /** Answers the file input that's waiting, with null when nothing was chosen. */
+  private fun finishFiles(files: Array<Uri>?) {
+    pendingFiles?.onReceiveValue(files)
+    pendingFiles = null
+  }
+
+  /** Opens the picker for the waiting input. False, giving the input up, when no app can. */
+  private fun pickFiles(params: WebChromeClient.FileChooserParams): Boolean =
+    try {
+      chooseFiles.launch(fileChooserIntent(params))
+      true
+    } catch (_: ActivityNotFoundException) {
+      pendingFiles = null
+      false
+    }
+
+  private fun takeCapture(intent: Intent, params: WebChromeClient.FileChooserParams) {
+    val video = intent.action == MediaStore.ACTION_VIDEO_CAPTURE
+    val folder = File(cacheDir, "capture").apply { mkdirs() }
+
+    // The page reads a capture's file when it uses it, not when it's taken,
+    // so only those of pages since left go
+    folder.listFiles()?.filterNot { it.name in captures }?.forEach { it.delete() }
+
+    val name = "${if (video) "video" else "photo"}-${System.currentTimeMillis()}.${if (video) "mp4" else "jpg"}"
+    val uri = FileProvider.getUriForFile(this, "$packageName.groundwork.capture", File(folder, name))
+
+    captures.add(name)
+    pendingCapture = uri
+    intent
+      .putExtra(MediaStore.EXTRA_OUTPUT, uri)
+      .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+
+    try {
+      camera.launch(intent)
+    } catch (_: ActivityNotFoundException) {
+      val callback = pendingFiles
+
+      pendingCapture = null
+      if (!pickFiles(params)) callback?.onReceiveValue(null)
+    }
+  }
+
+  /**
+   * The camera for a file input with `capture`: a photo when it accepts only
+   * images, a video when only videos, and otherwise null, which leaves it to
+   * [fileChooserIntent]. The shell adds where the camera writes, as a `.mp4`
+   * for `ACTION_VIDEO_CAPTURE` and a `.jpg` for anything else. Override it to
+   * change what the camera is asked for.
+   */
+  protected open fun captureIntent(params: WebChromeClient.FileChooserParams): Intent? {
+    val accepted = acceptedTypes(params)
+
+    return when {
+      !params.isCaptureEnabled || accepted.isEmpty() -> null
+      accepted.all { it.startsWith("image/") } -> Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+      accepted.all { it.startsWith("video/") } -> Intent(MediaStore.ACTION_VIDEO_CAPTURE)
+      else -> null
+    }
+  }
+
+  /** A file input's `accept`, as distinct lower case types and extensions. */
+  private fun acceptedTypes(params: WebChromeClient.FileChooserParams): List<String> =
+    params.acceptTypes.orEmpty().map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
 
   /**
    * The picker for a file input: the WebView's own intent, with the types
@@ -582,8 +724,7 @@ open class ShellActivity : ComponentActivity() {
     // A folder or a new file to save takes no types
     if (intent.action != Intent.ACTION_GET_CONTENT && intent.action != Intent.ACTION_OPEN_DOCUMENT) return intent
 
-    val accepted =
-      params.acceptTypes.orEmpty().map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
+    val accepted = acceptedTypes(params)
 
     intent.removeExtra(Intent.EXTRA_MIME_TYPES)
 
@@ -604,7 +745,7 @@ open class ShellActivity : ComponentActivity() {
     const val APP_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
 
     /** The shell's version, reported to the view by `info`. */
-    const val VERSION = "0.7.0"
+    const val VERSION = "0.10.0"
 
     /** Android 17's local network permission, by name so older SDKs compile. */
     const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"

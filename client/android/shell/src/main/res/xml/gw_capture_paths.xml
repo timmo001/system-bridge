@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the shell's CaptureProvider may share: the captures in the cache -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+  <cache-path name="capture" path="capture/" />
+</paths>

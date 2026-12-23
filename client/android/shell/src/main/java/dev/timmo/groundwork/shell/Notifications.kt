@@ -78,7 +78,9 @@ class Notifications(private val context: Context, private val config: ShellConfi
    * otherwise a notification. False when it isn't a payload or can't show.
    * `service` is the base URL the push came from, which a relative `image`
    * resolves against; it falls back to `config.url`. A `PushClose` takes
-   * back the notifications with its tags instead.
+   * back the notifications and ongoing work with its tags instead. With
+   * `expires`, the system takes it away then, and one already expired only
+   * takes back what's showing.
    *
    * A notification with an `image` shows at once, then gains the picture
    * once it's fetched, with the WebView's cookies and the subscription's
@@ -88,7 +90,12 @@ class Notifications(private val context: Context, private val config: ShellConfi
     payload.optJSONArray("close")?.let { tags ->
       val manager = context.getSystemService(NotificationManager::class.java)
 
-      for (index in 0 until tags.length()) tags.optString(index).ifEmpty { null }?.let { manager.cancel(it, 0) }
+      for (index in 0 until tags.length()) {
+        val tag = tags.optString(index).ifEmpty { continue }
+
+        manager.cancel(tag, 0)
+        manager.cancel(ONGOING_TAG + tag, 0)
+      }
 
       return true
     }
@@ -103,14 +110,23 @@ class Notifications(private val context: Context, private val config: ShellConfi
 
     val title = payload.optString("title").ifEmpty { return false }
     val link = payload.optString("link").ifEmpty { null }
+    val expires = payload.optLong("expires", 0L).takeIf { it > 0 }
 
-    if (ongoing != null) return showOngoing(title, ongoing, link)
+    if (ongoing != null) return showOngoing(title, ongoing, link, expires = expires)
 
     val body = payload.optString("body").ifEmpty { null }
     val tag = payload.optString("tag").ifEmpty { null }
+    val timeout = timeLeft(expires)
+
+    if (timeout != null && timeout <= 0) {
+      tag?.let { context.getSystemService(NotificationManager::class.java).cancel(it, 0) }
+      return true
+    }
+
     val silent = payload.optString("level") == "passive"
     val actions = actionsOf(payload)
-    val id = post(title, body, tag, link, silent, actions, service = service) ?: return false
+    val id =
+      post(title, body, tag, link, silent, actions, service = service, timeout = timeout) ?: return false
     val image = imageUrl(payload.optString("image"), service) ?: return true
 
     pictures.execute {
@@ -122,11 +138,19 @@ class Notifications(private val context: Context, private val config: ShellConfi
           it.tag == tag && it.id == id
         }
 
-      if (showing) post(title, body, tag, link, silent, actions, picture, id, service)
+      // This post replaces the first one's timeout, so it needs the time left by now
+      val remaining = timeLeft(expires)
+
+      if (showing && (remaining == null || remaining > 0)) {
+        post(title, body, tag, link, silent, actions, picture, id, service, remaining)
+      }
     }
 
     return true
   }
+
+  /** The milliseconds until `expires`, zero or less once it's passed, or null without one. */
+  private fun timeLeft(expires: Long?): Long? = expires?.let { it - System.currentTimeMillis() }
 
   /** The payload's `image` as a full URL, or null when it has none or nothing to resolve it against. */
   private fun imageUrl(image: String, service: String?): String? {
@@ -242,11 +266,20 @@ class Notifications(private val context: Context, private val config: ShellConfi
    * Update on Android 16, or cancels it when `cancel` is true. With `started`,
    * it shows a timer counting up from then. `subText` names where the work
    * runs, such as which of several services it came from, beside the app's name.
+   * `expires`, in Unix milliseconds, is when the system takes it away; once
+   * passed, it cancels as `cancel` does.
    */
-  fun showOngoing(title: String, ongoing: JSONObject, link: String?, subText: String? = null): Boolean {
+  fun showOngoing(
+    title: String,
+    ongoing: JSONObject,
+    link: String?,
+    subText: String? = null,
+    expires: Long? = null,
+  ): Boolean {
     val id = ongoing.optString("id").ifEmpty { return false }
+    val timeout = timeLeft(expires)
 
-    if (ongoing.optBoolean("cancel", false)) {
+    if (ongoing.optBoolean("cancel", false) || (timeout != null && timeout <= 0)) {
       context.getSystemService(NotificationManager::class.java).cancel(ONGOING_TAG + id, 0)
       return true
     }
@@ -270,6 +303,8 @@ class Notifications(private val context: Context, private val config: ShellConfi
         .setOngoing(!done)
         .setAutoCancel(done)
         .setOnlyAlertOnce(true)
+
+    timeout?.let(builder::setTimeoutAfter)
 
     // The system ticks the timer itself, so it needs no push to stay right
     if (started > 0 && !done) {
@@ -317,6 +352,7 @@ class Notifications(private val context: Context, private val config: ShellConfi
     picture: Bitmap? = null,
     id: Int? = null,
     service: String? = null,
+    timeout: Long? = null,
   ): Int? {
     if (!allowed || heading.isEmpty()) return null
 
@@ -383,6 +419,7 @@ class Notifications(private val context: Context, private val config: ShellConfi
         }
         .setAutoCancel(true)
         .apply { if (picture == null) setSilent(silent) }
+        .apply { timeout?.let(::setTimeoutAfter) }
         .build()
 
     @Suppress("MissingPermission")
