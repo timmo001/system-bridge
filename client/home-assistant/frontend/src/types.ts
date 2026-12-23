@@ -33,7 +33,8 @@ export interface EntityRegistryEntry {
   entity_id: string;
   device_id: string | null;
   platform: string;
-  unique_id: string;
+  /** Core also accepts numbers, which some integrations use. */
+  unique_id: string | number;
   translation_key: string | null;
   original_name: string | null;
   hidden_by: string | null;

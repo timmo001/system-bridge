@@ -195,16 +195,22 @@ export const groupEntities = (
   };
 
   for (const entry of entries) {
-    const key = entry.unique_id.slice(uuid.length + 1);
-    const release = entityRelease(entry.translation_key, key);
-
     if (
-      (release !== undefined && !isAtLeast(hass.config.version, release)) ||
       entry.platform !== DOMAIN ||
       entry.device_id !== device.id ||
       entry.hidden_by !== null ||
-      hass.states[entry.entity_id] === undefined ||
-      !entry.unique_id.startsWith(uuid)
+      hass.states[entry.entity_id] === undefined
+    ) {
+      continue;
+    }
+
+    const uniqueId = String(entry.unique_id);
+    const key = uniqueId.slice(uuid.length + 1);
+    const release = entityRelease(entry.translation_key, key);
+
+    if (
+      !uniqueId.startsWith(uuid) ||
+      (release !== undefined && !isAtLeast(hass.config.version, release))
     ) {
       continue;
     }

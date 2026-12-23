@@ -109,6 +109,32 @@ test("groups entities by the keys in Core's unique IDs", () => {
   );
 });
 
+test("ignores another integration's entity with a number as its unique ID", () => {
+  const other: EntityRegistryEntry = {
+    entity_id: "sensor.other",
+    device_id: "other-device",
+    platform: "other",
+    unique_id: 12345,
+    translation_key: null,
+    original_name: "Other",
+    hidden_by: null,
+  };
+
+  const { single } = groupEntities(
+    {
+      config: { version: "2026.12.3" },
+      states: {
+        ...states,
+        [other.entity_id]: { entity_id: other.entity_id, state: "1" },
+      },
+    },
+    device,
+    [other, ...entries],
+  );
+
+  expect([...single]).toEqual([["processes_load", "sensor.host_load"]]);
+});
+
 test("leaves out entities from a newer Core release", () => {
   const { items } = groupEntities(
     { config: { version: "2026.10.4" }, states },
