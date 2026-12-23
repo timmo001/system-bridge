@@ -5,12 +5,16 @@ import (
 	"fmt"
 	"log/slog"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/timmo001/system-bridge/utils/http"
 )
+
+// maxComparedFiles is the most files GitHub lists for a comparison
+const maxComparedFiles = 300
 
 var (
 	// Version is the current version of System Bridge
@@ -44,6 +48,26 @@ var (
 
 	// compareAPIURL is the base of the URL comparing two commits
 	compareAPIURL = "https://api.github.com/repos/timmo001/system-bridge/compare/"
+
+	// appPaths are the files that end up in a development build. Keep in step
+	// with on.push.paths in .github/workflows/publish-arch-git.yml
+	appPaths = []string{
+		"**/*.go",
+		"go.mod",
+		"go.sum",
+		"mise.toml",
+		"LICENSE",
+		"client/web/**",
+		"connector/typescript/src/**",
+		"package.json",
+		"bun.lock",
+		".resources/**",
+		".scripts/linux/PKGBUILD.dev",
+		".scripts/linux/system-bridge.desktop",
+		".scripts/linux/60-system-bridge-rapl.rules",
+		".scripts/linux/system-bridge.service",
+		".scripts/linux/system-bridge.install",
+	}
 
 	// docsBaseURL is the documentation site root. It is used to build the
 	// per-surface documentation links below and is not linked directly.
@@ -123,27 +147,62 @@ func IsNewerCommitAvailable(buildCommit, latestCommit string) bool {
 	return !strings.HasPrefix(latestCommit, buildCommit)
 }
 
-// compareCommits fetches how many commits head is ahead of and behind base
-func compareCommits(base, head string) (ahead, behind int, err error) {
+// changedFile is a file in a compare response. PreviousFilename is set for
+// renames.
+type changedFile struct {
+	Filename         string `json:"filename"`
+	PreviousFilename string `json:"previous_filename"`
+}
+
+// appChanged reports whether any changed file is part of the app. GitHub lists
+// at most maxComparedFiles, so a list that long may be cut short and counts as
+// changed.
+func appChanged(files []changedFile) bool {
+	if len(files) >= maxComparedFiles {
+		return true
+	}
+	return slices.ContainsFunc(files, func(file changedFile) bool {
+		return isAppPath(file.Filename) || isAppPath(file.PreviousFilename)
+	})
+}
+
+// isAppPath matches path against appPaths
+func isAppPath(path string) bool {
+	return slices.ContainsFunc(appPaths, func(pattern string) bool {
+		if suffix, ok := strings.CutPrefix(pattern, "**/*"); ok {
+			return strings.HasSuffix(path, suffix)
+		}
+		if dir, ok := strings.CutSuffix(pattern, "**"); ok {
+			return strings.HasPrefix(path, dir)
+		}
+		return path == pattern
+	})
+}
+
+// compareCommits fetches how many commits head is ahead of and behind base, and
+// the files changed by the commits head is ahead by
+func compareCommits(base, head string) (ahead, behind int, files []changedFile, err error) {
 	body, err := client.Get(compareAPIURL + base + "..." + head)
 	if err != nil {
-		return 0, 0, fmt.Errorf("failed to compare commits: %v", err)
+		return 0, 0, nil, fmt.Errorf("failed to compare commits: %v", err)
 	}
 
 	var comparison struct {
-		AheadBy  int `json:"ahead_by"`
-		BehindBy int `json:"behind_by"`
+		AheadBy  int           `json:"ahead_by"`
+		BehindBy int           `json:"behind_by"`
+		Files    []changedFile `json:"files"`
 	}
 	if err := json.Unmarshal(body, &comparison); err != nil {
-		return 0, 0, fmt.Errorf("failed to parse response: %v", err)
+		return 0, 0, nil, fmt.Errorf("failed to parse response: %v", err)
 	}
 
-	return comparison.AheadBy, comparison.BehindBy, nil
+	return comparison.AheadBy, comparison.BehindBy, comparison.Files, nil
 }
 
 // GetLatestDevVersion returns the version a development build of the latest
 // commit on the dev branch would have, in the same format as this build, and
-// whether that commit is newer than the one this build was made from
+// whether that commit changes the app since the one this build was made from.
+// When it doesn't, the version is this build's.
 func GetLatestDevVersion(buildCommit string) (string, bool, error) {
 	latestCommit, err := GetLatestCommit()
 	if err != nil {
@@ -153,12 +212,13 @@ func GetLatestDevVersion(buildCommit string) (string, bool, error) {
 		return APIVersion(), false, nil
 	}
 
-	ahead, behind, err := compareCommits(buildCommit, latestCommit)
+	ahead, behind, files, err := compareCommits(buildCommit, latestCommit)
 	if err != nil {
 		return "", false, err
 	}
-	if ahead == 0 {
-		// This build has commits dev doesn't, and dev has nothing new
+	// Nothing ahead means this build has commits dev doesn't, and dev has
+	// nothing new
+	if ahead == 0 || !appChanged(files) {
 		return APIVersion(), false, nil
 	}
 

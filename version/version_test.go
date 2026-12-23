@@ -1,6 +1,9 @@
 package version
 
 import (
+	"os"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -100,6 +103,53 @@ func TestIsNewerCommitAvailable(t *testing.T) {
 	}
 	if !IsNewerCommitAvailable("023e2a0", latest) {
 		t.Error("different commit not reported as newer")
+	}
+}
+
+func TestAppChanged(t *testing.T) {
+	cutShort := make([]changedFile, maxComparedFiles)
+	for i := range cutShort {
+		cutShort[i] = changedFile{Filename: "README.md"}
+	}
+	cases := []struct {
+		name     string
+		files    []changedFile
+		expected bool
+	}{
+		{"Docs only", []changedFile{{Filename: "docs/src/content/docs/api/data/system.mdx"}, {Filename: "README.md"}, {Filename: ".github/workflows/test-application.yml"}}, false},
+		{"App file", []changedFile{{Filename: "README.md"}, {Filename: "version/version.go"}}, true},
+		{"Cut-short list", cutShort, true},
+	}
+
+	for _, tc := range cases {
+		if got := appChanged(tc.files); got != tc.expected {
+			t.Errorf("%s: appChanged() = %t, want %t", tc.name, got, tc.expected)
+		}
+	}
+}
+
+func TestAppPathsMatchWorkflow(t *testing.T) {
+	const workflow = ".github/workflows/publish-arch-git.yml"
+	data, err := os.ReadFile("../" + workflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, list, _ := strings.Cut(string(data), "paths:")
+	var paths []string
+	for line := range strings.Lines(strings.TrimSpace(list)) {
+		path, ok := strings.CutPrefix(strings.TrimSpace(line), "- ")
+		if !ok {
+			break
+		}
+		// Changing the workflow changes no app file
+		if path = strings.Trim(path, `"`); path != workflow {
+			paths = append(paths, path)
+		}
+	}
+
+	if !slices.Equal(paths, appPaths) {
+		t.Errorf("%s paths = %q, appPaths = %q", workflow, paths, appPaths)
 	}
 }
 
