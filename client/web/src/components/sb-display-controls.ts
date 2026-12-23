@@ -11,6 +11,7 @@ import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, displayControl, registry } from "~/lib/atoms";
 import { formatPercent } from "~/lib/format";
+import { revertIfRefused } from "~/lib/revert-if-refused";
 
 const powerOptions = [
   { value: "on", label: "On", icon: mdiMonitor },
@@ -108,7 +109,10 @@ export class SbDisplayControls extends LitElement {
               label="Power"
               size="small"
               .options=${powerOptions}
-              .value=${display.power_state === "on" ? "on" : "off"}
+              .value=${revertIfRefused(
+                display.power_state === "on" ? "on" : "off",
+                result,
+              )}
               @change=${this.#onPower}
             ></gw-segmented>`
       }

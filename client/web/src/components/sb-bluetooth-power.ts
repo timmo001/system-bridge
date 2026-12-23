@@ -6,7 +6,8 @@ import "@timmo001/groundwork-ui/define/gw-segmented.ts";
 import { selectValue } from "~/lib/select";
 import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
-import { registry, setBluetoothPower } from "~/lib/atoms";
+import { actionResult, registry, setBluetoothPower } from "~/lib/atoms";
+import { revertIfRefused } from "~/lib/revert-if-refused";
 
 const powerOptions = [
   { value: "on", label: "On", icon: mdiBluetooth },
@@ -21,7 +22,7 @@ export class SbBluetoothPower extends LitElement {
   @property({ type: Boolean }) powered = false;
 
   // Keeps the action alive while it runs
-  readonly _control = new AtomController(this, () => setBluetoothPower);
+  readonly #control = new AtomController(this, () => setBluetoothPower);
 
   #onPower = (event: Event) => {
     registry.set(setBluetoothPower, selectValue(event) === "on");
@@ -33,7 +34,10 @@ export class SbBluetoothPower extends LitElement {
         label="Bluetooth"
         size="small"
         .options=${powerOptions}
-        .value=${this.powered ? "on" : "off"}
+        .value=${revertIfRefused(
+          this.powered ? "on" : "off",
+          actionResult(this.#control.value, ""),
+        )}
         @change=${this.#onPower}
       ></gw-segmented>
     `;

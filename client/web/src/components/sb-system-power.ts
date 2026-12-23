@@ -21,6 +21,7 @@ import {
   setPowerProfile,
 } from "~/lib/atoms";
 import { formatDateTime } from "~/lib/format";
+import { revertIfRefused } from "~/lib/revert-if-refused";
 
 /** Names and icons for power-profiles-daemon's usual profiles. */
 const knownProfiles = new Map<string, Pick<Segment, "label" | "icon">>([
@@ -113,6 +114,9 @@ export class SbSystemPower extends LitElement {
     const keepAwake =
       system.keep_awake === true ? (until === null ? "on" : "") : "off";
 
+    const profileResult = actionResult(this.#profile.value, "");
+    const keepAwakeResult = actionResult(this.#keepAwake.value, "");
+
     return html`
       ${
         system.power_profile === null || profiles.length === 0
@@ -124,10 +128,10 @@ export class SbSystemPower extends LitElement {
                 labels="auto"
                 size="small"
                 .options=${profiles}
-                .value=${system.power_profile}
+                .value=${revertIfRefused(system.power_profile, profileResult)}
                 @change=${this.#onProfile}
               ></gw-segmented>
-              ${this.#error(actionResult(this.#profile.value, ""))}
+              ${this.#error(profileResult)}
             </div>`
       }
       ${
@@ -148,10 +152,10 @@ export class SbSystemPower extends LitElement {
                 label="Keep awake"
                 size="small"
                 .options=${keepAwakeOptions}
-                .value=${keepAwake}
+                .value=${revertIfRefused(keepAwake, keepAwakeResult)}
                 @change=${this.#onKeepAwake}
               ></gw-segmented>
-              ${this.#error(actionResult(this.#keepAwake.value, ""))}
+              ${this.#error(keepAwakeResult)}
             </div>`
       }
     `;
