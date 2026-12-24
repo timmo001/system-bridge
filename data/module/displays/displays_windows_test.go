@@ -57,3 +57,38 @@ func TestParseDisplayDeviceID(t *testing.T) {
 		})
 	}
 }
+
+func TestShortDisplayIDs(t *testing.T) {
+	tests := []struct {
+		name string
+		ids  []string
+		want []string
+	}{
+		{
+			name: "identical monitors on one graphics card",
+			ids:  []string{`DISPLAY\SAM1015\5&12345678&0&UID4353`, `DISPLAY\SAM1015\5&12345678&0&UID4354`},
+			want: []string{"SAM1015-UID4353", "SAM1015-UID4354"},
+		},
+		{
+			name: "identical monitors on the same port of two graphics cards",
+			ids:  []string{`DISPLAY\SAM1015\5&12345678&0&UID4353`, `DISPLAY\SAM1015\5&abcdef01&0&UID4353`, `DISPLAY\ARZ2701\5&12345678&0&UID4354`},
+			want: []string{"SAM1015-5-12345678-0-UID4353", "SAM1015-5-abcdef01-0-UID4353", "ARZ2701-UID4354"},
+		},
+		{
+			name: "instance without a UID",
+			ids:  []string{`DISPLAY\SAM1015\5&12345678&0&0`},
+			want: []string{"SAM1015-5-12345678-0-0"},
+		},
+		{
+			name: "GDI name",
+			ids:  []string{"DISPLAY1"},
+			want: []string{"DISPLAY1"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, shortDisplayIDs(tt.ids))
+		})
+	}
+}

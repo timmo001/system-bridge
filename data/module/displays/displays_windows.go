@@ -72,6 +72,33 @@ func parseDisplayDeviceID(deviceID string) string {
 	return strings.Join(parts[:3], `\`)
 }
 
+// shortDisplayIDs turns device instance IDs into IDs such as SAM1015-UID4353,
+// as clients show them. The UID is the port the monitor is on, which can be the
+// same on two graphics cards, so monitors that would share an ID keep the rest
+// of the instance in theirs. Other IDs, such as GDI names, stay as they are.
+func shortDisplayIDs(ids []string) []string {
+	short := make([]string, len(ids))
+	full := make([]string, len(ids))
+	count := make(map[string]int, len(ids))
+	for i, id := range ids {
+		short[i], full[i] = id, id
+		if parts := strings.Split(id, `\`); len(parts) == 3 {
+			full[i] = parts[1] + "-" + strings.ReplaceAll(parts[2], "&", "-")
+			short[i] = full[i]
+			if uid := parts[2][strings.LastIndex(parts[2], "&")+1:]; strings.HasPrefix(uid, "UID") {
+				short[i] = parts[1] + "-" + uid
+			}
+		}
+		count[short[i]]++
+	}
+	for i := range short {
+		if count[short[i]] > 1 {
+			short[i] = full[i]
+		}
+	}
+	return short
+}
+
 // monitorDeviceID returns the stable device instance ID for the first active
 // monitor attached to a GDI display device name (such as \\.\DISPLAY1).
 func monitorDeviceID(deviceName [32]uint16) string {
@@ -168,6 +195,14 @@ func monitors() ([]monitor, error) {
 
 	found := enumMonitors
 	enumMonitors = nil
+
+	ids := make([]string, len(found))
+	for i, m := range found {
+		ids[i] = m.display.ID
+	}
+	for i, id := range shortDisplayIDs(ids) {
+		found[i].display.ID = id
+	}
 	return found, nil
 }
 
