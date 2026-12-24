@@ -137,8 +137,8 @@
     },
     "client/web/src/lit-effect/router.ts": {
       "item": "lit-effect",
-      "sha": "deb73ae549b58a9c7b60645e2cfb89cad30cdfc1",
-      "hash": "dd71e675dba5f2e19ce00132409c7ea48a7d9638192ae974d3dd9921a02b210d"
+      "sha": "f59928d5588c301f764eeaa728870295bd83f842",
+      "hash": "38768b773557d129b1bc4251ca111305e8c079d178d22dc22f6f528911b74758"
     },
     "client/web/src/lit-effect/storage.ts": {
       "item": "lit-effect",

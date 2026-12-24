@@ -59,11 +59,25 @@ export interface HrefOptions<P, S> {
 }
 
 export interface RouterOptions {
-  /** Where the app lives, such as Vite's `import.meta.env.BASE_URL`. */
+  /**
+   * Where the app lives, such as Vite's `import.meta.env.BASE_URL`. Not used
+   * with `hash`: the page's own address is the base.
+   */
   readonly basePath?: string;
+  /**
+   * Keeps the app's page in the URL's #, such as `#/settings`, for a static
+   * site with no file for other paths. The page's own path and query never
+   * change. A page with a `<base>` isn't supported, as it points # links at
+   * another page.
+   */
+  readonly hash?: boolean;
   /** The sessionStorage key scroll positions are kept under. */
   readonly scrollKey?: string;
-  /** A new address for an old one, so old links and bookmarks still land. */
+  /**
+   * A new address for an old one, so old links and bookmarks still land. It's
+   * given the app's address, with or without `hash`, and returns what `href`
+   * gives, that address changed or, with `hash`, a path such as `/settings`.
+   */
   readonly redirect?: (url: URL) => string | undefined;
   /**
    * Asked before moving to another page, by a link, `navigate`, back or
@@ -135,7 +149,10 @@ export const makeRouter = <const R extends AnyRoutes>(
   routes: R,
   options: RouterOptions = {},
 ) => {
-  const basePath = (options.basePath ?? "").replace(/\/$/, "");
+  const basePath = options.hash
+    ? ""
+    : (options.basePath ?? "").replace(/\/$/, "");
+
   const scrollKey = options.scrollKey ?? "gw-scroll";
   const navigationEvent = "gw-navigate";
 
@@ -151,11 +168,52 @@ export const makeRouter = <const R extends AnyRoutes>(
     pathname === basePath ||
     pathname.startsWith(`${basePath}/`);
 
+  // Everything below works on the app's address: a URL whose path, search and
+  // hash are the app's page, search params and section. Only these two know
+  // that with `hash` it's kept in the browser address's #.
+
+  /** The app's address at a browser address. */
+  const toApp = (url: URL): URL => {
+    if (!options.hash) return url;
+
+    const fragment = url.hash.slice(1);
+
+    // Joined as text: resolved as a URL, a `//name` would be read as a host
+    return new URL(
+      `${url.protocol}//${url.host}${fragment.startsWith("/") ? fragment : `/${url.hash}`}`,
+    );
+  };
+
+  /** The browser address an app address is kept at, on the page showing. */
+  const toBrowser = (app: URL): URL => {
+    if (!options.hash) return app;
+
+    const url = new URL(location.href);
+
+    url.hash = `${app.pathname}${app.search}${app.hash}`;
+
+    return url;
+  };
+
+  /** The app's address now. */
+  const showing = () => toApp(new URL(location.href));
+
+  /** Whether an address has the real path and query of the page showing. */
+  const isThisPage = (url: {
+    readonly pathname: string;
+    readonly search: string;
+  }) => url.pathname === location.pathname && url.search === location.search;
+
+  /** The section the address names, with no `#`, or `""`, still encoded. */
+  const section = () => showing().hash.slice(1);
+
   /** The location a URL points at, or `notFound` outside the base path. */
   const parse = (url: URL): Location<R> => {
-    if (!inApp(url.pathname)) return { name: "notFound", path: url.pathname };
+    const app = toApp(url);
 
-    const path = url.pathname.slice(basePath.length);
+    if (!inApp(app.pathname)) return { name: "notFound", path: app.pathname };
+
+    const path = app.pathname.slice(basePath.length);
     const parts = segments(path);
 
     for (const { name, definition, pattern } of compiled) {
@@ -170,7 +228,7 @@ export const makeRouter = <const R extends AnyRoutes>(
       return {
         name,
         params: params.value,
-        search: decodeSearch(definition.search, url.searchParams),
+        search: decodeSearch(definition.search, app.searchParams),
       } as Location<R>;
     }
 
@@ -188,7 +246,7 @@ export const makeRouter = <const R extends AnyRoutes>(
   ): string => {
     const definition = routes[name];
 
-    if (definition === undefined) return basePath || "/";
+    if (definition === undefined) return options.hash ? "#/" : basePath || "/";
 
     const encodedParams =
       params === undefined ? {} : Schema.encodeSync(definition.params)(params);
@@ -211,7 +269,7 @@ export const makeRouter = <const R extends AnyRoutes>(
       }
     }
 
-    return `${basePath}/${path}${query.size > 0 ? `?${query.toString()}` : ""}${hash ? `#${hash}` : ""}`;
+    return `${options.hash ? "#" : basePath}/${path}${query.size > 0 ? `?${query.toString()}` : ""}${hash ? `#${hash}` : ""}`;
   };
 
   const positions = Schema.decodeUnknownOption(
@@ -323,19 +381,39 @@ export const makeRouter = <const R extends AnyRoutes>(
   };
 
   const go = (next: URL, navigation: { readonly replace?: boolean }) => {
-    const samePath = next.pathname === location.pathname;
+    const samePath = next.pathname === showing().pathname;
 
     rememberScroll();
 
     if (navigation.replace) {
-      history.replaceState(null, "", next.href);
+      history.replaceState(null, "", toBrowser(next).href);
     } else {
-      history.pushState(null, "", next.href);
+      history.pushState(null, "", toBrowser(next).href);
     }
 
     if (!samePath) window.scrollTo(0, 0);
 
     window.dispatchEvent(new Event(navigationEvent));
+  };
+
+  /**
+   * The app address a link or `navigate` goes to. With `hash`, a bare
+   * `#section` is a section of the page showing.
+   */
+  const destination = (url: URL): URL => {
+    const bare =
+      options.hash &&
+      url.hash !== "" &&
+      !url.hash.startsWith("#/") &&
+      isThisPage(url);
+
+    if (!bare) return toApp(url);
+
+    const app = showing();
+
+    app.hash = url.hash;
+
+    return app;
   };
 
   /**
@@ -347,11 +425,12 @@ export const makeRouter = <const R extends AnyRoutes>(
     url: string,
     navigation: { readonly replace?: boolean } = {},
   ) => {
-    const next = new URL(url, location.href);
+    const next = destination(new URL(url, location.href));
+    const current = showing();
 
-    if (next.href === location.href) return;
+    if (next.href === current.href) return;
 
-    if (next.pathname === location.pathname) go(next, navigation);
+    if (next.pathname === current.pathname) go(next, navigation);
     else leaving(() => go(next, navigation));
   };
 
@@ -368,10 +447,25 @@ export const makeRouter = <const R extends AnyRoutes>(
     });
   };
 
-  const read = (): Location<R> => {
-    const target = options.redirect?.(new URL(location.href));
+  /** The browser address for what `redirect` returned. */
+  const redirected = (target: string): string => {
+    if (!options.hash) return target;
 
-    if (target !== undefined) history.replaceState(null, "", target);
+    // A full address is the app's, as `redirect` was given, or the page's own
+    const path =
+      target.startsWith(`${location.origin}/`) && !isThisPage(new URL(target))
+        ? target.slice(location.origin.length)
+        : target;
+
+    return path.startsWith("/") ? `#${path}` : path;
+  };
+
+  const read = (): Location<R> => {
+    const target = options.redirect?.(showing());
+
+    if (target !== undefined) {
+      history.replaceState(null, "", redirected(target));
+    }
 
     shown = location.href;
 
@@ -399,7 +493,7 @@ export const makeRouter = <const R extends AnyRoutes>(
       link?.target !== "" ||
       link.hasAttribute("download") ||
       link.origin !== location.origin ||
-      !inApp(link.pathname)
+      !(options.hash ? isThisPage(link) : inApp(link.pathname))
     ) {
       return undefined;
     }
@@ -418,7 +512,7 @@ export const makeRouter = <const R extends AnyRoutes>(
 
     const onPopState = () => {
       const left =
-        shown !== "" && new URL(shown).pathname !== location.pathname;
+        shown !== "" && toApp(new URL(shown)).pathname !== showing().pathname;
 
       const allowed = left ? (options.beforeLeave?.() ?? true) : true;
 
@@ -492,6 +586,7 @@ export const makeRouter = <const R extends AnyRoutes>(
     navigate,
     currentLocation,
     updateSearch,
+    section,
     scrollToSection,
   };
 };
