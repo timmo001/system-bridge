@@ -1,0 +1,990 @@
+---
+# Live demo on https://timmo.dev/demos/system-bridge-dashboard, rendered with
+# Home Assistant's embed components against made up System Bridge entities.
+# The embed must pass on the Home Assistant version (2026.12 or later), the
+# device's identifiers, and each entity's unique_id, translation_key and
+# original_name.
+devices:
+  - id: workstation
+    name: Workstation
+    manufacturer: Acme
+    model: Workstation Pro
+    identifiers:
+      - - system_bridge
+        - 00000000-0000-4000-8000-000000000001
+entities:
+  # Diagnostics (badges on Overview and System)
+  - entity_id: update.workstation
+    state: "off"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_update
+    attributes:
+      friendly_name: Workstation
+      title: System Bridge
+      installed_version: 5.34.1
+      latest_version: 5.34.1
+      in_progress: false
+  - entity_id: sensor.workstation_version
+    state: 5.34.1
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_version
+    translation_key: version
+    original_name: Version
+    attributes:
+      friendly_name: Workstation Version
+      icon: mdi:counter
+  - entity_id: sensor.workstation_operating_system
+    state: Linux 6.12
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_os
+    translation_key: os
+    original_name: Operating system
+    attributes:
+      friendly_name: Workstation Operating system
+      icon: mdi:devices
+  - entity_id: sensor.workstation_kernel
+    state: Linux
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_kernel
+    translation_key: kernel
+    original_name: Kernel
+    attributes:
+      friendly_name: Workstation Kernel
+      icon: mdi:devices
+  - entity_id: binary_sensor.workstation_pending_reboot
+    state: "off"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_pending_reboot
+    translation_key: pending_reboot
+    original_name: Pending reboot
+    attributes:
+      friendly_name: Workstation Pending reboot
+      icon: mdi:restart
+  - entity_id: sensor.workstation_displays_connected
+    state: "2"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_displays_connected
+    translation_key: displays_connected
+    original_name: Displays connected
+    attributes:
+      friendly_name: Workstation Displays connected
+      state_class: measurement
+      icon: mdi:monitor
+
+  # CPU
+  - entity_id: sensor.workstation_load
+    state: "28.4"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_processes_load
+    translation_key: load
+    original_name: Load
+    attributes:
+      friendly_name: Workstation Load
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:percent
+  - entity_id: sensor.workstation_cpu_speed
+    state: "4.35"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_cpu_speed
+    translation_key: cpu_speed
+    original_name: CPU speed
+    attributes:
+      friendly_name: Workstation CPU speed
+      device_class: frequency
+      state_class: measurement
+      unit_of_measurement: GHz
+      icon: mdi:speedometer
+  - entity_id: sensor.workstation_cpu_package_power
+    state: "42.5"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_cpu_power_package
+    translation_key: cpu_power_package
+    original_name: CPU package power
+    attributes:
+      friendly_name: Workstation CPU package power
+      device_class: power
+      state_class: measurement
+      unit_of_measurement: W
+      icon: mdi:chip
+  - entity_id: sensor.workstation_load_average_1_min
+    state: "1.42"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_load_average
+    translation_key: load_average
+    original_name: Load average (1 min)
+    attributes:
+      friendly_name: Workstation Load average (1 min)
+      state_class: measurement
+      unit_of_measurement: load
+      icon: mdi:gauge
+  - entity_id: sensor.workstation_load_average_5_min
+    state: "1.28"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_load_average_5
+    translation_key: load_average_5
+    original_name: Load average (5 min)
+    attributes:
+      friendly_name: Workstation Load average (5 min)
+      state_class: measurement
+      unit_of_measurement: load
+      icon: mdi:gauge
+  - entity_id: sensor.workstation_load_average_15_min
+    state: "1.15"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_load_average_15
+    translation_key: load_average_15
+    original_name: Load average (15 min)
+    attributes:
+      friendly_name: Workstation Load average (15 min)
+      state_class: measurement
+      unit_of_measurement: load
+      icon: mdi:gauge
+  - entity_id: sensor.workstation_cpu_temperature
+    state: "54.2"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_cpu_temperature
+    translation_key: cpu_temperature
+    original_name: CPU temperature
+    attributes:
+      friendly_name: Workstation CPU temperature
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: °C
+  - entity_id: sensor.workstation_cpu_voltage
+    state: "1.18"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_cpu_voltage
+    translation_key: cpu_voltage
+    original_name: CPU voltage
+    attributes:
+      friendly_name: Workstation CPU voltage
+      device_class: voltage
+      state_class: measurement
+      unit_of_measurement: V
+  - entity_id: sensor.workstation_load_cpu_0
+    state: "34.2"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_processes_load_cpu_0
+    translation_key: processes_load_cpu
+    original_name: Load CPU 0
+    attributes:
+      friendly_name: Workstation Load CPU 0
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:percent
+  - entity_id: sensor.workstation_load_cpu_1
+    state: "21.8"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_processes_load_cpu_1
+    translation_key: processes_load_cpu
+    original_name: Load CPU 1
+    attributes:
+      friendly_name: Workstation Load CPU 1
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:percent
+  - entity_id: sensor.workstation_load_cpu_2
+    state: "39.5"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_processes_load_cpu_2
+    translation_key: processes_load_cpu
+    original_name: Load CPU 2
+    attributes:
+      friendly_name: Workstation Load CPU 2
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:percent
+  - entity_id: sensor.workstation_load_cpu_3
+    state: "18.1"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_processes_load_cpu_3
+    translation_key: processes_load_cpu
+    original_name: Load CPU 3
+    attributes:
+      friendly_name: Workstation Load CPU 3
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:percent
+
+  # Memory
+  - entity_id: sensor.workstation_memory_usage
+    state: "58.6"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_memory_used_percentage
+    translation_key: memory_used_percentage
+    original_name: Memory usage
+    attributes:
+      friendly_name: Workstation Memory usage
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:memory
+  - entity_id: sensor.workstation_memory_free
+    state: "13.2"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_memory_free
+    translation_key: memory_free
+    original_name: Memory free
+    attributes:
+      friendly_name: Workstation Memory free
+      device_class: data_size
+      state_class: measurement
+      unit_of_measurement: GB
+      icon: mdi:memory
+  - entity_id: sensor.workstation_memory_used
+    state: "18.8"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_memory_used
+    translation_key: memory_used
+    original_name: Memory used
+    attributes:
+      friendly_name: Workstation Memory used
+      device_class: data_size
+      state_class: measurement
+      unit_of_measurement: GB
+      icon: mdi:memory
+  - entity_id: sensor.workstation_swap_usage
+    state: "12.0"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_swap_used_percentage
+    translation_key: swap_used_percentage
+    original_name: Swap usage
+    attributes:
+      friendly_name: Workstation Swap usage
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:harddisk
+  - entity_id: sensor.workstation_swap_used
+    state: "1.9"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_swap_used
+    translation_key: swap_used
+    original_name: Swap used
+    attributes:
+      friendly_name: Workstation Swap used
+      device_class: data_size
+      state_class: measurement
+      unit_of_measurement: GB
+      icon: mdi:harddisk
+
+  # Storage (mounts and disk I/O)
+  - entity_id: sensor.workstation_root_space_used
+    state: "64.2"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_filesystem_/
+    translation_key: space_used
+    original_name: / space used
+    attributes:
+      friendly_name: Workstation / space used
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:harddisk
+  - entity_id: sensor.workstation_data_space_used
+    state: "41.8"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_filesystem_/data
+    translation_key: space_used
+    original_name: /data space used
+    attributes:
+      friendly_name: Workstation /data space used
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:harddisk
+  - entity_id: sensor.workstation_disk_read_rate
+    state: "48.2"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_disk_read_rate
+    translation_key: disk_read_rate
+    original_name: Disk read rate
+    attributes:
+      friendly_name: Workstation Disk read rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: MB/s
+      icon: mdi:database-arrow-down
+  - entity_id: sensor.workstation_disk_write_rate
+    state: "16.4"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_disk_write_rate
+    translation_key: disk_write_rate
+    original_name: Disk write rate
+    attributes:
+      friendly_name: Workstation Disk write rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: MB/s
+      icon: mdi:database-arrow-up
+  - entity_id: sensor.workstation_nvme0n1_read_rate
+    state: "36.1"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_disk_nvme0n1_read_rate
+    translation_key: disk_device_read_rate
+    original_name: nvme0n1 read rate
+    attributes:
+      friendly_name: Workstation nvme0n1 read rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: MB/s
+      icon: mdi:database-arrow-down
+  - entity_id: sensor.workstation_nvme0n1_write_rate
+    state: "12.0"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_disk_nvme0n1_write_rate
+    translation_key: disk_device_write_rate
+    original_name: nvme0n1 write rate
+    attributes:
+      friendly_name: Workstation nvme0n1 write rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: MB/s
+      icon: mdi:database-arrow-up
+  - entity_id: sensor.workstation_sda_read_rate
+    state: "12.1"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_disk_sda_read_rate
+    translation_key: disk_device_read_rate
+    original_name: sda read rate
+    attributes:
+      friendly_name: Workstation sda read rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: MB/s
+      icon: mdi:database-arrow-down
+  - entity_id: sensor.workstation_sda_write_rate
+    state: "4.4"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_disk_sda_write_rate
+    translation_key: disk_device_write_rate
+    original_name: sda write rate
+    attributes:
+      friendly_name: Workstation sda write rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: MB/s
+      icon: mdi:database-arrow-up
+
+  # GPU
+  - entity_id: sensor.workstation_gpu0_usage
+    state: "32.0"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_gpu_card0_usage_percentage
+    translation_key: gpu_usage_percentage
+    original_name: Acme RX 9000 usage %
+    attributes:
+      friendly_name: Workstation Acme RX 9000 usage %
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:percent
+  - entity_id: sensor.workstation_gpu0_memory_usage
+    state: "44.5"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: >-
+      00000000-0000-4000-8000-000000000001_gpu_card0_memory_used_percentage
+    translation_key: gpu_memory_used_percentage
+    original_name: Acme RX 9000 memory usage
+    attributes:
+      friendly_name: Workstation Acme RX 9000 memory usage
+      state_class: measurement
+      unit_of_measurement: "%"
+      icon: mdi:memory
+  - entity_id: sensor.workstation_gpu0_memory_used
+    state: "7291"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_gpu_card0_memory_used
+    translation_key: gpu_memory_used
+    original_name: Acme RX 9000 memory used
+    attributes:
+      friendly_name: Workstation Acme RX 9000 memory used
+      device_class: data_size
+      state_class: measurement
+      unit_of_measurement: MB
+      icon: mdi:memory
+  - entity_id: sensor.workstation_gpu0_memory_total
+    state: "16384"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_gpu_card0_memory_total
+    translation_key: gpu_memory_total
+    original_name: Acme RX 9000 memory total
+    attributes:
+      friendly_name: Workstation Acme RX 9000 memory total
+      device_class: data_size
+      unit_of_measurement: MB
+      icon: mdi:memory
+  - entity_id: sensor.workstation_gpu0_power_usage
+    state: "68.4"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_gpu_card0_power_usage
+    translation_key: gpu_power_usage
+    original_name: Acme RX 9000 power usage
+    attributes:
+      friendly_name: Workstation Acme RX 9000 power usage
+      device_class: power
+      state_class: measurement
+      unit_of_measurement: W
+      icon: mdi:lightning-bolt
+  - entity_id: sensor.workstation_gpu0_temperature
+    state: "51.0"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_gpu_card0_temperature
+    translation_key: gpu_temperature
+    original_name: Acme RX 9000 temperature
+    attributes:
+      friendly_name: Workstation Acme RX 9000 temperature
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: °C
+  - entity_id: sensor.workstation_gpu0_core_clock
+    state: "2180"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_gpu_card0_core_clock_speed
+    translation_key: gpu_core_clock_speed
+    original_name: Acme RX 9000 clock speed
+    attributes:
+      friendly_name: Workstation Acme RX 9000 clock speed
+      device_class: frequency
+      state_class: measurement
+      unit_of_measurement: MHz
+      icon: mdi:speedometer
+  - entity_id: sensor.workstation_gpu0_fan_speed
+    state: "1240"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_gpu_card0_fan_speed
+    translation_key: gpu_fan_speed
+    original_name: Acme RX 9000 fan speed
+    attributes:
+      friendly_name: Workstation Acme RX 9000 fan speed
+      state_class: measurement
+      unit_of_measurement: RPM
+      icon: mdi:fan
+
+  # Networks
+  - entity_id: sensor.workstation_network_download_rate
+    state: "42.6"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_network_download_rate
+    translation_key: network_download_rate
+    original_name: Network download rate
+    attributes:
+      friendly_name: Workstation Network download rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: Mbit/s
+      icon: mdi:download-network
+  - entity_id: sensor.workstation_network_upload_rate
+    state: "11.4"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_network_upload_rate
+    translation_key: network_upload_rate
+    original_name: Network upload rate
+    attributes:
+      friendly_name: Workstation Network upload rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: Mbit/s
+      icon: mdi:upload-network
+  - entity_id: sensor.workstation_eth0_download_rate
+    state: "42.6"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_network_eth0_download_rate
+    translation_key: network_interface_download_rate
+    original_name: eth0 download rate
+    attributes:
+      friendly_name: Workstation eth0 download rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: Mbit/s
+      icon: mdi:download-network
+  - entity_id: sensor.workstation_eth0_upload_rate
+    state: "11.4"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_network_eth0_upload_rate
+    translation_key: network_interface_upload_rate
+    original_name: eth0 upload rate
+    attributes:
+      friendly_name: Workstation eth0 upload rate
+      device_class: data_rate
+      state_class: measurement
+      unit_of_measurement: Mbit/s
+      icon: mdi:upload-network
+
+  # Displays
+  - entity_id: switch.workstation_display_dp_1_power
+    state: "on"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_display_DP-1_power
+    translation_key: display_power
+    original_name: Display DP-1 power
+    attributes:
+      friendly_name: Workstation Display DP-1 power
+      icon: mdi:monitor
+  - entity_id: number.workstation_display_dp_1_brightness
+    state: "75"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_display_DP-1_brightness
+    translation_key: display_brightness
+    original_name: Display DP-1 brightness
+    attributes:
+      friendly_name: Workstation Display DP-1 brightness
+      min: 0
+      max: 100
+      step: 1
+      mode: slider
+      unit_of_measurement: "%"
+      icon: mdi:brightness-6
+  - entity_id: sensor.workstation_display_dp_1_resolution_x
+    state: "2560"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_display_DP-1_resolution_x
+    translation_key: display_resolution_x
+    original_name: Display DP-1 resolution x
+    attributes:
+      friendly_name: Workstation Display DP-1 resolution x
+      state_class: measurement
+      unit_of_measurement: px
+      icon: mdi:monitor
+  - entity_id: sensor.workstation_display_dp_1_resolution_y
+    state: "1440"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_display_DP-1_resolution_y
+    translation_key: display_resolution_y
+    original_name: Display DP-1 resolution y
+    attributes:
+      friendly_name: Workstation Display DP-1 resolution y
+      state_class: measurement
+      unit_of_measurement: px
+      icon: mdi:monitor
+  - entity_id: sensor.workstation_display_dp_1_refresh_rate
+    state: "144"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_display_DP-1_refresh_rate
+    translation_key: display_refresh_rate
+    original_name: Display DP-1 refresh rate
+    attributes:
+      friendly_name: Workstation Display DP-1 refresh rate
+      device_class: frequency
+      state_class: measurement
+      unit_of_measurement: Hz
+      icon: mdi:monitor
+  - entity_id: switch.workstation_display_hdmi_1_power
+    state: "on"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_display_HDMI-1_power
+    translation_key: display_power
+    original_name: Display HDMI-1 power
+    attributes:
+      friendly_name: Workstation Display HDMI-1 power
+      icon: mdi:monitor
+  - entity_id: number.workstation_display_hdmi_1_brightness
+    state: "60"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_display_HDMI-1_brightness
+    translation_key: display_brightness
+    original_name: Display HDMI-1 brightness
+    attributes:
+      friendly_name: Workstation Display HDMI-1 brightness
+      min: 0
+      max: 100
+      step: 1
+      mode: slider
+      unit_of_measurement: "%"
+      icon: mdi:brightness-6
+  - entity_id: sensor.workstation_display_hdmi_1_resolution_x
+    state: "1920"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: >-
+      00000000-0000-4000-8000-000000000001_display_HDMI-1_resolution_x
+    translation_key: display_resolution_x
+    original_name: Display HDMI-1 resolution x
+    attributes:
+      friendly_name: Workstation Display HDMI-1 resolution x
+      state_class: measurement
+      unit_of_measurement: px
+      icon: mdi:monitor
+  - entity_id: sensor.workstation_display_hdmi_1_resolution_y
+    state: "1080"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: >-
+      00000000-0000-4000-8000-000000000001_display_HDMI-1_resolution_y
+    translation_key: display_resolution_y
+    original_name: Display HDMI-1 resolution y
+    attributes:
+      friendly_name: Workstation Display HDMI-1 resolution y
+      state_class: measurement
+      unit_of_measurement: px
+      icon: mdi:monitor
+  - entity_id: sensor.workstation_display_hdmi_1_refresh_rate
+    state: "60"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: >-
+      00000000-0000-4000-8000-000000000001_display_HDMI-1_refresh_rate
+    translation_key: display_refresh_rate
+    original_name: Display HDMI-1 refresh rate
+    attributes:
+      friendly_name: Workstation Display HDMI-1 refresh rate
+      device_class: frequency
+      state_class: measurement
+      unit_of_measurement: Hz
+      icon: mdi:monitor
+
+  # Audio and Media
+  - entity_id: media_player.workstation_audio
+    state: "on"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_audio
+    translation_key: audio
+    original_name: Audio
+    attributes:
+      friendly_name: Workstation Audio
+      device_class: speaker
+      volume_level: 0.65
+      is_volume_muted: false
+      source: Speakers
+      source_list:
+        - Speakers
+        - Headphones
+      # VOLUME_SET(4) | VOLUME_MUTE(8) | VOLUME_STEP(1024)
+      #   | SELECT_SOURCE(2048) = 3084
+      supported_features: 3084
+      icon: mdi:speaker
+  - entity_id: media_player.workstation_speakers_output
+    state: "on"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_audio_output_speakers
+    translation_key: audio_output
+    original_name: Speakers output
+    attributes:
+      friendly_name: Workstation Speakers output
+      device_class: speaker
+      volume_level: 0.65
+      is_volume_muted: false
+      # VOLUME_SET(4) | VOLUME_MUTE(8) | VOLUME_STEP(1024) = 1036
+      supported_features: 1036
+      icon: mdi:speaker
+  - entity_id: media_player.workstation_headphones_output
+    state: "on"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: >-
+      00000000-0000-4000-8000-000000000001_audio_output_headphones
+    translation_key: audio_output
+    original_name: Headphones output
+    attributes:
+      friendly_name: Workstation Headphones output
+      device_class: speaker
+      volume_level: 0.4
+      is_volume_muted: false
+      supported_features: 1036
+      icon: mdi:speaker
+  - entity_id: select.workstation_audio_input
+    state: USB Mic
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_audio_input
+    translation_key: audio_input
+    original_name: Audio input
+    attributes:
+      friendly_name: Workstation Audio input
+      options:
+        - USB Mic
+        - Headset
+      icon: mdi:microphone-settings
+  - entity_id: number.workstation_usb_mic_input_volume
+    state: "80"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_audio_input_usb_mic_volume
+    translation_key: audio_input_volume
+    original_name: USB Mic input volume
+    attributes:
+      friendly_name: Workstation USB Mic input volume
+      min: 0
+      max: 100
+      step: 1
+      mode: slider
+      unit_of_measurement: "%"
+      icon: mdi:microphone
+  - entity_id: switch.workstation_usb_mic_input_mute
+    state: "off"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_audio_input_usb_mic_mute
+    translation_key: audio_input_mute
+    original_name: USB Mic input mute
+    attributes:
+      friendly_name: Workstation USB Mic input mute
+      icon: mdi:microphone
+  - entity_id: number.workstation_headset_mic_input_volume
+    state: "65"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: >-
+      00000000-0000-4000-8000-000000000001_audio_input_headset_mic_volume
+    translation_key: audio_input_volume
+    original_name: Headset input volume
+    attributes:
+      friendly_name: Workstation Headset input volume
+      min: 0
+      max: 100
+      step: 1
+      mode: slider
+      unit_of_measurement: "%"
+      icon: mdi:microphone
+  - entity_id: switch.workstation_headset_mic_input_mute
+    state: "on"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: >-
+      00000000-0000-4000-8000-000000000001_audio_input_headset_mic_mute
+    translation_key: audio_input_mute
+    original_name: Headset input mute
+    attributes:
+      friendly_name: Workstation Headset input mute
+      icon: mdi:microphone-off
+  - entity_id: media_player.workstation_media
+    state: playing
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_media
+    translation_key: media
+    original_name: Media
+    attributes:
+      friendly_name: Workstation Media
+      device_class: speaker
+      media_title: Clair de lune
+      media_artist: Claude Debussy
+      source: Automatic
+      source_list:
+        - Automatic
+        - Music Player
+        - Web Browser
+      # PAUSE(1) | PREVIOUS(16) | NEXT(32) | SELECT_SOURCE(2048)
+      #   | STOP(4096) | PLAY(16384) = 22577
+      supported_features: 22577
+      icon: mdi:volume-high
+
+  # System, Power, Commands, Notifications
+  - entity_id: sensor.workstation_power_usage
+    state: "126.4"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_usage
+    translation_key: power_usage
+    original_name: Power usage
+    attributes:
+      friendly_name: Workstation Power usage
+      device_class: power
+      state_class: measurement
+      unit_of_measurement: W
+      icon: mdi:power-plug
+  - entity_id: binary_sensor.workstation_camera_in_use
+    state: "off"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_camera_in_use
+    translation_key: camera_in_use
+    original_name: Camera in use
+    attributes:
+      friendly_name: Workstation Camera in use
+      icon: mdi:webcam
+  - entity_id: select.workstation_power_profile
+    state: Balanced
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_profile
+    translation_key: power_profile
+    original_name: Power profile
+    attributes:
+      friendly_name: Workstation Power profile
+      options:
+        - Power saver
+        - Balanced
+        - Performance
+      icon: mdi:scale-balance
+  - entity_id: switch.workstation_keep_awake
+    state: "off"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_keep_awake
+    translation_key: keep_awake
+    original_name: Keep awake
+    attributes:
+      friendly_name: Workstation Keep awake
+      icon: mdi:coffee-off
+  - entity_id: button.workstation_lock
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_lock
+    translation_key: power_lock
+    original_name: Lock
+    attributes:
+      friendly_name: Workstation Lock
+      icon: mdi:lock
+  - entity_id: button.workstation_sleep
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_sleep
+    translation_key: power_sleep
+    original_name: Sleep
+    attributes:
+      friendly_name: Workstation Sleep
+      icon: mdi:power-sleep
+  - entity_id: button.workstation_restart
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_restart
+    original_name: Restart
+    attributes:
+      friendly_name: Workstation Restart
+      device_class: restart
+  - entity_id: button.workstation_hibernate
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_hibernate
+    translation_key: power_hibernate
+    original_name: Hibernate
+    attributes:
+      friendly_name: Workstation Hibernate
+      icon: mdi:snowflake
+  - entity_id: button.workstation_log_out
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_logout
+    translation_key: power_logout
+    original_name: Log out
+    attributes:
+      friendly_name: Workstation Log out
+      icon: mdi:logout
+  - entity_id: button.workstation_shut_down
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power_shutdown
+    translation_key: power_shutdown
+    original_name: Shut down
+    attributes:
+      friendly_name: Workstation Shut down
+      icon: mdi:power
+  - entity_id: button.workstation_clear_cache
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: "00000000-0000-4000-8000-000000000001_command_\
+      00000000-0000-4000-8000-000000000101"
+    original_name: Clear cache
+    attributes:
+      friendly_name: Workstation Clear cache
+      icon: mdi:console
+  - entity_id: notify.workstation
+    state: unknown
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001
+    attributes:
+      friendly_name: Workstation
+      icon: mdi:bell-outline
+  - entity_id: event.workstation_notification
+    state: "2026-12-24T10:30:00+00:00"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_notification
+    translation_key: notification
+    original_name: Notification
+    attributes:
+      friendly_name: Workstation Notification
+      event_types:
+        - sent
+        - clicked
+        - closed
+      event_type: sent
+      icon: mdi:message-badge
+
+dashboard:
+  strategy:
+    type: custom:system-bridge
+    pages:
+      - overview
+      - cpu
+      - memory
+      - gpus
+      - disks
+      - networks
+      - displays
+      - audio
+      - system
+    top_links_pages: []
+sections:
+  - strategy:
+      type: custom:system-bridge
+      module: overview
+      sections:
+        - overview-load
+  - strategy:
+      type: custom:system-bridge
+      module: overview
+      sections:
+        - storage
+  - strategy:
+      type: custom:system-bridge
+      module: overview
+      sections:
+        - overview-temperatures
