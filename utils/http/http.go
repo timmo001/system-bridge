@@ -18,6 +18,16 @@ type CacheEntry struct {
 	LastAccess time.Time
 }
 
+// maxRefusalWait is the longest a URL is left alone after it refuses a request
+const maxRefusalWait = 5 * time.Minute
+
+// refusal is a response outside 2xx, remembered so the URL isn't asked again
+// straight away
+type refusal struct {
+	err   error
+	until time.Time
+}
+
 // RateLimiter handles rate limiting for specific endpoints
 type RateLimiter struct {
 	RequestCount int
@@ -29,10 +39,12 @@ type RateLimiter struct {
 // Client handles HTTP requests with caching and rate limiting
 type Client struct {
 	cache      map[string]*CacheEntry
+	refusals   map[string]refusal
 	rateLimits map[string]*RateLimiter
 	cacheMutex sync.RWMutex
 	client     *http.Client
 	defaultTTL time.Duration
+	now        func() time.Time
 }
 
 // ClientConfig holds configuration for the HTTP client
@@ -95,9 +107,11 @@ func NewClient(config *ClientConfig) *Client {
 
 	return &Client{
 		cache:      make(map[string]*CacheEntry),
+		refusals:   make(map[string]refusal),
 		rateLimits: make(map[string]*RateLimiter),
 		client:     &http.Client{Timeout: config.RequestTimeout, Transport: transport},
 		defaultTTL: config.DefaultTTL,
+		now:        time.Now,
 	}
 }
 
@@ -106,6 +120,14 @@ func (c *Client) Get(url string) ([]byte, error) {
 	// Check cache first
 	if data := c.getFromCache(url); data != nil {
 		return data, nil
+	}
+
+	// A recent refusal stands in for asking again
+	if err := c.getRefusal(url); err != nil {
+		if data := c.getExpiredFromCache(url); data != nil {
+			return data, nil
+		}
+		return nil, err
 	}
 
 	// Check rate limit
@@ -134,11 +156,14 @@ func (c *Client) Get(url string) ([]byte, error) {
 
 	// A refusal's body isn't an answer, so it's never cached
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		err := fmt.Errorf("failed to fetch URL %s: %s", url, resp.Status)
+		c.setRefusal(url, err)
 		if data := c.getExpiredFromCache(url); data != nil {
 			return data, nil
 		}
-		return nil, fmt.Errorf("failed to fetch URL %s: %s", url, resp.Status)
+		return nil, err
 	}
+	c.clearRefusal(url)
 
 	// Read response body
 	body, err := io.ReadAll(resp.Body)
@@ -162,8 +187,8 @@ func (c *Client) getFromCache(url string) []byte {
 	defer c.cacheMutex.RUnlock()
 
 	if entry, exists := c.cache[url]; exists {
-		if time.Now().Before(entry.ExpiresAt) {
-			entry.LastAccess = time.Now()
+		if c.now().Before(entry.ExpiresAt) {
+			entry.LastAccess = c.now()
 			return entry.Data
 		}
 	}
@@ -176,10 +201,41 @@ func (c *Client) getExpiredFromCache(url string) []byte {
 	defer c.cacheMutex.RUnlock()
 
 	if entry, exists := c.cache[url]; exists {
-		entry.LastAccess = time.Now()
+		entry.LastAccess = c.now()
 		return entry.Data
 	}
 	return nil
+}
+
+// getRefusal returns the error of a refusal that's still being waited out
+func (c *Client) getRefusal(url string) error {
+	c.cacheMutex.RLock()
+	defer c.cacheMutex.RUnlock()
+
+	if r, exists := c.refusals[url]; exists && c.now().Before(r.until) {
+		return r.err
+	}
+	return nil
+}
+
+// setRefusal remembers a refusal for the shorter of the cache TTL and
+// maxRefusalWait
+func (c *Client) setRefusal(url string, err error) {
+	c.cacheMutex.Lock()
+	defer c.cacheMutex.Unlock()
+
+	c.refusals[url] = refusal{
+		err:   err,
+		until: c.now().Add(min(c.defaultTTL, maxRefusalWait)),
+	}
+}
+
+// clearRefusal forgets a URL's refusal once it answers
+func (c *Client) clearRefusal(url string) {
+	c.cacheMutex.Lock()
+	defer c.cacheMutex.Unlock()
+
+	delete(c.refusals, url)
 }
 
 // updateCache stores response data in cache
@@ -189,8 +245,8 @@ func (c *Client) updateCache(url string, data []byte) {
 
 	c.cache[url] = &CacheEntry{
 		Data:       data,
-		ExpiresAt:  time.Now().Add(c.defaultTTL),
-		LastAccess: time.Now(),
+		ExpiresAt:  c.now().Add(c.defaultTTL),
+		LastAccess: c.now(),
 	}
 }
 
@@ -203,7 +259,7 @@ func (c *Client) checkRateLimit(url string) error {
 	if !exists {
 		limiter = &RateLimiter{
 			RequestCount: 0,
-			ResetAt:      time.Now().Add(time.Hour),
+			ResetAt:      c.now().Add(time.Hour),
 			MaxRequests:  30, // Conservative default for unauthenticated requests
 			TimeWindow:   time.Hour,
 		}
@@ -211,9 +267,9 @@ func (c *Client) checkRateLimit(url string) error {
 	}
 
 	// Reset counter if time window has passed
-	if time.Now().After(limiter.ResetAt) {
+	if c.now().After(limiter.ResetAt) {
 		limiter.RequestCount = 0
-		limiter.ResetAt = time.Now().Add(limiter.TimeWindow)
+		limiter.ResetAt = c.now().Add(limiter.TimeWindow)
 	}
 
 	if limiter.RequestCount >= limiter.MaxRequests {
