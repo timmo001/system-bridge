@@ -32,6 +32,7 @@ import "@timmo001/groundwork-ui/define/gw-segmented.ts";
 import "@timmo001/groundwork-ui/define/gw-select.ts";
 import { rangeTarget, selectValue } from "~/lib/select";
 import { AtomController } from "~/lit-effect/atom-controller";
+import { revertIfRefused } from "~/lib/revert-if-refused";
 import {
   actionResult,
   discordControl,
@@ -350,7 +351,7 @@ export class PageDiscord extends SbPage {
     `;
   }
 
-  #renderAudio(discord: DiscordData) {
+  #renderAudio(discord: DiscordData, result: ReturnType<typeof actionResult>) {
     return html`
       <gw-card level=${this.cardLevel} heading="Audio">
         <gw-setting-row heading="Input">
@@ -360,7 +361,7 @@ export class PageDiscord extends SbPage {
               label="Input device"
               label-hidden
               .options=${deviceOptions(discord.input)}
-              .value=${discord.input?.device_id ?? ""}
+              .value=${revertIfRefused(discord.input?.device_id ?? "", result)}
               ?disabled=${(discord.input?.devices.length ?? 0) === 0}
               @change=${this.#onInputDevice}
             ></gw-select>
@@ -380,7 +381,7 @@ export class PageDiscord extends SbPage {
               label="Output device"
               label-hidden
               .options=${deviceOptions(discord.output)}
-              .value=${discord.output?.device_id ?? ""}
+              .value=${revertIfRefused(discord.output?.device_id ?? "", result)}
               ?disabled=${(discord.output?.devices.length ?? 0) === 0}
               @change=${this.#onOutputDevice}
             ></gw-select>
@@ -622,7 +623,7 @@ export class PageDiscord extends SbPage {
             : nothing
         }
         <div class="grid controls" style="--sb-grid-min: 22rem">
-          ${this.#renderVoice(discord)} ${this.#renderAudio(discord)}
+          ${this.#renderVoice(discord)} ${this.#renderAudio(discord, result)}
           ${this.#renderMode(discord)} ${this.#renderCall(discord)}
           ${this.#renderSounds(discord)}
         </div>
