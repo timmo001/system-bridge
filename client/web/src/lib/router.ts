@@ -12,7 +12,7 @@ import {
   type SearchOf as RouterSearchOf,
 } from "~/lit-effect/router";
 
-import { scrollKey } from "./env";
+import { hashRouting, scrollKey } from "./env";
 
 /** How a module page shows its data. */
 export const DataView = Schema.Literals(["dashboard", "json"]);
@@ -88,9 +88,10 @@ const moved = new Map<string, MovedPage>([
 /**
  * Where the UI lives, from Vite's `base`: empty at the root, or a prefix such
  * as a reverse proxy's path. Every route is relative to it. This can't come
- * from `document.baseURI`, which without a `<base>` is the current page.
+ * from `document.baseURI`, which without a `<base>` is the current page. With
+ * `#` addresses the page's own address is the base, so routes have no prefix.
  */
-const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+const basePath = hashRouting ? "" : import.meta.env.BASE_URL.replace(/\/$/, "");
 
 /**
  * Where an old address lives now, if it moved: a module's page under
@@ -115,13 +116,16 @@ const movedTo = (url: URL): string | undefined => {
 };
 
 export const {
+  parse,
   href,
   navigate,
   currentLocation,
   updateSearch,
+  section,
   scrollToSection,
 } = makeRouter(routes, {
   basePath,
+  hash: hashRouting,
   // Kept from before the shared router, so saved positions still restore
   scrollKey,
   redirect: movedTo,

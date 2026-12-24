@@ -62,6 +62,9 @@ export const themeOptions: {
 /** Whether an imported theme is kept on the computer, for all its clients. */
 export const themeOnHost = true;
 
+/** Whether the page's address is kept in the URL's #, such as `#/settings`. */
+export const hashRouting = false;
+
 /** The `sessionStorage` key scroll positions are kept under. */
 export const scrollKey = "system-bridge-scroll";
 

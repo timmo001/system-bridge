@@ -46,6 +46,8 @@ export const themeOptions = demoThemeOptions satisfies typeof Env.themeOptions;
 
 export const themeOnHost = false satisfies boolean;
 
+export const hashRouting = true satisfies boolean;
+
 export const scrollKey = `${words.storagePrefix}scroll` satisfies string;
 
 export const commandHistoryKey = "" satisfies string;

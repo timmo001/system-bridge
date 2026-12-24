@@ -37,7 +37,8 @@ import {
   mdiVolumeHigh,
 } from "@mdi/js";
 
-import { readOnly } from "./env";
+import { hashRouting, readOnly } from "./env";
+import { parse } from "./router";
 
 /** A page of the app, as the navigation lists it. */
 export interface SearchPage {
@@ -897,6 +898,13 @@ export const linkOptions = (
   ];
 };
 
+/** Which page a link points at, leaving out its search and section. */
+const pageAt = (url: URL): string => {
+  const location = parse(url);
+
+  return location.name === "module" ? location.params.module : location.name;
+};
+
 /**
  * The page a pasted link points at, from any copy of the web client: its
  * path, search and hash, if its path is one of the pages'.
@@ -917,8 +925,13 @@ const pageOfLink = (
     return undefined;
   }
 
+  // With `#` addresses a link names its page after the #
+  if (hashRouting && !url.hash.startsWith("#/")) return undefined;
+
+  const linked = pageAt(url);
+
   const page = pages.find(
-    (candidate) => new URL(candidate.href, url).pathname === url.pathname,
+    (candidate) => pageAt(new URL(candidate.href, url)) === linked,
   );
 
   return page === undefined
