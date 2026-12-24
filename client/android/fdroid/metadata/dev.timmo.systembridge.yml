@@ -7,7 +7,7 @@ Description: |-
   like Home Assistant.
 
   * Pair a computer by scanning the QR code in its web client, picking it
-    from those found on your network, or entering its address and token
+    from those found on your network, or entering its address and key
   * Use each computer's own web client, and switch between several
   * Get its notifications, and a note when a System Bridge update is out,
     even with the app closed

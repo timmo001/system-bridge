@@ -2,7 +2,7 @@
  * The pairing page's script. Pairing itself runs in the app's Kotlin, as
  * this page is served over HTTPS and can't fetch a computer's plain HTTP
  * address: the page finds the computer and hands the app a pairing link or
- * an address and token. Once one is paired the app opens its web client.
+ * an address and key. Once one is paired the app opens its web client.
  */
 import "@timmo001/groundwork-tokens/themes.css";
 import "./index.css";

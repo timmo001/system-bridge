@@ -47,7 +47,7 @@ import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 
 import { defaultRegistry } from "~/lit-effect/atom-controller";
 
-import { needsExchange, ownKey, pairWithCode } from "./backend";
+import { pairWithCode } from "./backend";
 import {
   type ConnectionSettings,
   loadConnectionSettings,
@@ -221,25 +221,17 @@ const connect = (settings: ConnectionSettings, token: string) =>
     }),
   );
 
-/**
- * This browser's own key for the token, trading the old shared token in for
- * one first. Failing to means the token isn't right.
- */
-const keyFor = (settings: ConnectionSettings, token: string) =>
-  ownKey(settings, token).pipe(
-    Effect.mapError((error) => new ConnectionError({ message: error.message })),
-  );
-
 /** The live connection, retried a few times before giving up. */
 export const connection = Atom.make((get): Stream.Stream<ConnectionState> => {
   const settings = get(connectionSettings);
 
-  // Gets this browser's own key and keeps it, which connects again with it
-  const keepKey = <E extends { readonly message: string }>(
-    key: Effect.Effect<string, E>,
-  ): Stream.Stream<ConnectionState> =>
-    Stream.fromEffect(
-      key.pipe(
+  // Opened with a one-time pairing code: trade it for this browser's own key
+  // and keep it, which connects again with it
+  const code = takePairCode();
+
+  if (code !== null && settings.host && settings.port) {
+    return Stream.fromEffect(
+      pairWithCode(settings, code).pipe(
         Effect.tap((token) =>
           Effect.sync(() =>
             get.set(connectionSettings, { ...settings, token }),
@@ -249,23 +241,12 @@ export const connection = Atom.make((get): Stream.Stream<ConnectionState> => {
         Effect.catch((error) => Effect.succeed(disconnected(error.message))),
       ),
     );
-
-  // Opened with a one-time pairing code: trade it for this browser's own key
-  const code = takePairCode();
-
-  if (code !== null && settings.host && settings.port) {
-    return keepKey(pairWithCode(settings, code));
   }
 
   const invalid = settingsError(settings);
 
   if (invalid !== null || !settings.token) {
     return Stream.make(disconnected(invalid ?? "A key is required."));
-  }
-
-  // Saved before keys: trade it for this browser's own key
-  if (needsExchange(settings.token)) {
-    return keepKey(keyFor(settings, settings.token));
   }
 
   return connect(settings, settings.token).pipe(
@@ -309,21 +290,18 @@ export function retryConnection(): void {
 
 /**
  * Checks the settings can reach System Bridge and the key works, then saves
- * them, which reconnects. An old shared token is traded for this browser's
- * own key first, and the key is saved instead.
+ * them, which reconnects.
  */
 export const testConnection = Atom.fn(
   (input: { settings: ConnectionSettings; token: string }, get) =>
     Effect.gen(function* () {
-      const key = yield* keyFor(input.settings, input.token);
-
       yield* Effect.gen(function* () {
         const bridge = yield* SystemBridgeWebSocket;
 
         yield* bridge.getSettings;
-      }).pipe(Effect.provide(bridgeLayer(input.settings, key)));
+      }).pipe(Effect.provide(bridgeLayer(input.settings, input.token)));
 
-      get.set(connectionSettings, { ...input.settings, token: key });
+      get.set(connectionSettings, input.settings);
     }),
 );
 

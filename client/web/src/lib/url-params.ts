@@ -38,7 +38,7 @@ export function assignIfDefined<
 }
 
 /**
- * Resolve the API token from URL params.
+ * Resolve the client key from URL params.
  * Prefers `apiKey` over `token`; converts empty strings to null.
  */
 export function resolveTokenParam(
