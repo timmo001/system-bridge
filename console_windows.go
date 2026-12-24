@@ -12,7 +12,7 @@ const attachParentProcess = ^uint32(0)
 
 // attachConsole sends output to the console the app was started from. The
 // release build is a windowed app, so Windows gives it no console of its own
-// and commands such as `client token` would print nothing. Output that is
+// and commands such as `client key list` would print nothing. Output that is
 // already redirected to a file or pipe is left alone.
 func attachConsole() {
 	stdout := needsConsole(windows.STD_OUTPUT_HANDLE)

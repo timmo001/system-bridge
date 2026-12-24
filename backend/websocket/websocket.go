@@ -19,21 +19,18 @@ const (
 )
 
 // WebSocketRequest represents the structure of messages sent over the WebSocket
-// Extends event.Message to include a token
 type WebSocketRequest struct {
 	// event.Message fields
 	ID    string `json:"id" mapstructure:"id"`
 	Event string `json:"event" mapstructure:"event"`
 	Data  any    `json:"data" mapstructure:"data"`
-	// WebSocketRequest fields
-	Token string `json:"token" mapstructure:"token"`
 	// Type and Key are a first message of {"type":"auth","key":...}
 	Type string `json:"type" mapstructure:"type"`
 	Key  string `json:"key" mapstructure:"key"`
 }
 
 // connectionInfo holds connection data with write synchronization.
-// authenticated is set once the connection has sent the API token.
+// authenticated is set once the connection has sent a key.
 // Broadcasts skip connections that haven't, so opening a socket isn't
 // enough to hear notifications, settings or power changes.
 type connectionInfo struct {

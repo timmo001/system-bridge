@@ -99,7 +99,6 @@ type ResponseSubtype string
 const (
 	ResponseSubtypeNone                      ResponseSubtype = "NONE"
 	ResponseSubtypeBadRequest                ResponseSubtype = "BAD_REQUEST"
-	ResponseSubtypeBadToken                  ResponseSubtype = "BAD_TOKEN"
 	ResponseSubtypeBadKey                    ResponseSubtype = "BAD_KEY"
 	ResponseSubtypeBadJSON                   ResponseSubtype = "BAD_JSON"
 	ResponseSubtypeBadDirectory              ResponseSubtype = "BAD_DIRECTORY"
@@ -117,7 +116,6 @@ const (
 	ResponseSubtypeMissingSetting            ResponseSubtype = "MISSING_SETTING"
 	ResponseSubtypeMissingText               ResponseSubtype = "MISSING_TEXT"
 	ResponseSubtypeMissingTitle              ResponseSubtype = "MISSING_TITLE"
-	ResponseSubtypeMissingToken              ResponseSubtype = "MISSING_TOKEN"
 	ResponseSubtypeMissingValue              ResponseSubtype = "MISSING_VALUE"
 	ResponseSubtypeCommandNotFound           ResponseSubtype = "COMMAND_NOT_FOUND"
 	ResponseSubtypeServiceActionNotFound     ResponseSubtype = "SERVICE_ACTION_NOT_FOUND"

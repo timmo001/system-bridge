@@ -26,7 +26,7 @@ func ReleasesHandler(auth *keys.Auth) http.HandlerFunc {
 			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			writeError(w, http.StatusUnauthorized, "Invalid key")
 			return
 		}

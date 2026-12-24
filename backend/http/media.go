@@ -15,7 +15,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/timmo001/system-bridge/keys"
@@ -56,7 +55,7 @@ func serveMediaFile(w http.ResponseWriter, r *http.Request, auth *keys.Auth) {
 		return
 	}
 
-	if !auth.Valid(r) && !mediaRequestAuthorised(query, base, path, auth, time.Now()) {
+	if !auth.Valid(r) && !mediaRequestAuthorised(query, base, path, time.Now()) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
 		if err := json.NewEncoder(w).Encode(map[string]string{"error": "Invalid or expired signature"}); err != nil {
@@ -163,15 +162,11 @@ func serveMediaFile(w http.ResponseWriter, r *http.Request, auth *keys.Auth) {
 	http.ServeFile(w, r, cleanPath)
 }
 
-// legacyTokenWarning logs the deprecated token query parameter once per run,
-// since cast devices make many range requests for one file.
-var legacyTokenWarning sync.Once
-
 // MediaFileSignature returns the hex HMAC-SHA256 of base, path and expires,
-// keyed with the API token. base never contains a newline and expires comes
-// last, so the message can't be ambiguous.
-func MediaFileSignature(token, base, path string, expires int64) string {
-	mac := hmac.New(sha256.New, []byte(token))
+// keyed with secret. base never contains a newline and expires comes last, so
+// the message can't be ambiguous.
+func MediaFileSignature(secret, base, path string, expires int64) string {
+	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write([]byte(base + "\n" + path + "\n" + strconv.FormatInt(expires, 10)))
 	return hex.EncodeToString(mac.Sum(nil))
 }
@@ -198,7 +193,7 @@ func MediaFileURLHandler(auth *keys.Auth) http.HandlerFunc {
 			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			writeError(w, http.StatusUnauthorized, "Invalid key")
 			return
 		}
@@ -230,28 +225,13 @@ func MediaFileURLHandler(auth *keys.Auth) http.HandlerFunc {
 }
 
 // mediaRequestAuthorised accepts an unexpired signature for this base and
-// path, or the deprecated token query parameter.
-func mediaRequestAuthorised(query url.Values, base, path string, auth *keys.Auth, now time.Time) bool {
-	if sig := query.Get("sig"); sig != "" {
-		expires, err := strconv.ParseInt(query.Get("expires"), 10, 64)
-		if err != nil || now.Unix() > expires {
-			return false
-		}
-		if hmac.Equal([]byte(sig), []byte(MediaFileSignature(mediaSecret, base, path, expires))) {
-			return true
-		}
-		// URLs the connectors sign with the old shared token
-		return auth != nil && auth.Shared != "" && hmac.Equal([]byte(sig), []byte(MediaFileSignature(auth.Shared, base, path, expires)))
-	}
-
-	legacy := query.Get("token")
-	if legacy == "" || !auth.SharedToken(legacy) {
+// path.
+func mediaRequestAuthorised(query url.Values, base, path string, now time.Time) bool {
+	expires, err := strconv.ParseInt(query.Get("expires"), 10, 64)
+	if err != nil || now.Unix() > expires {
 		return false
 	}
-	legacyTokenWarning.Do(func() {
-		slog.Warn("Media file request used the token query parameter, which is deprecated; use a signed URL")
-	})
-	return true
+	return hmac.Equal([]byte(query.Get("sig")), []byte(MediaFileSignature(mediaSecret, base, path, expires)))
 }
 
 // getBaseDirectoryPath returns the absolute path for a base directory key

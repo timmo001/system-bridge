@@ -12,7 +12,7 @@ import (
 
 // EventHandler runs one event, as the WebSocket would, so something that
 // only speaks HTTP, such as a quick settings tile, can lock or sleep the
-// computer. It needs the same token and goes through the same handlers.
+// computer. It needs a key and goes through the same handlers.
 func EventHandler(auth *keys.Auth, router *event.MessageRouter) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -20,7 +20,7 @@ func EventHandler(auth *keys.Auth, router *event.MessageRouter) http.HandlerFunc
 			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			writeError(w, http.StatusUnauthorized, "Invalid key")
 			return
 		}

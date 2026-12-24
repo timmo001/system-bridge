@@ -5,11 +5,13 @@ import (
 	"context"
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/url"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -115,9 +117,14 @@ func main() {
 
 					slog.Debug("Loaded settings", "settings", s)
 
-					token, err := utils.LoadToken()
+					configPath, err := utils.GetConfigPath()
 					if err != nil {
-						return fmt.Errorf("error loading token: %w", err)
+						return fmt.Errorf("error getting config path: %w", err)
+					}
+					// Older versions kept the token every client shared here. It
+					// no longer works.
+					if err := os.Remove(filepath.Join(configPath, "token")); err != nil && !errors.Is(err, os.ErrNotExist) {
+						slog.Warn("Failed to remove the old token file", "error", err)
 					}
 
 					keyStore, err := keys.OpenDefault()
@@ -174,7 +181,7 @@ func main() {
 					defer input.Close()
 
 					// Create the backend server; it runs with the signal-aware context below
-					b := backend.New(s, dataStore, &keys.Auth{Shared: token, Store: keyStore}, &webClientContent)
+					b := backend.New(s, dataStore, &keys.Auth{Store: keyStore}, &webClientContent)
 
 					useTray := !cmd.Bool("no-tray") && s.SystemTray
 					if useTray {
@@ -930,20 +937,6 @@ func main() {
 									return nil
 								},
 							},
-						},
-					},
-					{
-						Name:    "token",
-						Aliases: []string{"t"},
-						Usage:   "Print the API token",
-						Before:  localOnly,
-						Action: func(cmdCtx context.Context, cmd *cli.Command) error {
-							token, err := utils.LoadToken()
-							if err != nil {
-								return fmt.Errorf("error loading token: %w", err)
-							}
-							fmt.Println(token)
-							return nil
 						},
 					},
 				},

@@ -24,27 +24,25 @@ import (
 	"github.com/timmo001/system-bridge/utils/handlers/command"
 )
 
-const testToken = "test-token"
-
 func TestHTTPAuthentication(t *testing.T) {
 	handler := newTestServer(t)
+	key := testKey(t, handler)
 
 	tests := []struct {
 		name          string
-		queryToken    string
+		query         string
 		authorization string
 		wantStatus    int
 	}{
-		{name: "missing token", wantStatus: http.StatusUnauthorized},
-		{name: "invalid query token", queryToken: "invalid", wantStatus: http.StatusUnauthorized},
-		{name: "invalid bearer token", authorization: "Bearer invalid", wantStatus: http.StatusUnauthorized},
-		{name: "query token", queryToken: testToken, wantStatus: http.StatusOK},
-		{name: "bearer token", authorization: "Bearer " + testToken, wantStatus: http.StatusOK},
+		{name: "missing key", wantStatus: http.StatusUnauthorized},
+		{name: "token query parameter", query: "token=" + key, wantStatus: http.StatusUnauthorized},
+		{name: "invalid bearer key", authorization: "Bearer invalid", wantStatus: http.StatusUnauthorized},
+		{name: "bearer key", authorization: "Bearer " + key, wantStatus: http.StatusOK},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			request := httptest.NewRequest(http.MethodPost, "/api/mcp?token="+tt.queryToken, strings.NewReader(
+			request := httptest.NewRequest(http.MethodPost, "/api/mcp?"+tt.query, strings.NewReader(
 				`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}`,
 			))
 			request.Header.Set("Content-Type", "application/json")
@@ -62,7 +60,7 @@ func TestHTTPAuthentication(t *testing.T) {
 }
 
 // An MCP client that only takes a URL can send its key as ?key=, which marks
-// the key as having been in a URL. The shared token doesn't work there.
+// the key as having been in a URL
 func TestKeyInURL(t *testing.T) {
 	handler := newTestServer(t)
 	key, err := handler.auth.Store.Create(keys.Client{ID: "ha", Name: "Home Assistant", Kind: "home-assistant"})
@@ -79,7 +77,7 @@ func TestKeyInURL(t *testing.T) {
 		return response.Code
 	}
 
-	assert.Equal(t, http.StatusUnauthorized, initialize("key="+testToken))
+	assert.Equal(t, http.StatusUnauthorized, initialize("key=invalid"))
 	assert.Equal(t, http.StatusOK, initialize("key="+key))
 
 	infos, err := handler.auth.Store.List()
@@ -130,14 +128,15 @@ func TestLegacyStreamableHTTPInitialization(t *testing.T) {
 }
 
 func TestStreamableHTTPWithSDKClient(t *testing.T) {
-	httpServer := httptest.NewServer(newTestServer(t))
+	handler := newTestServer(t)
+	httpServer := httptest.NewServer(handler)
 	t.Cleanup(httpServer.Close)
 
 	client := sdkmcp.NewClient(&sdkmcp.Implementation{Name: "test-client", Version: "1.0.0"}, nil)
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	session, err := client.Connect(ctx, &sdkmcp.StreamableClientTransport{
-		Endpoint: httpServer.URL + "?token=" + testToken,
+		Endpoint: httpServer.URL + "?key=" + testKey(t, handler),
 	}, nil)
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, session.Close()) })
@@ -146,7 +145,9 @@ func TestStreamableHTTPWithSDKClient(t *testing.T) {
 }
 
 func TestWebSocketAuthentication(t *testing.T) {
-	httpServer := httptest.NewServer(newTestServer(t))
+	handler := newTestServer(t)
+	key := testKey(t, handler)
+	httpServer := httptest.NewServer(handler)
 	t.Cleanup(httpServer.Close)
 	url := "ws" + strings.TrimPrefix(httpServer.URL, "http")
 
@@ -156,9 +157,9 @@ func TestWebSocketAuthentication(t *testing.T) {
 		authorization string
 		wantStatus    int
 	}{
-		{name: "missing token", wantStatus: http.StatusUnauthorized},
-		{name: "invalid token", query: "?token=invalid", wantStatus: http.StatusUnauthorized},
-		{name: "bearer token", authorization: "Bearer " + testToken, wantStatus: http.StatusSwitchingProtocols},
+		{name: "missing key", wantStatus: http.StatusUnauthorized},
+		{name: "invalid key", query: "?key=invalid", wantStatus: http.StatusUnauthorized},
+		{name: "bearer key", authorization: "Bearer " + key, wantStatus: http.StatusSwitchingProtocols},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			header := http.Header{}
@@ -183,10 +184,11 @@ func TestWebSocketAuthentication(t *testing.T) {
 }
 
 func TestWebSocketWithSDKClient(t *testing.T) {
-	httpServer := httptest.NewServer(newTestServer(t))
+	handler := newTestServer(t)
+	httpServer := httptest.NewServer(handler)
 	t.Cleanup(httpServer.Close)
 
-	url := "ws" + strings.TrimPrefix(httpServer.URL, "http") + "?token=" + testToken
+	url := "ws" + strings.TrimPrefix(httpServer.URL, "http") + "?key=" + testKey(t, handler)
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	conn, response, err := websocket.DefaultDialer.DialContext(ctx, url, nil)
@@ -526,9 +528,10 @@ func TestCommandAllowlistTools(t *testing.T) {
 	assert.ErrorIs(t, err, command.ErrCommandNotFound)
 }
 
-func serveMCPRequest(t *testing.T, handler http.Handler, body string) *httptest.ResponseRecorder {
+func serveMCPRequest(t *testing.T, handler *MCPServer, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	request := httptest.NewRequest(http.MethodPost, "/api/mcp?token="+testToken, strings.NewReader(body))
+	request := httptest.NewRequest(http.MethodPost, "/api/mcp", strings.NewReader(body))
+	request.Header.Set("Authorization", "Bearer "+testKey(t, handler))
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json, text/event-stream")
 	response := httptest.NewRecorder()
@@ -561,5 +564,13 @@ func newTestServer(t *testing.T) *MCPServer {
 	require.NoError(t, dataStore.SetModuleData(types.ModuleCPU, types.CPUData{}))
 	require.NoError(t, dataStore.SetModuleData(types.ModuleMemory, types.MemoryData{}))
 	store := keys.Open(filepath.Join(t.TempDir(), "keys.json"))
-	return NewMCPServer(&keys.Auth{Shared: testToken, Store: store}, event.NewMessageRouter(), dataStore)
+	return NewMCPServer(&keys.Auth{Store: store}, event.NewMessageRouter(), dataStore)
+}
+
+// testKey makes a client key that the server accepts
+func testKey(t *testing.T, server *MCPServer) string {
+	t.Helper()
+	key, err := server.auth.Store.Create(keys.Client{ID: "test", Name: "Test", Kind: "key"})
+	require.NoError(t, err)
+	return key
 }

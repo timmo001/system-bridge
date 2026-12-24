@@ -78,7 +78,7 @@ func (ws *WebsocketServer) BroadcastMessage(message event.MessageResponse) {
 	connections := make([]*connectionInfo, 0, len(ws.connections))
 	for _, connInfo := range ws.connections {
 		// A socket is added before its first message, which is what carries
-		// the token. Until then it must not hear broadcasts.
+		// the key. Until then it must not hear broadcasts.
 		if !connInfo.authenticated {
 			continue
 		}

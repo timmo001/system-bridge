@@ -47,7 +47,6 @@ func (ws *WebsocketServer) handleMessages(conn *websocket.Conn) {
 	}()
 
 	authenticated := false
-	keyAuthed := false
 	for {
 		_, message, err := conn.ReadMessage()
 		if err != nil {
@@ -65,31 +64,29 @@ func (ws *WebsocketServer) handleMessages(conn *websocket.Conn) {
 			continue
 		}
 
-		// A first message of {"type":"auth","key":...} signs the connection
-		// in with a client key. Until then each message carries the old
-		// shared token. A wrong key closes the connection, as the spec has it.
+		// The first message must be {"type":"auth","key":...}, signing the
+		// connection in with a client key. Anything else before it, or a
+		// wrong key, closes the connection.
 		if msg.Type == "auth" {
-			if !ws.auth.Key(msg.Key) && !ws.auth.SharedToken(msg.Key) {
+			if !ws.auth.Key(msg.Key) {
 				slog.Error("Invalid key received")
 				ws.SendError(conn, msg, event.ResponseSubtypeBadKey, "Invalid key")
 				break
 			}
-			keyAuthed = true
-		} else if !keyAuthed && !ws.auth.SharedToken(msg.Token) {
-			slog.Error("Invalid token received")
-			ws.SendError(conn, msg, "BAD_TOKEN", "Invalid token")
+			if !authenticated {
+				if err := conn.SetReadDeadline(time.Time{}); err != nil {
+					slog.Error("Failed to clear WebSocket authentication deadline", "error", err)
+					break
+				}
+				authenticated = true
+				ws.markAuthenticated(conn)
+			}
 			continue
 		}
 		if !authenticated {
-			if err := conn.SetReadDeadline(time.Time{}); err != nil {
-				slog.Error("Failed to clear WebSocket authentication deadline", "error", err)
-				break
-			}
-			authenticated = true
-			ws.markAuthenticated(conn)
-		}
-		if msg.Type == "auth" {
-			continue
+			slog.Error("Message received before signing in")
+			ws.SendError(conn, msg, event.ResponseSubtypeBadKey, "Invalid key")
+			break
 		}
 
 		// Handle different event types
@@ -116,7 +113,7 @@ func (ws *WebsocketServer) handleMessages(conn *websocket.Conn) {
 	}
 }
 
-// markAuthenticated records that this connection sent the API token, so
+// markAuthenticated records that this connection sent a key, so
 // broadcasts may include it. A connection that was replaced is left alone.
 func (ws *WebsocketServer) markAuthenticated(conn *websocket.Conn) {
 	ws.mutex.Lock()

@@ -149,11 +149,11 @@ func TestWatchReturnsServerError(t *testing.T) {
 				require.NoError(t, conn.WriteJSON(event.MessageResponse{
 					ID:      register.ID,
 					Type:    event.ResponseTypeError,
-					Subtype: event.ResponseSubtypeBadToken,
-					Message: "Invalid token",
+					Subtype: event.ResponseSubtypeBadRequest,
+					Message: "Invalid data",
 				}))
 			},
-			want: "server error \"BAD_TOKEN\": Invalid token",
+			want: "server error \"BAD_REQUEST\": Invalid data",
 		},
 		{
 			name: "stream error",

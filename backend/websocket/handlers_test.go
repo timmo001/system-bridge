@@ -3,6 +3,7 @@ package websocket
 import (
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -20,7 +21,7 @@ func newTestWebsocketServer(t *testing.T) (*WebsocketServer, string) {
 	t.Helper()
 
 	ws := &WebsocketServer{
-		auth:          &keys.Auth{Shared: "test-token"},
+		auth:          &keys.Auth{Store: keys.Open(filepath.Join(t.TempDir(), "keys.json"))},
 		authTimeout:   testAuthTimeout,
 		connections:   make(map[string]*connectionInfo),
 		dataListeners: make(map[string][]types.ModuleName),
@@ -55,6 +56,14 @@ func dialTestWebsocket(t *testing.T, url string) *gorillawebsocket.Conn {
 	return conn
 }
 
+func signIn(t *testing.T, ws *WebsocketServer, conn *gorillawebsocket.Conn) {
+	t.Helper()
+
+	key, err := ws.auth.Store.Create(keys.Client{ID: "test", Name: "Test", Kind: "key"})
+	require.NoError(t, err)
+	require.NoError(t, conn.WriteJSON(map[string]string{"type": "auth", "key": key}))
+}
+
 func requireNoConnections(t *testing.T, ws *WebsocketServer) {
 	t.Helper()
 
@@ -75,10 +84,11 @@ func TestIdleConnectionClosesAfterAuthenticationTimeout(t *testing.T) {
 }
 
 func TestAuthenticatedConnectionOutlivesAuthenticationTimeout(t *testing.T) {
-	_, url := newTestWebsocketServer(t)
+	ws, url := newTestWebsocketServer(t)
 	conn := dialTestWebsocket(t, url)
-	request := []byte(`{"id":"test","event":"UNKNOWN","token":"test-token"}`)
+	request := []byte(`{"id":"test","event":"UNKNOWN"}`)
 
+	signIn(t, ws, conn)
 	require.NoError(t, conn.WriteMessage(gorillawebsocket.TextMessage, request))
 	_, _, err := conn.ReadMessage()
 	require.NoError(t, err)
@@ -86,6 +96,19 @@ func TestAuthenticatedConnectionOutlivesAuthenticationTimeout(t *testing.T) {
 	require.NoError(t, conn.WriteMessage(gorillawebsocket.TextMessage, request))
 	_, _, err = conn.ReadMessage()
 	require.NoError(t, err)
+}
+
+func TestEventBeforeSignInClosesConnection(t *testing.T) {
+	ws, url := newTestWebsocketServer(t)
+	conn := dialTestWebsocket(t, url)
+
+	require.NoError(t, conn.WriteMessage(gorillawebsocket.TextMessage, []byte(`{"id":"test","event":"UNKNOWN"}`)))
+	var response event.MessageResponse
+	require.NoError(t, conn.ReadJSON(&response))
+	require.Equal(t, event.ResponseSubtypeBadKey, response.Subtype)
+	_, _, err := conn.ReadMessage()
+	require.Error(t, err)
+	requireNoConnections(t, ws)
 }
 
 func TestBroadcastSkipsUnauthenticatedConnections(t *testing.T) {
@@ -101,7 +124,8 @@ func TestBroadcastSkipsUnauthenticatedConnections(t *testing.T) {
 		return len(ws.connections) == 2
 	}, time.Second, 10*time.Millisecond)
 
-	require.NoError(t, authed.WriteMessage(gorillawebsocket.TextMessage, []byte(`{"id":"test","event":"UNKNOWN","token":"test-token"}`)))
+	signIn(t, ws, authed)
+	require.NoError(t, authed.WriteMessage(gorillawebsocket.TextMessage, []byte(`{"id":"test","event":"UNKNOWN"}`)))
 	require.NoError(t, authed.SetReadDeadline(time.Now().Add(time.Second)))
 	_, _, err := authed.ReadMessage()
 	require.NoError(t, err)

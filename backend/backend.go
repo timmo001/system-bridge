@@ -271,10 +271,9 @@ func (b *Backend) Run(ctx context.Context) error {
 	mux.HandleFunc("/api/pair/code", api_http.AllowOrigins(api_http.PairCodeHandler(b.auth, b.pairCodes)))
 	mux.HandleFunc("/api/pair", api_http.AllowOrigins(api_http.PairHandler(b.auth, b.pairCodes, api_http.ThisService())))
 
-	// Each client's key: listing, making and removing them, and the one-off
-	// trade of the old shared token for a client's own
+	// Each client's key: listing, making and removing them
 	mux.HandleFunc("/api/keys", api_http.AllowOrigins(api_http.KeysHandler(b.auth)))
-	mux.HandleFunc("/api/keys/exchange", api_http.AllowOrigins(api_http.KeyExchangeHandler(b.auth)))
+	mux.HandleFunc("/api/keys/exchange", api_http.AllowOrigins(api_http.KeyExchangeHandler()))
 
 	// One event over HTTP, for what has no WebSocket, such as a phone's tiles
 	mux.HandleFunc("/api/event", api_http.AllowOrigins(api_http.EventHandler(b.auth, b.eventRouter)))

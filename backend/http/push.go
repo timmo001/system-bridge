@@ -21,7 +21,7 @@ func PushVAPIDKeyHandler(auth *keys.Auth, store *push.Store) http.HandlerFunc {
 			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			writeError(w, http.StatusUnauthorized, "Invalid key")
 			return
 		}
@@ -56,7 +56,7 @@ func requestOrigin(r *http.Request) string {
 // subscriptions, on Groundwork's push contract
 func PushSubscriptionsHandler(auth *keys.Auth, store *push.Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			writeError(w, http.StatusUnauthorized, "Invalid key")
 			return
 		}
@@ -133,7 +133,7 @@ func PushPreferencesHandler(auth *keys.Auth, store *push.Store) http.HandlerFunc
 			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			writeError(w, http.StatusUnauthorized, "Invalid key")
 			return
 		}

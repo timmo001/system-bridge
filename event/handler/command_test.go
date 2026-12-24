@@ -247,7 +247,7 @@ func setupTestWebSocket(t *testing.T) {
 	router := event.NewMessageRouter()
 
 	// Create a WebSocket server instance (this will set it as the global instance)
-	ws := websocket.NewWebsocketServer(&keys.Auth{Shared: "test-token"}, dataStore, router)
+	ws := websocket.NewWebsocketServer(&keys.Auth{}, dataStore, router)
 
 	// Register test connections so ConnectionExists checks pass
 	// We need to add fake connections for the test connection IDs used in tests

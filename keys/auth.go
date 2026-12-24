@@ -25,11 +25,8 @@ func ReadBearer(r *http.Request) string {
 }
 
 // Auth says whether a request, or a key, may use the backend. A client key
-// is what a client sends. The shared token is the one every client used before
-// keys, kept only until clients have moved onto their own.
+// is what a client sends.
 type Auth struct {
-	// Shared is the old shared token
-	Shared string
 	// Store is where the client keys are
 	Store *Store
 }
@@ -55,30 +52,9 @@ func (a *Auth) KeyInURL(r *http.Request) bool {
 	return ok
 }
 
-// SharedToken says whether a token is the old shared token
-func (a *Auth) SharedToken(token string) bool {
-	return a != nil && a.Shared != "" && equal(token, a.Shared)
-}
-
 // Valid says whether a request carries a client key as Authorization: Bearer
 func (a *Auth) Valid(r *http.Request) bool {
 	return a.Key(ReadBearer(r))
-}
-
-// ValidOrShared is Valid, also accepting the old shared token as X-API-Token,
-// the older token header or Authorization: Bearer
-func (a *Auth) ValidOrShared(r *http.Request) bool {
-	if a.Valid(r) {
-		return true
-	}
-	given := r.Header.Get("X-API-Token")
-	if given == "" {
-		given = r.Header.Get("token")
-	}
-	if given == "" {
-		given = ReadBearer(r)
-	}
-	return a.SharedToken(given)
 }
 
 // StorePath is the file the client keys are kept in

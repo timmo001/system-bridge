@@ -16,20 +16,16 @@ import (
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
 		// Allow all origins for MCP connections
-		// Token authentication provides security
+		// Key authentication provides security
 		return true
 	},
 }
 
 // authenticated accepts a client key as Authorization: Bearer, or in the key
-// query parameter for MCP clients that only take a URL. It also takes the old
-// shared token as a Bearer or the deprecated token query parameter. Never log
-// this route's URL, as it can hold a key.
+// query parameter for MCP clients that only take a URL. Never log this route's
+// URL, as it can hold a key.
 func (s *MCPServer) authenticated(r *http.Request) bool {
-	if s.auth.ValidOrShared(r) || s.auth.KeyInURL(r) {
-		return true
-	}
-	return s.auth.SharedToken(r.URL.Query().Get("token"))
+	return s.auth.Valid(r) || s.auth.KeyInURL(r)
 }
 
 func isWebSocketUpgrade(r *http.Request) bool {

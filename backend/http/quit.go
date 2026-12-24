@@ -19,7 +19,7 @@ func QuitHandler(auth *keys.Auth, quit func()) http.HandlerFunc {
 			http.Error(w, "Local requests only", http.StatusForbidden)
 			return
 		}
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			http.Error(w, "Invalid key", http.StatusUnauthorized)
 			return
 		}

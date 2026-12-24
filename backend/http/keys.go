@@ -2,7 +2,6 @@ package http
 
 import (
 	"encoding/json"
-	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -19,47 +18,13 @@ type newKey struct {
 	Client keys.Client `json:"client"`
 }
 
-func decodeClient(w http.ResponseWriter, r *http.Request) (keys.Client, bool) {
-	var body struct {
-		Client keys.Client `json:"client"`
-	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(&body); err != nil ||
-		body.Client.ID == "" || strings.TrimSpace(body.Client.Name) == "" || body.Client.Kind == "" {
-		writeError(w, http.StatusBadRequest, "Invalid client")
-		return keys.Client{}, false
-	}
-	return body.Client, true
-}
-
-// KeyExchangeHandler trades the old shared token for the calling client's own
-// key. It is the only route that takes the shared token alone.
-func KeyExchangeHandler(auth *keys.Auth) http.HandlerFunc {
+// KeyExchangeHandler refuses every request. It's kept only because Home
+// Assistant 2026.12 calls it when its stored token isn't a client key: a 401
+// with a JSON body makes it ask to sign in again, where a 404 would leave it
+// retrying forever. It can go once Home Assistant Core stops calling it.
+func KeyExchangeHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			w.Header().Set("Allow", http.MethodPost)
-			writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
-			return
-		}
-		if !auth.SharedToken(keys.ReadBearer(r)) {
-			writeError(w, http.StatusUnauthorized, "Invalid API token")
-			return
-		}
-		client, ok := decodeClient(w, r)
-		if !ok {
-			return
-		}
-		key, err := auth.Store.Create(client)
-		if err != nil {
-			if errors.Is(err, keys.ErrReservedID) {
-				writeError(w, http.StatusForbidden, "That client ID is reserved")
-				return
-			}
-			slog.Error("Failed to make a client key", "error", err)
-			writeError(w, http.StatusInternalServerError, "Failed to make a key")
-			return
-		}
-		slog.Info("Exchanged the shared token for a client key", "name", client.Name, "kind", client.Kind)
-		writeJSON(w, http.StatusOK, newKey{Key: key, Client: client})
+		writeError(w, http.StatusUnauthorized, "Invalid key")
 	}
 }
 
@@ -67,7 +32,7 @@ func KeyExchangeHandler(auth *keys.Auth) http.HandlerFunc {
 // with a name) and removes one (DELETE with an id). They need a key.
 func KeysHandler(auth *keys.Auth) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			writeError(w, http.StatusUnauthorized, "Invalid key")
 			return
 		}

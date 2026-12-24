@@ -12,19 +12,29 @@ import (
 	"github.com/timmo001/system-bridge/keys"
 )
 
-func makePairCode(t *testing.T, codes *PairCodes, token string) *httptest.ResponseRecorder {
+func makePairCode(t *testing.T, auth *keys.Auth, codes *PairCodes, key string) *httptest.ResponseRecorder {
 	t.Helper()
 	request := httptest.NewRequest(http.MethodPost, "/api/pair/code", nil)
 	request.Host = "192.0.2.10:9170"
-	request.Header.Set("X-API-Token", token)
+	request.Header.Set("Authorization", "Bearer "+key)
 	response := httptest.NewRecorder()
-	PairCodeHandler(&keys.Auth{Shared: "secret"}, codes)(response, request)
+	PairCodeHandler(auth, codes)(response, request)
 	return response
 }
 
 func testAuth(t *testing.T) *keys.Auth {
 	t.Helper()
-	return &keys.Auth{Shared: "secret", Store: keys.Open(filepath.Join(t.TempDir(), "keys.json"))}
+	return &keys.Auth{Store: keys.Open(filepath.Join(t.TempDir(), "keys.json"))}
+}
+
+// testKey makes a client key that auth accepts
+func testKey(t *testing.T, auth *keys.Auth) string {
+	t.Helper()
+	key, err := auth.Store.Create(keys.Client{ID: "test", Name: "Test", Kind: "key"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return key
 }
 
 func pairWith(auth *keys.Auth, codes *PairCodes, code string) *httptest.ResponseRecorder {
@@ -38,8 +48,9 @@ func pairWith(auth *keys.Auth, codes *PairCodes, code string) *httptest.Response
 func TestPairing(t *testing.T) {
 	codes := NewPairCodes()
 	auth := testAuth(t)
+	key := testKey(t, auth)
 
-	created := makePairCode(t, codes, "secret")
+	created := makePairCode(t, auth, codes, key)
 	if created.Code != http.StatusOK {
 		t.Fatalf("making a code: got %d", created.Code)
 	}
@@ -62,7 +73,7 @@ func TestPairing(t *testing.T) {
 	if err := json.NewDecoder(first.Body).Decode(&paired); err != nil {
 		t.Fatal(err)
 	}
-	if paired.Token == "secret" || !auth.Key(paired.Token) || paired.Service.ID != "uuid" {
+	if paired.Token == key || !auth.Key(paired.Token) || paired.Service.ID != "uuid" {
 		t.Errorf("pairing answered %+v", paired)
 	}
 
@@ -99,8 +110,8 @@ func TestPairingTypedCode(t *testing.T) {
 }
 
 func TestPairingRefused(t *testing.T) {
-	t.Run("making a code without the token", func(t *testing.T) {
-		if response := makePairCode(t, NewPairCodes(), "wrong"); response.Code != http.StatusUnauthorized {
+	t.Run("making a code without a key", func(t *testing.T) {
+		if response := makePairCode(t, testAuth(t), NewPairCodes(), "wrong"); response.Code != http.StatusUnauthorized {
 			t.Errorf("got %d", response.Code)
 		}
 	})
@@ -108,7 +119,7 @@ func TestPairingRefused(t *testing.T) {
 	t.Run("a wrong code", func(t *testing.T) {
 		codes := NewPairCodes()
 		auth := testAuth(t)
-		makePairCode(t, codes, "secret")
+		makePairCode(t, auth, codes, testKey(t, auth))
 		if response := pairWith(auth, codes, "NOTACODE"); response.Code != http.StatusUnauthorized {
 			t.Errorf("got %d", response.Code)
 		}

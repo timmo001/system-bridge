@@ -9,12 +9,9 @@ import (
 	"strconv"
 	"testing"
 	"time"
-
-	"github.com/timmo001/system-bridge/keys"
 )
 
-// The Python connector's media_file_url test pins the same value, so the two
-// signers can't drift apart unnoticed.
+// Pins the signature's format
 func TestMediaFileSignature(t *testing.T) {
 	const want = "71497c7265cabb467f6c272122b70929f6d9467f626b22169c2d946d48969eb2"
 	if got := MediaFileSignature("abc123", "music", "song.mp3", 1700000000); got != want {
@@ -33,8 +30,8 @@ func TestServeMediaFileDataHandlerAuth(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(musicDir, "song.mp3"), []byte("audio"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	token := "shared-token"
-	auth := &keys.Auth{Shared: token}
+	auth := testAuth(t)
+	key := testKey(t, auth)
 
 	future := time.Now().Add(time.Hour).Unix()
 	past := time.Now().Add(-time.Minute).Unix()
@@ -43,33 +40,33 @@ func TestServeMediaFileDataHandlerAuth(t *testing.T) {
 			"base":    {"music"},
 			"path":    {"song.mp3"},
 			"expires": {strconv.FormatInt(expires, 10)},
-			"sig":     {MediaFileSignature(token, base, path, expires)},
+			"sig":     {MediaFileSignature(mediaSecret, base, path, expires)},
 		}
 	}
 
 	for _, test := range []struct {
 		name   string
 		query  url.Values
+		key    string
 		status int
 	}{
-		{"valid signature", signed("music", "song.mp3", future), http.StatusOK},
-		{"signature from the server", url.Values{
-			"base": {"music"}, "path": {"song.mp3"}, "expires": {strconv.FormatInt(future, 10)},
-			"sig": {MediaFileSignature(mediaSecret, "music", "song.mp3", future)},
-		}, http.StatusOK},
-		{"expired signature", signed("music", "song.mp3", past), http.StatusUnauthorized},
-		{"signature for another path", signed("music", "other.mp3", future), http.StatusUnauthorized},
-		{"signature for another base", signed("videos", "song.mp3", future), http.StatusUnauthorized},
+		{"valid signature", signed("music", "song.mp3", future), "", http.StatusOK},
+		{"expired signature", signed("music", "song.mp3", past), "", http.StatusUnauthorized},
+		{"signature for another path", signed("music", "other.mp3", future), "", http.StatusUnauthorized},
+		{"signature for another base", signed("videos", "song.mp3", future), "", http.StatusUnauthorized},
 		{"malformed expires", url.Values{
 			"base": {"music"}, "path": {"song.mp3"}, "expires": {"soon"},
-			"sig": {MediaFileSignature(token, "music", "song.mp3", future)},
-		}, http.StatusUnauthorized},
-		{"legacy token", url.Values{"base": {"music"}, "path": {"song.mp3"}, "token": {token}}, http.StatusOK},
-		{"wrong legacy token", url.Values{"base": {"music"}, "path": {"song.mp3"}, "token": {"wrong"}}, http.StatusUnauthorized},
-		{"no credentials", url.Values{"base": {"music"}, "path": {"song.mp3"}}, http.StatusUnauthorized},
+			"sig": {MediaFileSignature(mediaSecret, "music", "song.mp3", future)},
+		}, "", http.StatusUnauthorized},
+		{"client key", url.Values{"base": {"music"}, "path": {"song.mp3"}}, key, http.StatusOK},
+		{"old shared token", url.Values{"base": {"music"}, "path": {"song.mp3"}, "token": {"shared-token"}}, "", http.StatusUnauthorized},
+		{"no credentials", url.Values{"base": {"music"}, "path": {"song.mp3"}}, "", http.StatusUnauthorized},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			request := httptest.NewRequest(http.MethodGet, "/api/media/file/data?"+test.query.Encode(), nil)
+			if test.key != "" {
+				request.Header.Set("Authorization", "Bearer "+test.key)
+			}
 			response := httptest.NewRecorder()
 			ServeMediaFileDataHandler(auth)(response, request)
 			if response.Code != test.status {
@@ -101,7 +98,8 @@ func TestServeMediaFileDataStaysInsideBase(t *testing.T) {
 	if err := os.Symlink(outsideDir, filepath.Join(musicDir, "link-out")); err != nil {
 		t.Skipf("symlinks are not available: %v", err)
 	}
-	auth := &keys.Auth{Shared: "shared-token"}
+	auth := testAuth(t)
+	key := testKey(t, auth)
 
 	for _, test := range []struct {
 		name, path string
@@ -112,8 +110,9 @@ func TestServeMediaFileDataStaysInsideBase(t *testing.T) {
 		{"symlink out of the base", "link-out/secret.mp3", http.StatusForbidden},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			query := url.Values{"base": {"music"}, "path": {test.path}, "token": {"shared-token"}}
+			query := url.Values{"base": {"music"}, "path": {test.path}}
 			request := httptest.NewRequest(http.MethodGet, "/api/media/file/data?"+query.Encode(), nil)
+			request.Header.Set("Authorization", "Bearer "+key)
 			response := httptest.NewRecorder()
 			ServeMediaFileDataHandler(auth)(response, request)
 			if response.Code != test.status {

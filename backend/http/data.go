@@ -14,7 +14,7 @@ import (
 // GetModuleDataHandler handles requests to get data for a specific module
 func GetModuleDataHandler(auth *keys.Auth, dataStore *data.DataStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !auth.ValidOrShared(r) {
+		if !auth.Valid(r) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
 			if err := json.NewEncoder(w).Encode(map[string]string{"error": "Invalid key"}); err != nil {
