@@ -167,6 +167,12 @@ export class SbAudioMain extends LitElement {
    */
   @state() private picked = "";
 
+  /**
+   * Whether this card has sent anything since the default changed. Until then a
+   * result on the device's atom is from elsewhere, such as its own card.
+   */
+  @state() private sent = false;
+
   /** The default device's ID at the last update. */
   #deviceId: string | undefined;
 
@@ -178,13 +184,17 @@ export class SbAudioMain extends LitElement {
   protected override willUpdate() {
     const id = this.#device?.id;
 
-    if (id !== this.#deviceId) this.picked = "";
+    if (id !== this.#deviceId) {
+      this.picked = "";
+      this.sent = false;
+    }
 
     this.#deviceId = id;
   }
 
   #onDefault = (event: Event) => {
     this.picked = selectValue(event);
+    this.sent = true;
     registry.set(audioControl(this.picked), { default: true });
   };
 
@@ -197,6 +207,7 @@ export class SbAudioMain extends LitElement {
     if (range === null || !device) return;
 
     this.picked = "";
+    this.sent = true;
     registry.set(audioControl(device.id), { volume: range.value });
   };
 
@@ -206,6 +217,7 @@ export class SbAudioMain extends LitElement {
     if (!device) return;
 
     this.picked = "";
+    this.sent = true;
     registry.set(audioControl(device.id), { muted: device.muted !== true });
   };
 
@@ -236,7 +248,7 @@ export class SbAudioMain extends LitElement {
 
     const kind = kinds[this.kind];
     const waiting = this.#control.value.waiting;
-    const result = actionResult(this.#control.value, "");
+    const result = this.sent ? actionResult(this.#control.value, "") : null;
 
     return html`<gw-card
       title-link
