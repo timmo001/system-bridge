@@ -161,13 +161,27 @@ export class SbAudioMain extends LitElement {
     return this.devices.find((device) => device.default) ?? this.devices[0];
   }
 
-  /** The device picked as the default, until this card sends anything else. */
+  /**
+   * The device picked as the default, until the default changes or this card
+   * sends anything else.
+   */
   @state() private picked = "";
 
-  /** Follows the device last sent to, which a refused pick leaves aside. */
+  /** The default device's ID at the last update. */
+  #deviceId: string | undefined;
+
+  /** Follows the default device, or a pick that hasn't changed it, as when refused. */
   readonly #control = new AtomController(this, () =>
     audioControl(this.picked || (this.#device?.id ?? "")),
   );
+
+  protected override willUpdate() {
+    const id = this.#device?.id;
+
+    if (id !== this.#deviceId) this.picked = "";
+
+    this.#deviceId = id;
+  }
 
   #onDefault = (event: Event) => {
     this.picked = selectValue(event);
