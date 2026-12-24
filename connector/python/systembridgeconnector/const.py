@@ -41,7 +41,6 @@ class QueryParameter(StrEnum):
     FILENAME = "filename"
     PATH = "path"
     TITLE = "title"
-    TOKEN = "token"
     URL = "url"
     VOLUME = "volume"
 
@@ -69,7 +68,6 @@ class EventKey(StrEnum):
     TEXT = "text"
     TIMEOUT = "timeout"
     TITLE = "title"
-    TOKEN = "token"
     TYPE = "type"
     URL = "url"
     VALUE = "value"
@@ -253,7 +251,6 @@ class EventSubType(StrEnum):
     """Event SubType."""
 
     NONE = "NONE"
-    BAD_TOKEN = "BAD_TOKEN"
     BAD_KEY = "BAD_KEY"
     BAD_DIRECTORY = "BAD_DIRECTORY"
     BAD_FILE = "BAD_FILE"
@@ -266,7 +263,6 @@ class EventSubType(StrEnum):
     LISTENER_ALREADY_REGISTERED = "LISTENER_ALREADY_REGISTERED"
     LISTENER_NOT_REGISTERED = "LISTENER_NOT_REGISTERED"
     MISSING_ACTION = "MISSING_ACTION"
-    MISSING_TOKEN = "MISSING_TOKEN"
     MISSING_BASE = "MISSING_BASE"
     MISSING_KEY = "MISSING_KEY"
     MISSING_MODULES = "MISSING_MODULES"

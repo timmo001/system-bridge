@@ -35,8 +35,7 @@ class HTTPClient(Base):
     ) -> None:
         """Initialise the client.
 
-        The token is this client's own key, or the old shared token until
-        it's traded for one with exchange_key.
+        The token is this client's own key.
         """
         super().__init__()
         self._token = token
@@ -81,8 +80,8 @@ class HTTPClient(Base):
     async def exchange_key(self, client: KeyClient) -> NewKey:
         """Trade the old shared token for this client's own key.
 
-        Keep the client's id, so exchanging again replaces its key rather
-        than adding another. Use the key from then on, in place of the token.
+        Deprecated: System Bridge no longer has a shared token and refuses
+        this with an AuthenticationException. Pair with a code instead.
         """
         return NewKey(
             **await self.post("/api/keys/exchange", {"client": asdict(client)})

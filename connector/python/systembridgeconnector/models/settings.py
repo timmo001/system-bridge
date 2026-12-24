@@ -3,21 +3,8 @@
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import cast
-from uuid import uuid4
 
 from .helpers import filter_unexpected_fields
-
-
-def generate_token() -> str:
-    """Generate token."""
-    return str(uuid4())
-
-
-class SettingAPIEnum(Enum):
-    """Setting API Enum."""
-
-    TOKEN = "token"
-    PORT = "port"
 
 
 class SettingHotkeyEnum(Enum):
@@ -43,19 +30,10 @@ class SettingMediaEnum(Enum):
 class SettingEnum(Enum):
     """Setting Enum."""
 
-    API = "api"
     AUTOSTART = "autostart"
     KEYBOARD_HOTKEYS = "keyboard_hotkeys"
     LOG_LEVEL = "log_level"
     MEDIA = "media"
-
-
-@dataclass
-class SettingsAPI:
-    """Settings API."""
-
-    token: str = field(default_factory=generate_token)
-    port: int = field(default=9170)
 
 
 @dataclass

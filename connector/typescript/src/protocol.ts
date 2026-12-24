@@ -188,7 +188,6 @@ export type ResponseType = typeof ResponseType.Type;
 export const ResponseSubtype = Schema.Literals([
   "NONE",
   "BAD_REQUEST",
-  "BAD_TOKEN",
   "BAD_KEY",
   "BAD_JSON",
   "BAD_DIRECTORY",
@@ -206,7 +205,6 @@ export const ResponseSubtype = Schema.Literals([
   "MISSING_SETTING",
   "MISSING_TEXT",
   "MISSING_TITLE",
-  "MISSING_TOKEN",
   "MISSING_VALUE",
   "COMMAND_NOT_FOUND",
   "SERVICE_ACTION_NOT_FOUND",
@@ -1073,22 +1071,5 @@ export const Health = Schema.Struct({
 export interface Health extends Schema.Schema.Type<typeof Health> {}
 
 export const ErrorBody = Schema.Struct({ error: Schema.String });
-
-/**
- * A client with a key, as Groundwork's Client keys contract has it. Kept here
- * rather than imported because Groundwork's package ships TypeScript source.
- */
-export const KeyClient = Schema.Struct({
-  id: Schema.String,
-  name: Schema.String,
-  kind: Schema.String,
-});
-
-export interface KeyClient extends Schema.Schema.Type<typeof KeyClient> {}
-
-/** What `POST /api/keys/exchange` answers: the key, shown once, and its client. */
-export const NewKey = Schema.Struct({ key: Schema.String, client: KeyClient });
-
-export interface NewKey extends Schema.Schema.Type<typeof NewKey> {}
 
 export const Empty = Schema.Struct({});

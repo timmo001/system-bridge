@@ -454,7 +454,8 @@ const errorFromResponse = (
 
   return Match.value(response.subtype ?? "NONE").pipe(
     Match.when("LISTENER_ALREADY_REGISTERED", () => Option.none()),
-    Match.whenOr("BAD_TOKEN", "BAD_KEY", "BAD_API_KEY", "MISSING_TOKEN", () =>
+    // Older System Bridge versions answer BAD_TOKEN
+    Match.whenOr("BAD_TOKEN", "BAD_KEY", "BAD_API_KEY", () =>
       Option.some(new AuthenticationError({ message })),
     ),
     Match.when("TIMEOUT", () =>

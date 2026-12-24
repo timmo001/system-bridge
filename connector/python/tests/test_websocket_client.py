@@ -1713,7 +1713,7 @@ async def test_receive_message_bad_token(
                         Response(
                             id=REQUEST_ID,
                             type=EventType.ERROR,
-                            subtype=EventSubType.BAD_TOKEN,
+                            subtype="BAD_TOKEN",
                             data={},
                         )
                     )

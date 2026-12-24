@@ -60,7 +60,7 @@ def parse_key(text: str) -> ParsedKey | None:
 
 
 def is_client_key(text: str) -> bool:
-    """Return whether the text is a System Bridge key, not the old token."""
+    """Return whether the text is a System Bridge key."""
     return (parsed := parse_key(text)) is not None and parsed.service == SERVICE
 
 

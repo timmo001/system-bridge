@@ -103,10 +103,9 @@ CAMERA_CAPTURE_TIMEOUT = 25.0
 # The backend allows 2 minutes for the user to allow remote control
 INPUT_STATUS_TIMEOUT = 125.0
 
-# Replies that say the key, or the old token, was turned away
-_AUTH_FAILURES = frozenset(
-    {EventSubType.BAD_KEY, EventSubType.BAD_TOKEN, "BAD_API_KEY"}
-)
+# Replies that say the key was turned away. Older System Bridge versions answer
+# BAD_TOKEN.
+_AUTH_FAILURES = frozenset({EventSubType.BAD_KEY, "BAD_TOKEN", "BAD_API_KEY"})
 
 
 class WebSocketClient(Base):
@@ -123,8 +122,7 @@ class WebSocketClient(Base):
     ) -> None:
         """Initialise.
 
-        The token is this client's own key, or the old shared token until
-        it's traded for one with HTTPClient.exchange_key.
+        The token is this client's own key.
         """
         super().__init__()
         self._api_host = api_host

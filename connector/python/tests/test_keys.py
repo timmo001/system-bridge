@@ -43,7 +43,7 @@ def test_invalid_key(vector: dict) -> None:
 
 
 def test_is_client_key() -> None:
-    """Test only a System Bridge key counts, not the old token or another's."""
+    """Test only a System Bridge key counts, not another's."""
     keys = {vector["service"]: vector["key"] for vector in VECTORS["valid"]}
     assert is_client_key(keys["system-bridge"])
     assert not is_client_key(keys["kestrel"])

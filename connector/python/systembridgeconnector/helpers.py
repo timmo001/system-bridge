@@ -4,9 +4,6 @@ from collections.abc import Callable
 import datetime as dt
 from datetime import UTC, datetime, timedelta
 from functools import partial
-import hashlib
-import hmac
-from urllib.parse import urlencode
 
 from .models.modules import ModulesData
 from .models.modules.cpu import PerCPU
@@ -161,27 +158,6 @@ def gpu_temperature(gpu: GPU) -> float | None:
 def gpu_usage_percentage(gpu: GPU) -> float | None:
     """Return the GPU usage percentage."""
     return gpu.core_load
-
-
-def media_file_url(
-    host: str,
-    port: int,
-    token: str,
-    base: str,
-    path: str,
-    expires_in: timedelta = timedelta(hours=24),
-) -> str:
-    """Return a URL for a media file signed with the old shared token.
-
-    Deprecated: clients now have their own keys and can't sign, so use
-    HTTPClient.media_file_url, which System Bridge signs. These URLs work
-    until the shared token is removed.
-    """
-    expires = int((utcnow() + expires_in).timestamp())
-    message = f"{base}\n{path}\n{expires}".encode()
-    sig = hmac.new(token.encode(), message, hashlib.sha256).hexdigest()
-    query = urlencode({"base": base, "path": path, "expires": expires, "sig": sig})
-    return f"http://{host}:{port}/api/media/file/data?{query}"
 
 
 def memory_free(data: ModulesData) -> float | None:

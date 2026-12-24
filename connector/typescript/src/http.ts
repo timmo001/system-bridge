@@ -35,7 +35,7 @@ import {
   ModuleDataSchemas,
   ModuleName,
 } from "./generated/modules.js";
-import { ErrorBody, Health, KeyClient as Client, NewKey } from "./protocol.js";
+import { ErrorBody, Health } from "./protocol.js";
 
 export class SystemBridgeApi extends HttpApi.make("system-bridge")
   .add(
@@ -49,15 +49,6 @@ export class SystemBridgeApi extends HttpApi.make("system-bridge")
         params: { module: ModuleName },
         headers: { authorization: Schema.String },
         success: Schema.Json,
-      }),
-    ),
-  )
-  .add(
-    HttpApiGroup.make("keys").add(
-      HttpApiEndpoint.post("exchange", "/api/keys/exchange", {
-        headers: { authorization: Schema.String },
-        payload: Schema.Struct({ client: Client }),
-        success: NewKey,
       }),
     ),
   ) {}
@@ -82,11 +73,6 @@ export interface Interface {
   readonly getModuleData: <M extends ModuleName>(
     module: M,
   ) => Effect.Effect<ModuleData[M], HttpError | DataMissingError>;
-  /**
-   * Trades the old shared token (the connection's `token`) for this client's
-   * own key. Use the key as the `token` from then on.
-   */
-  readonly exchangeKey: (client: Client) => Effect.Effect<NewKey, HttpError>;
 }
 
 const fromResponse = Effect.fnUntraced(function* (
@@ -203,18 +189,7 @@ export const make = Effect.fnUntraced(function* (options: HttpOptions) {
     );
   });
 
-  const exchangeKey = Effect.fn("SystemBridgeHttp.exchangeKey")(function* (
-    who: Client,
-  ) {
-    return yield* client.keys
-      .exchange({
-        headers: { authorization: `Bearer ${Redacted.value(options.token)}` },
-        payload: { client: who },
-      })
-      .pipe(handle("POST /api/keys/exchange"));
-  });
-
-  return SystemBridgeHttp.of({ health, getModuleData, exchangeKey });
+  return SystemBridgeHttp.of({ health, getModuleData });
 });
 
 export class SystemBridgeHttp extends Context.Service<
