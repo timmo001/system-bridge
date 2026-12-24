@@ -24,9 +24,33 @@ const MenuCheckDetail = Schema.Struct({
   checked: Schema.Boolean,
 });
 
+const RowMenuDetail = Schema.Struct({
+  value: Schema.String,
+  item: Schema.String,
+  checked: Schema.optionalKey(Schema.Boolean),
+});
+
 const decodeSelect = Schema.decodeUnknownOption(MenuSelectDetail);
 
 const decodeCheck = Schema.decodeUnknownOption(MenuCheckDetail);
+
+const decodeRowMenu = Schema.decodeUnknownOption(RowMenuDetail);
+
+/**
+ * What was chosen in a `gw-table` row's menu, from its `menu-select` or
+ * `menu-check` event: the row's key and the item.
+ */
+export const rowMenuChoice = (event: Event) =>
+  decodeRowMenu(event instanceof CustomEvent ? event.detail : undefined).pipe(
+    Option.match({
+      onNone: () => ({ row: "", item: "", checked: false }),
+      onSome: ({ value, item, checked }) => ({
+        row: value,
+        item,
+        checked: checked ?? false,
+      }),
+    }),
+  );
 
 /** The value of the item chosen in a `gw-menu-button`, from its `select` event. */
 export const menuValue = (event: Event): string =>

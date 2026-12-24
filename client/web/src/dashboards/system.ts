@@ -48,6 +48,7 @@ import type {
 import type { TableColumn } from "@timmo001/groundwork-ui/gw-table.ts";
 import { Match } from "effect";
 import { html, nothing, type TemplateResult } from "lit";
+import { guard } from "lit/directives/guard.js";
 
 import "~/components/sb-action-alert";
 import "@timmo001/groundwork-ui/define/gw-action-button.ts";
@@ -56,15 +57,25 @@ import "~/components/sb-hyprland-tools";
 import "~/components/sb-hyprland-option";
 import "~/components/sb-hyprland-submap";
 import "~/components/sb-system-power";
-import "~/components/sb-omarchy-actions";
-import "~/components/sb-process-actions";
-import "~/components/sb-window-actions";
-import "~/components/sb-workspace-actions";
+import {
+  onOmarchyMenu,
+  omarchyPanelMenu,
+  omarchyRouteMenu,
+} from "~/components/omarchy-menu";
+import { onProcessMenu, processMenu } from "~/components/process-menu";
+import {
+  onWindowMenuCheck,
+  onWindowMenuSelect,
+  windowMenu,
+} from "~/components/window-menu";
+import { onWorkspaceMenu, workspaceMenu } from "~/components/workspace-menu";
+import "~/components/sb-workspace-rename";
 import { cell } from "~/components/sb-table";
 import { icon } from "~/components/shared-styles";
 import {
   closeOmarchyMenu,
   desktopFailures,
+  rowFailures,
   type HyprlandDirectionalDispatcher,
   hyprlandDispatch,
   hyprlandDispatchTowards,
@@ -332,6 +343,14 @@ export const systemDashboard = ({ data, history }: DashboardContext) => {
   `;
 };
 
+/**
+ * A table's rows, handed over only when they differ. `gw-table` draws every
+ * row again for a new list, which can move the page for a frame and so close
+ * a row's menu further down.
+ */
+const changedRows = <Row>(rows: readonly Row[]) =>
+  guard([JSON.stringify(rows)], () => rows);
+
 /** Text in the code font, such as a unit's or a bind's name. */
 const mono = (text: string) =>
   cell(html`<span class="mono xsmall">${text}</span>`);
@@ -389,15 +408,6 @@ const processColumns: readonly TableColumn<Process>[] = [
   { id: "status", header: "Status", value: (row) => row.status ?? "" },
   { id: "user", header: "User", value: (row) => row.username ?? "" },
   { id: "path", header: "Path", wide: true, value: (row) => row.path ?? "" },
-  {
-    id: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    value: () => null,
-    cell: (row) =>
-      cell(html`<sb-process-actions .process=${row}></sb-process-actions>`),
-  },
 ];
 
 export const top = (
@@ -440,6 +450,7 @@ export const processesDashboard = ({ data, location }: DashboardContext) => {
 
   return html`
     <div class="dashboard">
+      <sb-action-alert .failures=${rowFailures("processes")}></sb-action-alert>
       <gw-card class="half" heading="Busiest" description="By CPU">
         ${topList("cpu_usage")}
       </gw-card>
@@ -459,6 +470,10 @@ export const processesDashboard = ({ data, location }: DashboardContext) => {
           .sort=${view.sort}
           .descending=${view.descending}
           .query=${view.query}
+          .menu=${processMenu}
+          menu-trigger="always"
+          menu-label="Actions"
+          @menu-select=${onProcessMenu(processes)}
           @change=${onTableChange(location)}
         ></sb-table>
       </gw-card>
@@ -576,7 +591,7 @@ const windowColumns: readonly TableColumn<WindowRow>[] = [
   {
     id: "app",
     header: "App",
-    value: (row) => row.window.app ?? "",
+    value: (row) => row.window.app ?? row.window.title ?? "",
     cell: (row) =>
       cell(
         html`<span class="row">
@@ -625,22 +640,6 @@ const windowColumns: readonly TableColumn<WindowRow>[] = [
         html`<span class="row wrap"
           >${windowStates(row.window, row.extra)}</span
         >`,
-      ),
-  },
-  {
-    id: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    value: () => null,
-    cell: (row) =>
-      cell(
-        html`<sb-window-actions
-          .window=${row.window}
-          .extra=${row.extra}
-          .compositor=${row.compositor}
-          .workspaces=${row.workspaces}
-        ></sb-window-actions>`,
       ),
   },
 ];
@@ -698,21 +697,6 @@ const workspaceColumns: readonly TableColumn<WorkspaceRow>[] = [
           ${workspace.fullscreen ? html`<gw-chip size="small">Fullscreen</gw-chip>` : nothing}
           ${extra?.persistent ? html`<gw-chip size="small">Persistent</gw-chip>` : nothing}
         </span>`,
-      ),
-  },
-  {
-    id: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    value: () => null,
-    cell: (row) =>
-      cell(
-        html`<sb-workspace-actions
-          .workspace=${row.workspace}
-          .compositor=${row.compositor}
-          .displays=${row.displays}
-        ></sb-workspace-actions>`,
       ),
   },
 ];
@@ -1091,39 +1075,11 @@ const omarchyMenuColumns: readonly TableColumn<OmarchyMenu>[] = [
     value: (menu) => menu.aliases.join(", "),
     cell: (menu) => mono(menu.aliases.join(", ")),
   },
-  {
-    id: "actions",
-    header: "Action",
-    sortable: false,
-    searchable: false,
-    value: () => null,
-    cell: (menu) =>
-      cell(
-        html`<sb-omarchy-actions
-          kind="menu"
-          .item=${menu}
-        ></sb-omarchy-actions>`,
-      ),
-  },
 ];
 
 const omarchyPanelColumns: readonly TableColumn<OmarchyPanel>[] = [
   { id: "name", header: "Name" },
   { id: "id", header: "ID", cell: (panel) => mono(panel.id) },
-  {
-    id: "actions",
-    header: "Action",
-    sortable: false,
-    searchable: false,
-    value: () => null,
-    cell: (panel) =>
-      cell(
-        html`<sb-omarchy-actions
-          kind="panel"
-          .item=${panel}
-        ></sb-omarchy-actions>`,
-      ),
-  },
 ];
 
 /** How a function is called, such as `seek(seconds: int): void`. */
@@ -1196,7 +1152,11 @@ const omarchyCards = (omarchy: OmarchyData) => html`
       sort="id"
       row-key="id"
       .columns=${omarchyMenuColumns}
-      .rows=${omarchy.menus}
+      .rows=${changedRows(omarchy.menus)}
+      .menu=${omarchyRouteMenu}
+      menu-trigger="always"
+      menu-label="Actions"
+      @menu-select=${onOmarchyMenu("menu")}
     ></sb-table>
   </gw-card>
   <gw-card
@@ -1209,7 +1169,11 @@ const omarchyCards = (omarchy: OmarchyData) => html`
       sort="name"
       row-key="id"
       .columns=${omarchyPanelColumns}
-      .rows=${omarchy.panels}
+      .rows=${changedRows(omarchy.panels)}
+      .menu=${omarchyPanelMenu}
+      menu-trigger="always"
+      menu-label="Actions"
+      @menu-select=${onOmarchyMenu("panel")}
     ></sb-table>
   </gw-card>
   <gw-card heading="Shell IPC" description="${omarchy.targets.length} targets">
@@ -1219,7 +1183,7 @@ const omarchyCards = (omarchy: OmarchyData) => html`
       sort="name"
       row-key="name"
       .columns=${omarchyTargetColumns}
-      .rows=${omarchy.targets}
+      .rows=${changedRows(omarchy.targets)}
     ></sb-table>
   </gw-card>
 `;
@@ -1300,7 +1264,7 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         sort="id"
         row-key="id"
         .columns=${displayColumns}
-        .rows=${displays}
+        .rows=${changedRows(displays)}
       ></sb-table>
     </gw-card>
     <gw-card heading="Global shortcuts" description="Registered by apps">
@@ -1309,7 +1273,7 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         search-label="Search shortcuts"
         sort="description"
         .columns=${shortcutColumns}
-        .rows=${shortcuts}
+        .rows=${changedRows(shortcuts)}
       ></sb-table>
     </gw-card>
     <gw-card heading="Input devices" description="${inputs.length} connected">
@@ -1318,7 +1282,7 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         search-label="Search input devices"
         sort="type"
         .columns=${inputColumns}
-        .rows=${inputs}
+        .rows=${changedRows(inputs)}
       ></sb-table>
     </gw-card>
     <gw-card
@@ -1330,7 +1294,7 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         label="Key bindings"
         search-label="Search key bindings"
         .columns=${bindColumns}
-        .rows=${hyprland.binds}
+        .rows=${changedRows(hyprland.binds)}
       ></sb-table>
     </gw-card>
   `;
@@ -1452,6 +1416,7 @@ export const desktopDashboard = ({ data, location }: DashboardContext) => {
   return html`
     <div class="dashboard">
       <sb-action-alert .failures=${failures}></sb-action-alert>
+      <sb-workspace-rename></sb-workspace-rename>
       ${
         configErrors.length === 0
           ? nothing
@@ -1514,10 +1479,15 @@ export const desktopDashboard = ({ data, location }: DashboardContext) => {
           search-label="Search windows"
           row-key="id"
           .columns=${windowColumns}
-          .rows=${rows}
+          .rows=${changedRows(rows)}
           .sort=${windowView.sort}
           .descending=${windowView.descending}
           .query=${windowView.query}
+          .menu=${windowMenu}
+          menu-trigger="always"
+          menu-label="Actions"
+          @menu-select=${onWindowMenuSelect(rows)}
+          @menu-check=${onWindowMenuCheck(rows)}
           @change=${onTableChange(location)}
         ></sb-table>
       </gw-card>
@@ -1531,7 +1501,11 @@ export const desktopDashboard = ({ data, location }: DashboardContext) => {
                 search-label="Search workspaces"
                 row-key="id"
                 .columns=${workspaceColumns}
-                .rows=${workspaces}
+                .rows=${changedRows(workspaces)}
+                .menu=${workspaceMenu}
+                menu-trigger="always"
+                menu-label="Actions"
+                @menu-select=${onWorkspaceMenu(workspaces)}
               ></sb-table>
             </gw-card>`
       }

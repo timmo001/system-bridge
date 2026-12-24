@@ -162,6 +162,42 @@ const failureMessage = (
   return outcome?.success === false ? [outcome.message] : [];
 };
 
+/** An action run from a table row's menu, so its failure can be shown. */
+interface RowAction {
+  readonly name: string;
+  readonly result: Atom.Atom<AsyncResult.AsyncResult<unknown, BridgeError>>;
+}
+
+const rowActions = Atom.family((_page: "desktop" | "processes") =>
+  Atom.make<readonly RowAction[]>([]).pipe(Atom.keepAlive),
+);
+
+/** Why a page's row actions that failed last time failed, by the row's name. */
+export const rowFailures = Atom.family((page: "desktop" | "processes") =>
+  Atom.make((get) =>
+    get(rowActions(page)).flatMap(({ name, result }) =>
+      failureMessage(get(result)).map((message) => `${name}: ${message}`),
+    ),
+  ),
+);
+
+/**
+ * Runs a table row's action. The page's `rowFailures` is told of it first, so
+ * something is reading the action while it runs.
+ */
+export const runRowAction = <Arg>(
+  page: "desktop" | "processes",
+  name: string,
+  action: Atom.Writable<AsyncResult.AsyncResult<unknown, BridgeError>, Arg>,
+  arg: Arg,
+) => {
+  registry.update(rowActions(page), (ran) => [
+    ...ran.filter((each) => each.result !== action),
+    { name, result: action },
+  ]);
+  registry.set(action, arg);
+};
+
 /** The connection settings, saved to local storage when they change. */
 export const connectionSettings = Atom.writable(
   () => loadConnectionSettings(),
@@ -1054,6 +1090,7 @@ export const desktopFailures = Atom.family((ids: string) =>
     ),
     ...failureMessage(get(closeOmarchyMenu)),
     ...failureMessage(get(setHyprlandSubmap)),
+    ...get(rowFailures("desktop")),
     ...ids
       .split("\n")
       .filter((id) => id.length > 0)
