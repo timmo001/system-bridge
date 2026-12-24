@@ -10,7 +10,8 @@ import { Effect, Result } from "effect";
 import { AtomRegistry } from "effect/reactivity";
 
 import { registry, saveTheme, settings } from "./atoms";
-import { themeOptions } from "./theme-options";
+import { themeOnHost, themeOptions } from "./env";
+import { themeChoices } from "./theme-options";
 
 /**
  * Keeps an imported theme on the host, so every client of it gets the same
@@ -40,41 +41,10 @@ const hostStore: ThemeStore = {
   },
 };
 
-/**
- * The theme families offered, Bridge first, each theme by id, name and the
- * one mode it covers, if it has only one.
- */
-const families = [
-  { group: undefined, themes: [["bridge", "Bridge", undefined]] },
-  {
-    group: "Catppuccin",
-    themes: [
-      ["catppuccin-latte", "Latte", "light"],
-      ["catppuccin-frappe", "Frappé", "dark"],
-      ["catppuccin-macchiato", "Macchiato", "dark"],
-      ["catppuccin-mocha", "Mocha", "dark"],
-    ],
-  },
-  {
-    group: "Tokyo Night",
-    themes: [
-      ["tokyo-night", "Night", undefined],
-      ["tokyo-night-storm", "Storm", undefined],
-      ["tokyo-night-moon", "Moon", undefined],
-    ],
-  },
-] as const;
-
-const themeChoices: readonly (ThemeChoice & {
-  readonly group: string | undefined;
-})[] = families.flatMap(({ group, themes }) =>
-  themes.map(([id, name, mode]) => ({ id, name, group, mode })),
-);
-
 const page = pageTheme({
   ...themeOptions,
   themes: themeChoices,
-  store: hostStore,
+  store: themeOnHost ? hostStore : undefined,
   // For the WebMCP theme tools, so an agent can pick any offered theme
   documents: async () => {
     const { parseTheme } = await import("@timmo001/groundwork-tokens/runtime");

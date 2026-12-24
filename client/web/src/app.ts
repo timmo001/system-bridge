@@ -28,6 +28,7 @@ import {
   mediaControl,
   registry,
 } from "./lib/atoms";
+import { commandHistoryKey } from "./lib/env";
 import { watchInstall } from "./lib/install";
 import { DOCS_URL } from "./lib/links";
 import { type NavItem, navigation } from "./lib/navigation";
@@ -435,7 +436,7 @@ export class SbApp extends LitElement {
           id="commands"
           label="Go to"
           placeholder="Search pages, devices, processes and actions"
-          history-key="system-bridge"
+          history-key=${commandHistoryKey}
           .options=${options}
           .chips=${searchChips}
           value=${active === undefined ? "" : `go:${active.href}`}

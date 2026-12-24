@@ -9,11 +9,11 @@ import { Effect, Option, Schema } from "effect";
 import { Atom } from "effect/reactivity";
 
 import mobileConfig from "../../mobile.config";
-import pwaConfig from "../../pwa.config";
 import { registry } from "./atoms";
+import { clientId, pwa } from "./env";
 import { navigate } from "./router";
 import { setAndroidTheme } from "./theme";
-import { browserClientId, browserName } from "./utils";
+import { browserName } from "./utils";
 
 const SHARE_KEY = "system-bridge-pending-share";
 
@@ -56,7 +56,7 @@ export const setPendingShare = (share: Share | null) => {
  * outside it, so one client runs in both.
  */
 export const mobile: Promise<Mobile> = connectMobile(mobileConfig, {
-  pwa: pwaConfig,
+  pwa,
   onShare: setPendingShare,
   // A tapped push or a systembridge:// link, while the app is open. One for
   // another paired computer opens that computer's page instead
@@ -136,5 +136,5 @@ export const pushClient = async (
 ): Promise<MobilePushOptions["client"]> => {
   if (current.shell) return current.call("client", AppClient);
 
-  return { id: browserClientId(), name: browserName(), platform: "web" };
+  return { id: clientId(), name: browserName(), platform: "web" };
 };

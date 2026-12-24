@@ -54,6 +54,7 @@ import {
   saveConnectionSettings,
   takePairCode,
 } from "./connection-settings";
+import { webSocket } from "./env";
 
 /**
  * The registry every component reads its atoms from: the one `AtomController`
@@ -186,12 +187,12 @@ function settingsError(settings: ConnectionSettings): string | null {
 }
 
 const bridgeLayer = (settings: ConnectionSettings, token: string) =>
-  SystemBridgeWebSocket.layerGlobal({
+  SystemBridgeWebSocket.layer({
     host: settings.host,
     port: settings.port,
     secure: settings.ssl,
     token: Redacted.make(token),
-  });
+  }).pipe(Layer.provide(webSocket));
 
 /**
  * Opens the socket and checks the token with a settings request. Emits the

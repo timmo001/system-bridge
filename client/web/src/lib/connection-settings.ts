@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 
+import { fixedConnection } from "./env";
 import {
   assignIfDefined,
   getBoolParam,
@@ -95,7 +96,7 @@ function removeConnectionParams(): void {
  * Android app the app pairs, so the page leaves it.
  */
 let pairCode: string | null =
-  globalThis.groundworkShell === undefined
+  globalThis.groundworkShell === undefined && fixedConnection === undefined
     ? new URLSearchParams(window.location.search).get("pair") || null
     : null;
 
@@ -109,6 +110,8 @@ export function takePairCode(): string | null {
 }
 
 export function loadConnectionSettings(): ConnectionSettings {
+  if (fixedConnection !== undefined) return fixedConnection;
+
   // Priority 1: Check URL query parameters
   const urlSettings = loadConnectionSettingsFromURL();
 
@@ -140,6 +143,8 @@ export function loadConnectionSettings(): ConnectionSettings {
 }
 
 export function saveConnectionSettings(settings: ConnectionSettings): void {
+  if (fixedConnection !== undefined) return;
+
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch (error) {

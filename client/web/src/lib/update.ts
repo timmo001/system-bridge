@@ -11,6 +11,7 @@ import { watchVersion } from "@timmo001/groundwork-pwa/update";
 import { Atom } from "effect/reactivity";
 
 import { connectionStatus, registry } from "./atoms";
+import { checksForUpdates } from "./env";
 import { mobile } from "./mobile";
 
 /** Whether the page is still on an old version after reloading once. */
@@ -60,6 +61,8 @@ const checkForUpdate = async () => {
 
 /** Checks when the page comes back into view, and when it reconnects. */
 export const watchForUpdates = () => {
+  if (!checksForUpdates) return;
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void checkForUpdate();
   });

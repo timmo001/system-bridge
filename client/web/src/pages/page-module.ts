@@ -43,6 +43,7 @@ import {
   systemDashboard,
 } from "~/dashboards/system";
 import { actionResult, moduleState } from "~/lib/atoms";
+import { jsonWrapKey } from "~/lib/env";
 import { exportHistory, historyModules, metricHistory } from "~/lib/history";
 import { moduleInfo } from "~/lib/navigation";
 import { mediaPlayer } from "~/lib/preferences";
@@ -291,7 +292,7 @@ export class PageModule extends SbPage {
         line-numbers
         wrap
         find-shortcut
-        storage-key="system-bridge-json-wrap"
+        storage-key=${jsonWrapKey}
         label="${moduleInfo[module].label} data as JSON"
         .content=${JSON.stringify(data[module] ?? null, null, 2)}
       ></gw-code>`;

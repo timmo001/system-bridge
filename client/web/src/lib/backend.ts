@@ -1,16 +1,12 @@
 import { Effect, identity, Schema } from "effect";
-import {
-  FetchHttpClient,
-  HttpClient,
-  HttpClientRequest,
-  HttpClientResponse,
-} from "effect/http";
+import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 
 import { versionMismatchStatus } from "@timmo001/groundwork-pwa/update";
 
 import type { ConnectionSettings } from "./connection-settings";
+import { clientId, httpClient } from "./env";
 import { update } from "./update";
-import { browserClientId, browserName } from "./utils";
+import { browserName } from "./utils";
 
 /** Why a request to one of the backend's HTTP routes failed, for the page. */
 export class BackendError extends Schema.TaggedError<BackendError>()(
@@ -65,7 +61,7 @@ export const send = Effect.fnUntraced(
 
     return response;
   },
-  Effect.provide(FetchHttpClient.layer),
+  Effect.provide(httpClient),
   // The trace headers aren't in the routes' allowed headers, so a page on
   // another origin, such as the dev server, would fail the preflight
   Effect.provideService(HttpClient.TracerPropagationEnabled, false),
@@ -103,7 +99,7 @@ export const pairWithCode = (settings: ConnectionSettings, code: string) =>
     HttpClientRequest.post("/api/pair").pipe(
       HttpClientRequest.bodyJsonUnsafe({
         code,
-        client: { id: browserClientId(), name: browserName(), platform: "web" },
+        client: { id: clientId(), name: browserName(), platform: "web" },
       }),
     ),
   ).pipe(

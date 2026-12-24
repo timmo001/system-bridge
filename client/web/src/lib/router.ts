@@ -12,6 +12,8 @@ import {
   type SearchOf as RouterSearchOf,
 } from "~/lit-effect/router";
 
+import { scrollKey } from "./env";
+
 /** How a module page shows its data. */
 export const DataView = Schema.Literals(["dashboard", "json"]);
 
@@ -121,6 +123,6 @@ export const {
 } = makeRouter(routes, {
   basePath,
   // Kept from before the shared router, so saved positions still restore
-  scrollKey: "system-bridge-scroll",
+  scrollKey,
   redirect: movedTo,
 });

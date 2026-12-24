@@ -1,19 +1,9 @@
-import { Layer, Schema } from "effect";
-import { KeyValueStore } from "effect/persistence";
+import { Schema } from "effect";
 import { Atom } from "effect/reactivity";
 
-/** `localStorage`, or memory when it's blocked, where even reading it throws. */
-const localStore = Layer.suspend(() => {
-  try {
-    const backing = globalThis.localStorage;
+import { storage as storageLayer } from "./env";
 
-    return KeyValueStore.layerStorage(() => backing);
-  } catch {
-    return KeyValueStore.layerMemory;
-  }
-});
-
-const storage = Atom.runtime(localStore);
+const storage = Atom.runtime(storageLayer);
 
 export const HistoryRange = Schema.Literals(["1h", "6h", "24h"]);
 
