@@ -46,6 +46,12 @@ cellStyles.replaceSync(`
   a {
     color: var(--gw-color-accent);
   }
+
+  /* Keeps the button's hidden status text inside the table's scroller, so it
+     can't widen the page */
+  gw-action-button {
+    position: relative;
+  }
 `);
 
 /**
