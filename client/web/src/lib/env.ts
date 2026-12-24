@@ -71,8 +71,8 @@ export const commandHistoryKey = "system-bridge";
 /** Where the JSON view keeps whether it wraps lines. */
 export const jsonWrapKey = "system-bridge-json-wrap";
 
-/** Why nothing can be changed, when it can't. */
+/** Why a control that's turned off is, where some are. */
 export const readOnly: string | undefined = undefined;
 
-/** Turns off a control that changes something, where nothing can be changed. */
+/** Turns off a control that changes something the demo doesn't. */
 export const turnOff: ((element: Element) => void) | undefined = undefined;
