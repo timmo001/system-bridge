@@ -272,8 +272,13 @@ export class SbApp extends LitElement {
           min-width: 2.75rem;
         }
 
+        /* Out of sight, still the home link's name */
         .brand span {
-          display: none;
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
         }
 
         /* No room for the shortcut or chevron beside the page's name, which
