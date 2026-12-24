@@ -1,11 +1,9 @@
 ---
 title: Keys
-description: List clients, make or remove a key, or exchange the old API token for a key.
+description: List the clients with a key, and make or remove one.
 search:
   keywords:
     - /api/keys
-    - /api/keys/exchange
-    - API token
     - clients
     - revoke
     - usedInUrl
@@ -91,26 +89,3 @@ Authorization: Bearer {key}
 ```
 
 Returns `204` when removed, `400` if `id` is missing, `403` for the [owner key](/keys#the-owner-key), which only the CLI on the computer can replace, or `404` if there's no client with that ID.
-
-## Exchange the API token
-
-Send the [old API token](/keys#the-old-api-token) instead of a key, then use the returned key for future requests. Keep the same `client.id` so exchanging again replaces the client's key rather than adding another. This route goes away when support for the shared token ends.
-
-```http
-POST /api/keys/exchange
-Authorization: Bearer {token}
-Content-Type: application/json
-
-{
-  "client": { "id": "a3f0…", "name": "Home Assistant", "kind": "home-assistant" }
-}
-```
-
-```json title="Response"
-{
-  "key": "system-bridge_client_…",
-  "client": { "id": "a3f0…", "name": "Home Assistant", "kind": "home-assistant" }
-}
-```
-
-A wrong token, or a key, gets `401`. A client without an `id`, `name` or `kind` gets `400`. The `id` `owner` is reserved for the owner key and gets `403`.

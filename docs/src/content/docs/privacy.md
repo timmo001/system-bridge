@@ -59,8 +59,6 @@ Everything else needs a key:
 
 The WebSocket and MCP endpoints accept connections from any web origin, so the key is their only protection.
 
-Before keys, every client used one [shared API token](/keys#the-old-api-token), a random UUID in the `token` file. Until it's removed in a later release, it still works where it did, including in the `X-API-Token` header, each WebSocket message's `token` field and the `token` query parameter of the MCP and media file endpoints, and a client can [trade it for its own key](/api/keys#exchange-the-api-token).
-
 ### What a client with a key can do
 
 Every key can do everything, so treat each like a password. A client with one can:
@@ -130,7 +128,6 @@ System Bridge keeps these files in the [settings directory](/running/configurati
 | `settings.json` | Your settings, including the command allowlist, media directories and services providers |
 | `keys.json` | Each client's name, kind, key hash, when it was made and last used, and when its key was first sent in a URL. Never the keys. Readable only by your user |
 | `owner-key` | The [owner key](/keys#the-owner-key) the CLI signs in with, readable only by your user |
-| `token` | The old shared API token, until it's removed. Readable only by your user |
 | `data/{module}.json` | The latest data for each module, rewritten on every update |
 | `data/history.json` | Up to the last 24 hours of the readings the web client graphs, such as CPU, memory, temperatures and network rates, saved every 5 minutes. Readable only by your user |
 | `discord.json` | Your Discord application's credentials, if you set up Discord. Readable only by your user when saved from the web client or the API |
@@ -150,7 +147,7 @@ At `DEBUG`, logs also include the contents of other requests, such as the text i
 
 Discord setup requests are never logged with their contents, so your Discord client secret stays out of the logs at every level. The backend never sends the secret back to clients either, and the Python connector hides it in its own logs.
 
-Logs stay on your machine, and never hold a key, a pairing code or the API token. Before you share them in a bug report, check them for anything else you'd rather keep private.
+Logs stay on your machine, and never hold a key or a pairing code. Before you share them in a bug report, check them for anything else you'd rather keep private.
 
 ## Optional: Discord
 

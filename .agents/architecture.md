@@ -17,7 +17,6 @@
 ├── keys/                # Client keys: making, checking and storing them, to Groundwork's spec
 ├── settings/            # Settings management (settings.go)
 ├── utils/               # Shared utilities
-│   ├── token.go         # The old shared token, until it's removed
 │   └── handlers/        # Action handlers (filesystem, keyboard, media, notification, power)
 ├── types/               # Shared type definitions
 ├── bus/                 # Internal event bus
@@ -60,7 +59,6 @@ data/module/
   - HTTP and MCP take `Authorization: Bearer`; a WebSocket's first message is
     `{"type":"auth","key":...}`; `/api/mcp` alone also takes `?key=`
   - The CLI signs in with the owner key, read with `keys.LoadOwnerKey()`
-  - The old shared token (`utils/token.go`) still works until it's removed
 - **Port**: Read from `SYSTEM_BRIDGE_PORT` environment variable (default: 9170)
 - **Settings**: Managed by `settings/settings.go` (shared across packages)
 
@@ -164,7 +162,6 @@ system-bridge client data run --all --pretty
 # Other client commands
 system-bridge client key create <name>        # Make a client key, printed once
 system-bridge client key list                 # List the clients with a key
-system-bridge client token                    # Print the old shared API token
 system-bridge client notification             # Send test notification
 system-bridge client discovery list           # List discovered services
 ```

@@ -50,13 +50,6 @@ GET /api/media/file/data?base={base}&path={path}&expires={expires}&sig={sig}
 
 Use all four parameters for a signed URL. With a client key in the header, you only need `base` and `path`.
 
-### Deprecated: the API token
-
-Until the [old API token](/keys#the-old-api-token) is removed, two older ways still work:
-
-- A URL signed by the client. `sig` is the hex HMAC-SHA256 of `base`, `path` and `expires` joined by newlines, keyed with the token.
-- The token itself as `token`, in place of `expires` and `sig`. This puts it in the URL, where it can end up on other devices and in their logs. System Bridge logs a warning the first time it's used.
-
 ### Base directories
 
 `base` is one of the built-in keys:
@@ -89,7 +82,7 @@ Errors return a JSON body of the form `{ "error": "..." }` with one of these sta
 | Status | Meaning |
 | --- | --- |
 | `400 Bad Request` | Missing `base` or `path`, an invalid base directory, or the path is not a regular file. |
-| `401 Unauthorized` | No valid client key, signed URL or legacy token. The signature may have expired. |
+| `401 Unauthorized` | No valid client key or signed URL. The signature may have expired. |
 | `403 Forbidden` | The path escapes the base directory, or the file type is not allowed. |
 | `404 Not Found` | The file does not exist. |
 | `413 Payload Too Large` | The file is larger than 100 MB. |

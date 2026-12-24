@@ -56,7 +56,9 @@ Functional web-client testing uses whichever browser MCP is loaded, Playwright o
 mise run serve:all   # backend on :9170 + web client, through pitchfork
 ```
 
-Open the web client at https://web.system-bridge.localhost. It connects from URL parameters, as `system-bridge client open` does: add `?host=127.0.0.1&port=9170&apiKey=<token>` to any page, with the token from the data folder (see `system-bridge-troubleshooting`). Pages are at `/<module>`, such as `/desktop`.
+Open the web client at https://web.system-bridge.localhost. It connects from URL parameters, as `system-bridge client open` does: add `?host=127.0.0.1&port=9170&apiKey=<key>` to any page, with a client key, such as the owner key in `owner-key` in the data folder (see `system-bridge-troubleshooting`). Pages are at `/<module>`, such as `/desktop`.
+
+A test backend on a port of its own announces itself over mDNS with the machine's own ID, so a real Home Assistant on the network switches to its port. Run it in a loopback-only network namespace: `unshare -rn`, then `ip link set lo up`, and start the backend and your checks inside it.
 
 - Read page state from the accessibility snapshot, and find elements by text or role rather than reading the whole snapshot.
 - Check the console for errors, and the network or WebSocket traffic when a request misbehaves.

@@ -8,7 +8,6 @@ search:
     - SYSTEM_BRIDGE_PORT
     - Authorization
     - Bearer
-    - X-API-Token
     - X-System-Bridge-Version
     - 426 Upgrade Required
     - REST
@@ -50,10 +49,6 @@ How you send the key depends on the protocol:
 - **Media files**: send `Authorization: Bearer {key}`, or ask for a [signed URL](/api/media-file-data), which holds no key.
 
 The `GET /api` and `GET /api/health` endpoints do not need a key. To list, make and remove keys over HTTP, see [the keys endpoints](/api/keys).
-
-### Moving from the API token
-
-A client that still has [the old API token](/keys#the-old-api-token) can [trade it for its own key](/api/keys#exchange-the-api-token), once. Until the token is removed in a later release, it still works where it did: in the `X-API-Token` or `token` header, as a Bearer, in each WebSocket message's `token` field, and in the `token` query parameter of the MCP and media file endpoints.
 
 ## Version header
 

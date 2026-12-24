@@ -36,7 +36,7 @@ If the client only takes a URL, put the key in the URL instead:
 http://{host}:9170/api/mcp?key=YOUR_KEY
 ```
 
-Only this endpoint accepts a key in the URL. System Bridge never logs it, but a client might save it in its history or logs. **Settings > Devices** marks keys sent in a URL so you can remove one if it leaks. The old shared API token also works as `?token=` until a later release removes it.
+Only this endpoint accepts a key in the URL. System Bridge never logs it, but a client might save it in its history or logs. **Settings > Devices** marks keys sent in a URL so you can remove one if it leaks.
 
 :::caution
 A key lets a client read system data, send notifications, control media, displays and windows, and manage and run commands on your allowlist. Keep it secret. Give each client its own key so you can remove it separately. Use HTTPS over an untrusted network.
@@ -84,7 +84,7 @@ websocat -H "Authorization: Bearer YOUR_KEY" "ws://localhost:9170/api/mcp"
 ### Unauthorized (`401`)
 
 - The key is missing, wrong or has been removed. Check it's listed under **Settings > Devices** or [make a new one](/keys).
-- Check the client sends the key as a bearer token or as `?key=` in the URL. The old API token uses `?token=` instead.
+- Check the client sends the key as a bearer token or as `?key=` in the URL.
 
 ### Tool execution fails
 

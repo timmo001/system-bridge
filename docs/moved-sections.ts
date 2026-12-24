@@ -52,7 +52,7 @@ const movedSections = {
   },
   "/using/cli": {
     keys: "/using/cli/keys#keys",
-    token: "/using/cli/keys#token",
+    token: "/using/cli/keys#keys",
     "remote-computers": "/using/cli/keys#remote-computers",
     backend: "/using/cli/app#backend",
     "web-client": "/using/cli/app#web-client",

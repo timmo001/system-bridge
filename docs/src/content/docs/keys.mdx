@@ -9,7 +9,6 @@ search:
     - system-bridge client key create
     - system-bridge_client_
     - owner-key
-    - API token
     - revoke
 ---
 
@@ -30,7 +29,3 @@ To sign a client out, select **Remove** beside its name under **Settings > Devic
 ## The owner key
 
 The first time System Bridge starts, it makes an owner key for the local CLI. It writes the key to `owner-key` in the [settings directory](/running/configuration#file-locations), readable only by the user running the backend. If you lose the file or remove the key, [replace it with the CLI](/using/cli/keys#keys).
-
-## The old API token
-
-Older clients shared one API token. It still works until it's removed in a later release. A client that has the token can [exchange it for its own key](/api/keys#exchange-the-api-token) once, then use the key instead. If you need the token for an older client, [print it with the CLI](/using/cli/keys#token).

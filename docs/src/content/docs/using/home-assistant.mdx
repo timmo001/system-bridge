@@ -5,7 +5,6 @@ search:
   keywords:
     - integration
     - pairing code
-    - API token
     - sensors
     - media player
     - notifications
@@ -21,10 +20,13 @@ The [System Bridge integration](https://www.home-assistant.io/integrations/syste
 
 ## Prerequisites
 
+- Home Assistant 2026.12 or later.
 - [Start System Bridge](/running) on the computer you want to control.
 - [Make a key](/keys#making-a-key) for Home Assistant or select **Make a pairing code** under **Settings > Devices** in the [web client](/using/web-client). The code or its copied link works once, for 5 minutes.
 
-If an older version of Home Assistant asks for the API token, print it with [`system-bridge client token`](/using/cli/keys#token).
+:::note
+Updating an older setup? The API token that clients used to share no longer works. If Home Assistant asks you to sign in again, enter a pairing code or a key under **Key or pairing code**.
+:::
 
 ## Adding the integration
 

@@ -24,7 +24,7 @@ The backend's [Model Context Protocol](https://modelcontextprotocol.io/) server 
 
 `MCPServer.ServeHTTP` calls `authenticated` in `transport.go` before choosing a transport. It returns `401 Unauthorized` if none of the supplied credentials are valid.
 
-Both transports use `keys.Auth` to check the [Bearer header](/api#authentication). This route alone also calls `KeyInURL` for clients that [only accept a URL](/api/mcp/connecting). It records when a key first arrived in the `key` query parameter as `usedInUrl`, shown under **Settings > Devices**. The old shared token still works as a Bearer token or in the `token` query parameter. Never log the request URL.
+Both transports use `keys.Auth` to check the [Bearer header](/api#authentication). This route alone also calls `KeyInURL` for clients that [only accept a URL](/api/mcp/connecting). It records when a key first arrived in the `key` query parameter as `usedInUrl`, shown under **Settings > Devices**. Never log the request URL.
 
 ## Transports
 
