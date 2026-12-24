@@ -297,9 +297,21 @@ run = "echo 'Process management is only supported on Windows'"
 run_windows = "powershell -ExecutionPolicy Bypass -File ./.scripts/windows/stop-processes.ps1"
 
 [tasks.test]
-description = "Run Go tests"
-depends = ["build:client:web"]
+description = "Run Go tests and the web client tests"
+depends = ["build:client:web", "test:client:web"]
 run = "go test ./..."
+
+[tasks."demo:build"]
+description = "Build the read-only web client demo into docs/public/embeds/demo"
+depends = ["generate:schemas"]
+dir = "client/web"
+run = "bun run demo:build"
+
+[tasks."test:client:web"]
+description = "Run the web client tests, which check both builds"
+depends = ["build:client:web", "demo:build"]
+dir = "client/web"
+run = "bun run test"
 
 [tasks.check]
 description = "Run all linters and tests"

@@ -65,6 +65,7 @@ mise tasks
 - Data comes from the `@timmo001/effect-system-bridge` connector, held in `effect/reactivity` Atoms (`src/lib/atoms.ts`) and read through `AtomController`; Effect Schema handles validation
 - `src/lit-effect/` (`AtomController`, the router and `@storage`) is synced from Groundwork's `lit-effect` item (`sync.json`) and left out of Oxlint; never edit it, change it in Groundwork and sync. The app's routes live in `src/lib/router.ts`
 - Checks: `cd client/web && bun run lint`, `bun run typecheck`, `bun run format:check`
+- The docs site's read-only demo is this app with `src/lib/env.ts` swapped for `src/demo/env.ts` (`vite.demo.config.ts`, `mise run demo:build`). Nothing outside `src/demo/` imports from it. A new event the demo should answer goes in `reads` in `src/demo/socket.ts`; every other one is refused. `mise run test:client:web` runs its tests
 - Show what a deploy of the hosted copy would change with `mise run plan:client:web`. CI deploys it, so don't run `deploy:client:web` by hand unless asked
 
 ## Packaging

@@ -51,6 +51,9 @@ flatpak-build/
 repo/
 dist/
 
+# The web client demo, built for the docs site
+docs/public/embeds/
+
 # DEB
 deb-structure/
 

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Everything is made up in the page, so nothing may connect anywhere -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Bridge demo</title>
+    <style>
+      html {
+        background: var(--gw-color-surface-default, Canvas);
+        color: var(--gw-color-text-primary, CanvasText);
+      }
+    </style>
+    <script type="module" src="/src/app.ts"></script>
+  </head>
+  <body>
+    <gw-banner open
+      >Demo with made-up data. Nothing can be changed.</gw-banner
+    >
+    <sb-app></sb-app>
+  </body>
+</html>
