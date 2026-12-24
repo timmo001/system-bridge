@@ -37,6 +37,8 @@ import {
   mdiVolumeHigh,
 } from "@mdi/js";
 
+import { readOnly } from "./env";
+
 /** A page of the app, as the navigation lists it. */
 export interface SearchPage {
   readonly id: string;
@@ -700,10 +702,11 @@ const actions = (
       playing(player.status)
         ? media("PAUSE", player, "Pause", "pause, stop playing, hold")
         : media("PLAY", player, "Play", "play, resume, start playing"),
-      ...(player.is_next_enabled === true
+      // Skipping is turned off where the app is read only
+      ...(player.is_next_enabled === true && readOnly === undefined
         ? [media("NEXT", player, "Next on", "skip, next track, forward")]
         : []),
-      ...(player.is_previous_enabled === true
+      ...(player.is_previous_enabled === true && readOnly === undefined
         ? [
             media(
               "PREVIOUS",

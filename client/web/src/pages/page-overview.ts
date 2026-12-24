@@ -49,6 +49,7 @@ import { shownMedia } from "~/lib/media";
 import { moduleInfo, moduleOrder } from "~/lib/navigation";
 import { mediaPlayer } from "~/lib/preferences";
 import { href } from "~/lib/router";
+import { off } from "~/lib/off";
 
 import { SbPage } from "./sb-page";
 
@@ -408,6 +409,7 @@ export class PageOverview extends SbPage {
       main = false,
     ) =>
       html`<gw-button
+        ${off(action === "PREVIOUS" || action === "NEXT")}
         variant=${main ? "brand" : "neutral"}
         appearance=${main ? "accent" : "plain"}
         labels="hide"

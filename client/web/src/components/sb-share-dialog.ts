@@ -10,6 +10,7 @@ import { customElement, state } from "lit/decorators.js";
 
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, open, registry, setClipboard } from "~/lib/atoms";
+import { off } from "~/lib/off";
 import {
   type Computer,
   inApp,
@@ -179,6 +180,7 @@ export class SbShareDialog extends LitElement {
           url === undefined
             ? nothing
             : html`<gw-button
+                ${off()}
                 slot="actions"
                 appearance=${text === url ? "filled" : "outlined"}
                 icon=${mdiOpenInNew}
@@ -191,6 +193,7 @@ export class SbShareDialog extends LitElement {
           text === ""
             ? nothing
             : html`<gw-button
+                ${off()}
                 slot="actions"
                 appearance=${url === undefined ? "filled" : "outlined"}
                 icon=${mdiContentCopy}

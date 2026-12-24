@@ -10,6 +10,7 @@ import "~/components/sb-recent-notifications";
 import { selectValue } from "~/lib/select";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, registry, sendNotification } from "~/lib/atoms";
+import { off } from "~/lib/off";
 
 import { SbPage } from "./sb-page";
 
@@ -313,7 +314,7 @@ export class PageNotifications extends SbPage {
     const inputs = fields.map((field) => this.#renderField(field, sending));
 
     return html`
-      <form @submit=${this.#onSubmit}>
+      <form ${off()} @submit=${this.#onSubmit}>
         <gw-card>
           <div class="stack">
             ${inputs}

@@ -10,6 +10,7 @@ import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, registry, setHyprlandOption } from "~/lib/atoms";
 import { revertIfRefused } from "~/lib/revert-if-refused";
+import { off } from "~/lib/off";
 
 const toggleOptions = [
   { value: "on", label: "On" },
@@ -74,6 +75,7 @@ export class SbHyprlandOption extends LitElement {
       ${
         option.type === "bool"
           ? html`<gw-segmented
+              ${off()}
               label=${option.name}
               size="small"
               .options=${toggleOptions}
@@ -81,6 +83,7 @@ export class SbHyprlandOption extends LitElement {
               @change=${this.#onToggle}
             ></gw-segmented>`
           : html`<gw-input
+              ${off()}
               class="number"
               size="small"
               type="number"

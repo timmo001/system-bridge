@@ -7,6 +7,7 @@ import "@timmo001/groundwork-ui/define/gw-segmented.ts";
 import { selectValue } from "~/lib/select";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, open, registry } from "~/lib/atoms";
+import { off } from "~/lib/off";
 
 import { SbPage } from "./sb-page";
 
@@ -92,7 +93,7 @@ export class PageOpen extends SbPage {
     const info = kinds[kind];
 
     return html`
-      <form @submit=${this.#onSubmit}>
+      <form ${off()} @submit=${this.#onSubmit}>
         <gw-card>
           <div class="stack">
             <gw-segmented

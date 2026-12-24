@@ -25,6 +25,7 @@ import {
   windowAction,
 } from "~/lib/atoms";
 import { menuCheck, menuValue } from "~/lib/select";
+import { offItems } from "~/lib/off";
 
 /** The window states each desktop can set. */
 const settableStates = new Map<DesktopCompositor, readonly string[]>([
@@ -200,7 +201,7 @@ export class SbWindowActions extends LitElement {
         label="Actions for ${name}"
         .icon=${mdiDotsHorizontal}
         ?loading=${value.waiting}
-        .items=${this.#items(window)}
+        .items=${offItems(this.#items(window))}
         @check=${this.#onToggle}
         @select=${this.#onSelect}
       ></gw-menu-button>

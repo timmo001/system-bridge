@@ -9,6 +9,7 @@ import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, killProcess, registry } from "~/lib/atoms";
 import { menuValue } from "~/lib/select";
+import { offItems } from "~/lib/off";
 
 const items: readonly MenuItem[] = [
   {
@@ -67,7 +68,7 @@ export class SbProcessActions extends LitElement {
         label="Actions for ${process.name ?? process.id}"
         .icon=${mdiDotsHorizontal}
         ?loading=${this.#kill.value.waiting}
-        .items=${items}
+        .items=${offItems(items)}
         @select=${this.#onSelect}
       ></gw-menu-button>
       ${

@@ -20,6 +20,7 @@ import {
 } from "~/lib/atoms";
 import { mobile } from "~/lib/mobile";
 import { href } from "~/lib/router";
+import { off } from "~/lib/off";
 
 const sizeLabel = (size: CameraSize) => `${size.width} × ${size.height}`;
 
@@ -148,6 +149,7 @@ export class SbCameraCapture extends LitElement {
       <div class="row wrap">
         ${this.#renderSize(camera)}
         <gw-action-button
+          ${off()}
           variant="neutral"
           appearance="plain"
           size="small"

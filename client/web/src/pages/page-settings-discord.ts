@@ -17,6 +17,7 @@ import "@timmo001/groundwork-ui/define/gw-card.ts";
 import "@timmo001/groundwork-ui/define/gw-copy.ts";
 import { icon } from "~/components/shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
+import { off } from "~/lib/off";
 import {
   actionResult,
   discordSetup,
@@ -280,7 +281,7 @@ export class PageSettingsDiscord extends SbPage {
             Discord.
           </li>
         </ol>
-        <form class="stack" @submit=${this.#onSubmit}>
+        <form ${off()} class="stack" @submit=${this.#onSubmit}>
           <div class="grid" style="--sb-grid-min: 14rem">
             <gw-input
               label="Client ID"

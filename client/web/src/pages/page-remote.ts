@@ -48,6 +48,7 @@ import {
 } from "~/lib/atoms";
 import { moduleInfo } from "~/lib/navigation";
 import { href } from "~/lib/router";
+import { off } from "~/lib/off";
 
 import "./page-open";
 import { SbPage } from "./sb-page";
@@ -400,6 +401,7 @@ export class PageRemote extends SbPage {
     return keys.map(
       (item) => html`
         <gw-action-button
+          ${off()}
           quiet
           size="small"
           appearance="filled"
@@ -421,6 +423,7 @@ export class PageRemote extends SbPage {
     return html`
       <gw-card level="2" heading="Trackpad">
         <sb-trackpad
+          ${off()}
           ?disabled=${disabled}
           @failed=${this.#onFailed}
         ></sb-trackpad>
@@ -432,7 +435,7 @@ export class PageRemote extends SbPage {
     return html`
       <gw-card level="2" heading="Keyboard">
         <div class="stack">
-          <form class="row" @submit=${this.#onType}>
+          <form ${off()} class="row" @submit=${this.#onType}>
             <gw-input
               style="flex: 1"
               label="Text to type"
@@ -500,6 +503,7 @@ export class PageRemote extends SbPage {
                           (workspace) => workspace.id,
                           (workspace) => html`
                             <gw-action-button
+                              ${off()}
                               size="small"
                               appearance=${workspace.focused ? "accent" : "filled"}
                               variant=${workspace.focused ? "brand" : "neutral"}
@@ -536,6 +540,7 @@ export class PageRemote extends SbPage {
                                   >Focused</gw-chip
                                 >`
                               : html`<gw-action-button
+                                  ${off()}
                                   size="small"
                                   appearance="plain"
                                   done-label="Focused"
@@ -597,6 +602,7 @@ export class PageRemote extends SbPage {
         <div class="stack">
           <form class="stack" @submit=${this.#onSendClipboard}>
             <gw-input
+              ${off()}
               multiline
               rows="2"
               label="Text for the computer's clipboard"
@@ -605,6 +611,7 @@ export class PageRemote extends SbPage {
             ></gw-input>
             <div class="row wrap">
               <gw-button
+                ${off()}
                 type="submit"
                 size="small"
                 icon=${mdiClipboardArrowUpOutline}
@@ -684,6 +691,7 @@ export class PageRemote extends SbPage {
                           <div class="row">
                             <span class="label truncate">${command.name}</span>
                             <gw-button
+                              ${off()}
                               size="small"
                               appearance="filled"
                               icon=${mdiPlay}

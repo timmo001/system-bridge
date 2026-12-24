@@ -84,6 +84,7 @@ import {
 } from "~/lib/format";
 import { shownMedia } from "~/lib/media";
 import { href } from "~/lib/router";
+import { off } from "~/lib/off";
 
 import {
   type DashboardContext,
@@ -960,6 +961,7 @@ const shortcutColumns: readonly TableColumn<ShortcutRow>[] = [
     cell: ({ shortcut }) =>
       cell(
         html`<gw-action-button
+          ${off()}
           variant="neutral"
           appearance="plain"
           size="small"
@@ -1003,6 +1005,7 @@ const directionButtons = (
   directionIcons.map(
     ([direction, name, path]) =>
       html`<gw-action-button
+        ${off()}
         variant="neutral"
         appearance="plain"
         size="small"
@@ -1040,6 +1043,7 @@ const dispatcherButton = ([dispatcher, label, path]: readonly [
   string,
 ]) =>
   html`<gw-action-button
+    ${off()}
     variant="neutral"
     appearance="plain"
     size="small"
@@ -1175,6 +1179,7 @@ const dashboardSection = (section: {
 const omarchyCards = (omarchy: OmarchyData) => html`
   <gw-card heading="Menus" description="${omarchy.menus.length} routes">
     <gw-action-button
+      ${off()}
       slot="actions"
       variant="neutral"
       appearance="plain"
@@ -1433,6 +1438,7 @@ export const desktopDashboard = ({ data, location }: DashboardContext) => {
             ? []
             : [
                 html`<gw-action-button
+                  ${off()}
                   variant="neutral"
                   appearance="plain"
                   size="small"
@@ -1554,6 +1560,7 @@ export const desktopDashboard = ({ data, location }: DashboardContext) => {
             description: "What only Hyprland reports, and its controls",
             icon: mdiViewQuiltOutline,
             actions: html`<gw-action-button
+              ${off()}
               variant="neutral"
               appearance="plain"
               size="small"

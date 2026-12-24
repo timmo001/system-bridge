@@ -20,6 +20,7 @@ import {
   workspaceAction,
 } from "~/lib/atoms";
 import { menuValue } from "~/lib/select";
+import { offItems } from "~/lib/off";
 
 /**
  * A menu of a workspace's actions: show it and, on Hyprland, rename it or move
@@ -193,7 +194,7 @@ export class SbWorkspaceActions extends LitElement {
         label="Actions for ${name}"
         .icon=${mdiDotsHorizontal}
         ?loading=${this.#action.value.waiting || this.#focus.value.waiting}
-        .items=${items}
+        .items=${offItems(items)}
         @select=${this.#onSelect}
       ></gw-menu-button>
       ${

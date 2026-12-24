@@ -47,6 +47,7 @@ import {
 } from "~/lib/format";
 import { type ShownMedia, shownMedia } from "~/lib/media";
 import { mediaPlayer } from "~/lib/preferences";
+import { off } from "~/lib/off";
 
 import { SbPage } from "./sb-page";
 
@@ -560,6 +561,7 @@ export class PageMedia extends SbPage {
 
     // A main button that can't be used is greyed, like the others
     return html`<gw-button
+      ${off(action === "PREVIOUS" || action === "NEXT" || action === "STOP")}
       variant=${options.main ? "brand" : "neutral"}
       appearance=${options.main && !disabled ? "accent" : "plain"}
       size=${options.main ? "xl" : options.small ? "small" : "large"}
@@ -689,6 +691,7 @@ export class PageMedia extends SbPage {
               ${
                 media?.is_seek_enabled && duration
                   ? html`<input
+                      ${off()}
                       class="seek"
                       type="range"
                       min="0"

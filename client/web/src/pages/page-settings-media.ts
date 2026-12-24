@@ -17,6 +17,7 @@ import "@timmo001/groundwork-ui/define/gw-card.ts";
 import { icon } from "~/components/shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, addMediaDirectory, registry } from "~/lib/atoms";
+import { off } from "~/lib/off";
 
 import { SbSettingsPage } from "./sb-settings-page";
 
@@ -100,6 +101,7 @@ export class PageSettingsMedia extends SbSettingsPage {
             <span class="muted xsmall mono break">${directory.path}</span>
           </span>
           <gw-button
+            ${off()}
             variant="danger"
             appearance="plain"
             size="small"
@@ -119,7 +121,7 @@ export class PageSettingsMedia extends SbSettingsPage {
         heading="Add a directory"
         description="It must already exist"
       >
-        <form class="stack" @submit=${this.#onSubmit}>
+        <form ${off()} class="stack" @submit=${this.#onSubmit}>
           <div class="grid" style="--sb-grid-min: 14rem">
             <gw-input
               label="Name"

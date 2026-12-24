@@ -24,6 +24,7 @@ import { connectionSettings, registry } from "~/lib/atoms";
 import { baseUrl } from "~/lib/backend";
 import { canInstall, install } from "~/lib/install";
 import { mobile, pushClient } from "~/lib/mobile";
+import { off } from "~/lib/off";
 import {
   createKey,
   type KeyedClient,
@@ -260,6 +261,7 @@ export class PageSettingsDevices extends SbPage {
           this.pairing
             ? html`<gw-pairing .make=${this.#makeOffer}></gw-pairing>`
             : html`<gw-button
+                ${off()}
                 appearance="filled"
                 icon=${mdiQrcode}
                 @click=${this.#startPairing}
@@ -300,6 +302,7 @@ export class PageSettingsDevices extends SbPage {
                       description="${sub.client.platform === "android" ? "Android app" : "Browser"} · ${kindsText(sub.kinds)} · Added ${date.format(new Date(sub.created))}"
                     >
                       <gw-button
+                        ${off()}
                         variant="danger"
                         appearance="plain"
                         icon=${mdiDeleteOutline}
@@ -414,6 +417,7 @@ export class PageSettingsDevices extends SbPage {
                         client.id === ownerId
                           ? nothing
                           : html`<gw-button
+                              ${off()}
                               variant="danger"
                               appearance="plain"
                               icon=${mdiDeleteOutline}
@@ -427,7 +431,7 @@ export class PageSettingsDevices extends SbPage {
                   `,
                 )
         }
-        <form class="stack" @submit=${this.#onCreateKey} novalidate>
+        <form ${off()} class="stack" @submit=${this.#onCreateKey} novalidate>
           <gw-input
             label="Name"
             name="key-name"
@@ -489,6 +493,7 @@ export class PageSettingsDevices extends SbPage {
           }
         >
           <gw-switch
+            ${off()}
             label="Get pushes"
             label-hidden
             .checked=${live(this.push === "subscribed" && listed)}
@@ -511,6 +516,7 @@ export class PageSettingsDevices extends SbPage {
                     description=${kindInfo[kind].description}
                   >
                     <gw-switch
+                      ${off()}
                       label=${kindInfo[kind].heading}
                       label-hidden
                       name=${kind}

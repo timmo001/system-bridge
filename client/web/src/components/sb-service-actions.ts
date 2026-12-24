@@ -14,6 +14,7 @@ import "@timmo001/groundwork-ui/define/gw-chip.ts";
 import "@timmo001/groundwork-ui/define/gw-dialog.ts";
 import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
+import { off } from "~/lib/off";
 import {
   registry,
   runAction,
@@ -93,6 +94,7 @@ export class SbServiceActions extends LitElement {
   #renderAction(item: ServiceItem, action: ServiceAction) {
     if (action.disabled !== null) {
       return html`<gw-button
+        ${off()}
         size="small"
         appearance="outlined"
         disabled
@@ -103,6 +105,7 @@ export class SbServiceActions extends LitElement {
 
     if (action.confirm !== null) {
       return html`<gw-button
+        ${off()}
         size="small"
         appearance="outlined"
         @click=${this.#ask(action)}
@@ -111,6 +114,7 @@ export class SbServiceActions extends LitElement {
     }
 
     return html`<gw-action-button
+      ${off()}
       size="small"
       appearance="outlined"
       .action=${this.#run(item, action)}
@@ -130,6 +134,7 @@ export class SbServiceActions extends LitElement {
     >
       <p>${action.confirm}</p>
       <gw-button
+        ${off()}
         slot="actions"
         variant="neutral"
         appearance="plain"
@@ -137,6 +142,7 @@ export class SbServiceActions extends LitElement {
         >Cancel</gw-button
       >
       <gw-action-button
+        ${off()}
         slot="actions"
         icon=${mdiPlay}
         .action=${this.#run(item, action)}

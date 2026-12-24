@@ -15,6 +15,7 @@ import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { type BluetoothAction, bluetoothAction, registry } from "~/lib/atoms";
 import { menuValue } from "~/lib/select";
+import { offItems } from "~/lib/off";
 
 /**
  * A menu of a paired device's actions: connect, disconnect or forget it.
@@ -179,7 +180,7 @@ export class SbBluetoothActions extends LitElement {
         label="Actions for ${device.name}"
         .icon=${mdiDotsHorizontal}
         ?loading=${value.waiting}
-        .items=${this.#items(device)}
+        .items=${offItems(this.#items(device), (item) => item.value !== "forget")}
         @select=${this.#onSelect}
       ></gw-menu-button>
       <div

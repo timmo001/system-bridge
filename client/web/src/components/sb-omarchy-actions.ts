@@ -18,6 +18,7 @@ import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { omarchyMenu, omarchyPanel, registry } from "~/lib/atoms";
 import { menuValue } from "~/lib/select";
+import { offItems } from "~/lib/off";
 
 /**
  * A menu to open, close or toggle an Omarchy shell panel, or the Omarchy menu
@@ -80,7 +81,7 @@ export class SbOmarchyActions extends LitElement {
         label="Actions for ${item.name}"
         .icon=${mdiDotsHorizontal}
         ?loading=${this.#action.value.waiting}
-        .items=${this.#items()}
+        .items=${offItems(this.#items())}
         @select=${this.#onSelect}
       ></gw-menu-button>
     `;

@@ -3,6 +3,7 @@ import { html } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
 import { AtomController } from "~/lit-effect/atom-controller";
+import { off } from "~/lib/off";
 import {
   actionResult,
   connectionSettings,
@@ -132,7 +133,7 @@ export class PageConnection extends SbPage {
         ${this.renderResult(
           actionResult(this.#test.value, "Connected to System Bridge."),
         )}
-        <form @submit=${this.#onSubmit} novalidate>
+        <form ${off()} @submit=${this.#onSubmit} novalidate>
           <gw-card>
             <div class="stack">
               <div class="grid" style="--sb-grid-min: 14rem">

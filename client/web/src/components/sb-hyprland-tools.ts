@@ -7,6 +7,8 @@ import "@timmo001/groundwork-ui/define/gw-button.ts";
 import "@timmo001/groundwork-ui/define/gw-input.ts";
 import "@timmo001/groundwork-ui/define/gw-select.ts";
 import { selectValue } from "~/lib/select";
+import { off } from "~/lib/off";
+import { keyed } from "lit/directives/keyed.js";
 import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import {
@@ -30,6 +32,8 @@ interface ToolDefinition {
   readonly label: string;
   readonly fields: readonly ToolField[];
   readonly hint?: string;
+  /** Only reads, so it runs where nothing else may. */
+  readonly reads?: boolean;
 }
 
 const codeHint = "Needs Hyprland code turned on in the Desktop settings.";
@@ -41,13 +45,13 @@ const optionField: ToolField = {
 };
 
 const tools: Readonly<Record<ToolTag, ToolDefinition>> = {
-  getOption: { label: "Read an option", fields: [optionField] },
+  getOption: { label: "Read an option", fields: [optionField], reads: true },
   setOption: {
     label: "Set an option",
     fields: [optionField, { name: "value", label: "Value", placeholder: "2" }],
     hint: "Until the config reloads.",
   },
-  cursor: { label: "Cursor position", fields: [] },
+  cursor: { label: "Cursor position", fields: [], reads: true },
   moveCursor: {
     label: "Move the cursor",
     fields: [
@@ -55,7 +59,7 @@ const tools: Readonly<Record<ToolTag, ToolDefinition>> = {
       { name: "y", label: "Y", placeholder: "0", number: true },
     ],
   },
-  log: { label: "Read the log", fields: [] },
+  log: { label: "Read the log", fields: [], reads: true },
   event: {
     label: "Send an event",
     fields: [{ name: "name", label: "Event", placeholder: "dock" }],
@@ -238,14 +242,18 @@ export class SbHyprlandTools extends LitElement {
           @change=${this.#onTool}
         ></gw-select>
         ${fields}
-        <gw-button
-          type="submit"
-          size="small"
-          appearance="filled"
-          ?loading=${result.waiting}
-        >
-          Run
-        </gw-button>
+        ${keyed(
+          this.tool,
+          html`<gw-button
+            ${off(tool.reads !== true)}
+            type="submit"
+            size="small"
+            appearance="filled"
+            ?loading=${result.waiting}
+          >
+            Run
+          </gw-button>`,
+        )}
       </form>
       ${tool.hint ? html`<p class="muted small">${tool.hint}</p>` : nothing}
       ${

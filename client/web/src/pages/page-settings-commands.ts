@@ -39,6 +39,7 @@ import {
 } from "~/lib/atoms";
 import { generateUUID } from "~/lib/utils";
 import { selectValue } from "~/lib/select";
+import { off } from "~/lib/off";
 
 import { SbSettingsPage } from "./sb-settings-page";
 
@@ -599,6 +600,7 @@ export class PageSettingsCommands extends SbSettingsPage {
           </div>
           <div class="row actions">
             <gw-button
+              ${off()}
               appearance="filled"
               size="small"
               icon=${mdiPlay}
@@ -615,6 +617,7 @@ export class PageSettingsCommands extends SbSettingsPage {
               >Run</gw-button
             >
             <gw-button
+              ${off()}
               variant="danger"
               appearance="plain"
               size="small"
@@ -652,6 +655,7 @@ export class PageSettingsCommands extends SbSettingsPage {
       this.editing?.id === command.id && this.editing.field === field;
 
     return html`<button
+      ${off()}
       class="editable"
       type="button"
       aria-label="Edit the ${editFields[field]} of ${command.name}"
@@ -916,7 +920,7 @@ export class PageSettingsCommands extends SbSettingsPage {
 
     return html`
       <gw-card level=${this.cardLevel} heading="Add a command">
-        <form class="stack" @submit=${this.#onSubmit}>
+        <form ${off()} class="stack" @submit=${this.#onSubmit}>
           <div class="grid" style="--sb-grid-min: 16rem">
             ${this.#renderPrefabSelect()}
             ${this.#input("name", "Name", prefab?.name ?? "Restart audio")}
