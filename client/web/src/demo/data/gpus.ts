@@ -1,4 +1,3 @@
-import { MiB } from "./offsets";
 import type { ModuleData } from "./types";
 
 export const gpus: ModuleData<"gpus"> = [
@@ -13,12 +12,32 @@ export const gpus: ModuleData<"gpus"> = [
     fan_speed_percent: 34,
     memory_clock: 7000,
     memory_load: 25,
-    memory_free: 6144 * MiB,
-    memory_used: 2048 * MiB,
-    memory_total: 8192 * MiB,
+    // Memory sizes are in mebibytes
+    memory_free: 6144,
+    memory_used: 2048,
+    memory_total: 8192,
     performance_state: "P2",
-    power_limit: 180,
-    power_usage: 38,
-    temperature: 47,
+    power_limit: 120,
+    power_usage: 36,
+    temperature: 49,
+  },
+  {
+    id: "gpu1",
+    name: "Example Integrated Graphics",
+    core_clock: 900,
+    core_load: 14,
+    decoder_load: 6,
+    encoder_load: 0,
+    fan_speed: null,
+    fan_speed_percent: null,
+    memory_clock: 3200,
+    memory_load: 31.25,
+    memory_free: 1408,
+    memory_used: 640,
+    memory_total: 2048,
+    performance_state: null,
+    power_limit: 25,
+    power_usage: 7,
+    temperature: 45,
   },
 ];

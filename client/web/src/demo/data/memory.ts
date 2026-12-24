@@ -7,8 +7,8 @@ export const memory: ModuleData<"memory"> = {
     used: 0.5 * GiB,
     free: 7.5 * GiB,
     percent: 6.25,
-    sin: 0,
-    sout: 0,
+    sin: 96 * 1024 * 1024,
+    sout: 384 * 1024 * 1024,
   },
   virtual: {
     total: 32 * GiB,
@@ -21,6 +21,6 @@ export const memory: ModuleData<"memory"> = {
     buffers: 1 * GiB,
     cached: 6 * GiB,
     wired: null,
-    shared: 0.25 * GiB,
+    shared: 0.75 * GiB,
   },
 };
