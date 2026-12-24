@@ -12,5 +12,5 @@ export const inputStatus: Plain<InputStatus> = {
 };
 
 export const clipboard: Plain<ClipboardText> = {
-  text: "Hello from the made-up computer",
+  text: "https://workstation.example.test:9170",
 };
