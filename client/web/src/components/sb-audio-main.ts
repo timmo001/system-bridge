@@ -7,7 +7,7 @@ import {
 } from "@mdi/js";
 import type { AudioDevice } from "@timmo001/effect-system-bridge";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 
 import "@timmo001/groundwork-ui/define/gw-card.ts";
@@ -19,6 +19,7 @@ import { icon, shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
 import { actionResult, audioControl, registry } from "~/lib/atoms";
 import { formatPercent } from "~/lib/format";
+import { revertIfRefused } from "~/lib/revert-if-refused";
 
 const kinds = {
   output: {
@@ -160,12 +161,17 @@ export class SbAudioMain extends LitElement {
     return this.devices.find((device) => device.default) ?? this.devices[0];
   }
 
+  /** The device picked as the default, until this card sends anything else. */
+  @state() private picked = "";
+
+  /** Follows the device last sent to, which a refused pick leaves aside. */
   readonly #control = new AtomController(this, () =>
-    audioControl(this.#device?.id ?? ""),
+    audioControl(this.picked || (this.#device?.id ?? "")),
   );
 
   #onDefault = (event: Event) => {
-    registry.set(audioControl(selectValue(event)), { default: true });
+    this.picked = selectValue(event);
+    registry.set(audioControl(this.picked), { default: true });
   };
 
   /** Sends once let go, not on every step. */
@@ -176,6 +182,7 @@ export class SbAudioMain extends LitElement {
 
     if (range === null || !device) return;
 
+    this.picked = "";
     registry.set(audioControl(device.id), { volume: range.value });
   };
 
@@ -184,10 +191,11 @@ export class SbAudioMain extends LitElement {
 
     if (!device) return;
 
+    this.picked = "";
     registry.set(audioControl(device.id), { muted: device.muted !== true });
   };
 
-  #renderPicker(device: AudioDevice) {
+  #renderPicker(device: AudioDevice, result: ReturnType<typeof actionResult>) {
     const kind = kinds[this.kind].label.toLowerCase();
     const others = this.devices.length > 1;
 
@@ -201,7 +209,7 @@ export class SbAudioMain extends LitElement {
       label="Default ${kind}"
       label-hidden
       .options=${options}
-      .value=${device.id}
+      .value=${revertIfRefused(device.id, result)}
       ?disabled=${!others}
       @change=${this.#onDefault}
     ></gw-select>`;
@@ -228,7 +236,7 @@ export class SbAudioMain extends LitElement {
       <div class="main" role="region" aria-label=${kind.label}>
         <div class="art" aria-hidden="true">${icon(kind.art)}</div>
         <div class="info">
-          ${this.#renderPicker(device)}
+          ${this.#renderPicker(device, result)}
           <h2 class="title truncate" title=${device.id}>${device.name}</h2>
           <div class="level">
             ${

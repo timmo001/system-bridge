@@ -54,8 +54,7 @@ import "@timmo001/groundwork-ui/define/gw-action-button.ts";
 import "~/components/sb-hyprland-events";
 import "~/components/sb-hyprland-tools";
 import "~/components/sb-hyprland-option";
-import "@timmo001/groundwork-ui/define/gw-select.ts";
-import { selectValue } from "~/lib/select";
+import "~/components/sb-hyprland-submap";
 import "~/components/sb-system-power";
 import "~/components/sb-omarchy-actions";
 import "~/components/sb-process-actions";
@@ -69,11 +68,9 @@ import {
   type HyprlandDirectionalDispatcher,
   hyprlandDispatch,
   hyprlandDispatchTowards,
-  registry,
   reloadHyprlandConfig,
   runAction,
   runGlobalShortcut,
-  setHyprlandSubmap,
   setKeyboardLayout,
 } from "~/lib/atoms";
 import {
@@ -1222,10 +1219,6 @@ const omarchyCards = (omarchy: OmarchyData) => html`
   </gw-card>
 `;
 
-const onSubmap = (event: Event) => {
-  registry.set(setHyprlandSubmap, selectValue(event));
-};
-
 const hyprlandCards = (hyprland: HyprlandData) => {
   const displays = Object.entries(hyprland.displays).map(([id, display]) => ({
     id,
@@ -1265,14 +1258,10 @@ const hyprlandCards = (hyprland: HyprlandData) => {
           "Submap",
           submaps.length === 0
             ? (hyprland.submap ?? "Default")
-            : html`<gw-select
-                label="Submap"
-                label-hidden
-                size="small"
+            : html`<sb-hyprland-submap
+                .submap=${hyprland.submap ?? ""}
                 .options=${[{ value: "", label: "Default" }, ...submaps]}
-                .value=${hyprland.submap ?? ""}
-                @change=${onSubmap}
-              ></gw-select>`,
+              ></sb-hyprland-submap>`,
         ],
         ["Group lock", yesNo(hyprland.group_lock)],
       ])}
