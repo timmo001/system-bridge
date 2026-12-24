@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strings"
 	"sync"
 	"syscall"
 	"unsafe"
@@ -18,10 +19,26 @@ import (
 var (
 	user32              = syscall.NewLazyDLL("user32.dll")
 	enumDisplayMonitors = user32.NewProc("EnumDisplayMonitors")
+	enumDisplayDevices  = user32.NewProc("EnumDisplayDevicesW")
 	getMonitorInfo      = user32.NewProc("GetMonitorInfoW")
 	displayPathRegex    = regexp.MustCompile(`^\\\\.\\|^\\\\\?\\`)
 	displayNameRegex    = regexp.MustCompile(`^DISPLAY(\d+)$`)
 )
+
+const (
+	displayDeviceActive       = 0x00000001
+	eddGetDeviceInterfaceName = 0x00000001
+)
+
+// DISPLAY_DEVICE is DISPLAY_DEVICEW.
+type DISPLAY_DEVICE struct {
+	Cb           uint32
+	DeviceName   [32]uint16
+	DeviceString [128]uint16
+	StateFlags   uint32
+	DeviceID     [128]uint16
+	DeviceKey    [128]uint16
+}
 
 type RECT struct {
 	Left, Top, Right, Bottom int32
@@ -41,6 +58,70 @@ func formatDisplayName(id string) string {
 		return fmt.Sprintf("Display %s", matches[1])
 	}
 	return id
+}
+
+// parseDisplayDeviceID extracts the Windows device instance ID (such as
+// DISPLAY\SAM1015\5&12345678&0&UID4353) from a monitor device interface name
+// returned by EnumDisplayDevicesW with EDD_GET_DEVICE_INTERFACE_NAME.
+func parseDisplayDeviceID(deviceID string) string {
+	trimmed := displayPathRegex.ReplaceAllString(deviceID, "")
+	parts := strings.Split(trimmed, "#")
+	if len(parts) < 3 || parts[0] == "" || parts[1] == "" || parts[2] == "" {
+		return ""
+	}
+	return strings.Join(parts[:3], `\`)
+}
+
+// shortDisplayIDs turns device instance IDs into IDs such as SAM1015-UID4353,
+// as clients show them. The UID is the port the monitor is on, which can be the
+// same on two graphics cards, so monitors that would share an ID keep the rest
+// of the instance in theirs. Other IDs, such as GDI names, stay as they are.
+func shortDisplayIDs(ids []string) []string {
+	short := make([]string, len(ids))
+	full := make([]string, len(ids))
+	count := make(map[string]int, len(ids))
+	for i, id := range ids {
+		short[i], full[i] = id, id
+		if parts := strings.Split(id, `\`); len(parts) == 3 {
+			full[i] = parts[1] + "-" + strings.ReplaceAll(parts[2], "&", "-")
+			short[i] = full[i]
+			if uid := parts[2][strings.LastIndex(parts[2], "&")+1:]; strings.HasPrefix(uid, "UID") {
+				short[i] = parts[1] + "-" + uid
+			}
+		}
+		count[short[i]]++
+	}
+	for i := range short {
+		if count[short[i]] > 1 {
+			short[i] = full[i]
+		}
+	}
+	return short
+}
+
+// monitorDeviceID returns the stable device instance ID for the first active
+// monitor attached to a GDI display device name (such as \\.\DISPLAY1).
+func monitorDeviceID(deviceName [32]uint16) string {
+	var dd DISPLAY_DEVICE
+	dd.Cb = uint32(unsafe.Sizeof(dd))
+
+	for i := uint32(0); ; i++ {
+		ret, _, _ := enumDisplayDevices.Call(
+			uintptr(unsafe.Pointer(&deviceName[0])),
+			uintptr(i),
+			uintptr(unsafe.Pointer(&dd)),
+			eddGetDeviceInterfaceName,
+		)
+		if ret == 0 {
+			return ""
+		}
+		if dd.StateFlags&displayDeviceActive == 0 {
+			continue
+		}
+		if id := parseDisplayDeviceID(syscall.UTF16ToString(dd.DeviceID[:])); id != "" {
+			return id
+		}
+	}
 }
 
 // enumState carries the result of one EnumDisplayMonitors pass. The callback
@@ -73,8 +154,12 @@ var (
 
 		displayName := syscall.UTF16ToString(info.DeviceName[:])
 		cleanID := displayPathRegex.ReplaceAllString(displayName, "")
+		id := monitorDeviceID(info.DeviceName)
+		if id == "" {
+			id = cleanID
+		}
 		display := types.Display{
-			ID:                   cleanID,
+			ID:                   id,
 			Name:                 formatDisplayName(cleanID),
 			ResolutionHorizontal: int(width),
 			ResolutionVertical:   int(height),
@@ -110,6 +195,14 @@ func monitors() ([]monitor, error) {
 
 	found := enumMonitors
 	enumMonitors = nil
+
+	ids := make([]string, len(found))
+	for i, m := range found {
+		ids[i] = m.display.ID
+	}
+	for i, id := range shortDisplayIDs(ids) {
+		found[i].display.ID = id
+	}
 	return found, nil
 }
 

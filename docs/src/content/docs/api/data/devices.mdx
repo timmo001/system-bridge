@@ -83,7 +83,7 @@ On Linux without an X server, such as under Wayland, the displays come from the 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `id` | string | Identifier for [display control](/api/websocket/devices#display-control). On Linux, the connector, such as `HDMI-A-2`. |
+| `id` | string | Identifier for [display control](/api/websocket/devices#display-control). On Linux, the connector, such as `HDMI-A-2`. On Windows, the monitor's model and port, such as `SAM1015-UID4353`, or a name such as `DISPLAY1` when Windows doesn't give them. |
 | `name` | string | Display name. |
 | `resolution_horizontal` | number | Horizontal resolution in pixels. |
 | `resolution_vertical` | number | Vertical resolution in pixels. |
