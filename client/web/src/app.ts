@@ -5,9 +5,11 @@ import "@timmo001/groundwork-ui/define/gw-chip.ts";
 import "@timmo001/groundwork-ui/define/gw-command-button.ts";
 import "@timmo001/groundwork-ui/define/gw-command-menu.ts";
 import "@timmo001/groundwork-ui/define/gw-install-banner.ts";
+import "@timmo001/groundwork-ui/define/gw-menu-button.ts";
 import {
   mdiBookOpenVariant,
   mdiDevices,
+  mdiDotsVertical,
   mdiPaletteOutline,
   mdiServerNetwork,
 } from "@mdi/js";
@@ -29,6 +31,7 @@ import {
   registry,
 } from "./lib/atoms";
 import { commandHistoryKey } from "./lib/env";
+import { menuValue } from "./lib/select";
 import { watchInstall } from "./lib/install";
 import { DOCS_URL } from "./lib/links";
 import { type NavItem, navigation } from "./lib/navigation";
@@ -155,6 +158,17 @@ const renderPage = (location: Location) => {
 };
 
 /**
+ * Where the header's end buttons go on a narrow screen. The app bar could fold
+ * them itself, but follows their links without the router seeing, which loads
+ * the page again.
+ */
+const moreItems = [
+  { value: "devices", label: "Devices", icon: mdiDevices },
+  { value: "appearance", label: "Appearance", icon: mdiPaletteOutline },
+  { value: "docs", label: "Documentation", icon: mdiBookOpenVariant },
+];
+
+/**
  * The app: a header, whose searchable select is the navigation, and the page
  * the URL points at.
  */
@@ -182,6 +196,7 @@ export class SbApp extends LitElement {
         display: flex;
         align-items: center;
         gap: var(--gw-space-2);
+        min-height: 2.5rem;
         font-weight: var(--gw-font-weight-strong);
         color: inherit;
         text-decoration: none;
@@ -226,6 +241,8 @@ export class SbApp extends LitElement {
       .busy {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
         text-decoration: none;
         border-radius: var(--gw-radius-pill);
       }
@@ -233,6 +250,10 @@ export class SbApp extends LitElement {
       .busy:focus-visible {
         outline: var(--gw-focus-width) solid var(--gw-color-focus);
         outline-offset: var(--gw-focus-offset);
+      }
+
+      .more {
+        display: none;
       }
 
       main {
@@ -246,9 +267,52 @@ export class SbApp extends LitElement {
         }
       }
 
-      @media (max-width: 40rem) {
+      @media (max-width: 48rem) {
+        gw-app-bar::part(brand) {
+          min-width: 2.75rem;
+        }
+
         .brand span {
           display: none;
+        }
+
+        /* No room for the shortcut or chevron beside the page's name, which
+           is never squeezed short */
+        gw-command-button {
+          --gw-command-button-gap: var(--gw-space-1);
+          min-width: max-content;
+          margin-inline-start: 0;
+        }
+
+        gw-command-button::part(key),
+        gw-command-button::part(chevron) {
+          display: none;
+        }
+      }
+
+      @media (max-width: 30rem) {
+        .wide {
+          display: none;
+        }
+
+        .more {
+          display: inline-block;
+        }
+      }
+
+      /* Too narrow for the page's name, which its heading gives anyway, so
+         leave the icon and count rather than cut it short. Still read out */
+      @media (max-width: 24rem) {
+        gw-command-button {
+          min-width: 5.5rem;
+        }
+
+        gw-command-button::part(label) {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
         }
       }
     `,
@@ -270,6 +334,20 @@ export class SbApp extends LitElement {
 
   /** The last page counted towards the app's shortcuts, so each visit counts once. */
   #visited: string | undefined;
+
+  #onMore = (event: Event) => {
+    switch (menuValue(event)) {
+      case "devices":
+        navigate(href("settingsDevices"));
+        break;
+      case "appearance":
+        navigate(href("settingsAppearance"));
+        break;
+      case "docs":
+        window.open(DOCS_URL, "_blank", "noopener,noreferrer");
+        break;
+    }
+  };
 
   #onPick = (event: CustomEvent<{ readonly value: string }>) => {
     runCommand(event.detail.value);
@@ -448,6 +526,7 @@ export class SbApp extends LitElement {
         ${this.#renderComputers()}
         <gw-button
           slot="actions"
+          class="wide"
           variant="neutral"
           appearance="plain"
           labels="hide"
@@ -457,6 +536,7 @@ export class SbApp extends LitElement {
         >
         <gw-button
           slot="actions"
+          class="wide"
           variant="neutral"
           appearance="plain"
           labels="hide"
@@ -466,6 +546,7 @@ export class SbApp extends LitElement {
         >
         <gw-button
           slot="actions"
+          class="wide"
           variant="neutral"
           appearance="plain"
           labels="hide"
@@ -474,6 +555,16 @@ export class SbApp extends LitElement {
             >Documentation</a
           ></gw-button
         >
+        <gw-menu-button
+          slot="actions"
+          class="more"
+          labels="hide"
+          appearance="plain"
+          label="More"
+          .icon=${mdiDotsVertical}
+          .items=${moreItems}
+          @select=${this.#onMore}
+        ></gw-menu-button>
       </gw-app-bar>
       <main>${renderPage(location)}</main>
       <sb-share-dialog></sb-share-dialog>
