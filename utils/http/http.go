@@ -132,6 +132,14 @@ func (c *Client) Get(url string) ([]byte, error) {
 		}
 	}()
 
+	// A refusal's body isn't an answer, so it's never cached
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		if data := c.getExpiredFromCache(url); data != nil {
+			return data, nil
+		}
+		return nil, fmt.Errorf("failed to fetch URL %s: %s", url, resp.Status)
+	}
+
 	// Read response body
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

@@ -106,6 +106,9 @@ func GetLatestVersion() (string, error) {
 	if err := json.Unmarshal(body, &release); err != nil {
 		return "", fmt.Errorf("failed to parse response: %v", err)
 	}
+	if release.TagName == "" {
+		return "", fmt.Errorf("response has no tag")
+	}
 
 	// Remove 'v' prefix if present
 	version := strings.TrimPrefix(release.TagName, "v")

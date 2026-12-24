@@ -34,9 +34,9 @@ search:
 | `device_info` | object | Hardware and firmware details: `manufacturer`, `model`, `version`, `board_vendor`, `board_name`, `bios_vendor`, `bios_version` and `chassis_type`. |
 | `users` | array | Logged-in users with `name`, `active`, `terminal`, `host`, `started` and `pid`. |
 | `version` | string | Installed System Bridge version. |
-| `version_latest` | string | Latest available version. Development builds track the `dev` branch, so this is the version a build of its latest commit would have, in the same format as `version`, when there are newer commits. For the Arch `system-bridge-git` package, only commits that change the app count, so commits to docs and tooling alone don't. Other development builds count every commit. |
+| `version_latest` | string | Latest available version. Development builds track the `dev` branch, so this is the version a build of its latest commit would have, in the same format as `version`, when there are newer commits. For the Arch `system-bridge-git` package, only commits that change the app count, so commits to docs and tooling alone don't. Other development builds count every commit. `null` when the check failed and there's no earlier answer. |
 | `version_latest_url` | string | URL for the latest release, or the commits since the build for development builds. |
-| `version_newer_available` | boolean | Whether a newer version is available. For the Arch `system-bridge-git` package, only newer commits that change the app count. Other development builds count every newer commit. |
+| `version_newer_available` | boolean | Whether a newer version is available. For the Arch `system-bridge-git` package, only newer commits that change the app count. Other development builds count every newer commit. `null` when the check failed and there's no earlier answer. |
 | `camera_usage` | array | Apps using the camera. Linux only. |
 | `microphone_usage` | array | Apps using the microphone. Linux only. |
 | `pending_reboot` | boolean | Whether a reboot is pending. Linux only. |

@@ -218,34 +218,35 @@ func (sm SystemModule) Update(ctx context.Context) (any, error) {
 	}
 
 	// Get version information. Development builds track the dev branch, and
-	// release builds track releases.
+	// release builds track releases. The latest stay nil when the check fails.
 	currentVersion := version.APIVersion()
-	latestVersion := currentVersion
+	var latestVersion *string
 	latestVersionURL := version.LatestVersionUserURL
-	versionNewerAvailable := false
+	var versionNewerAvailable *bool
 	if buildCommit := version.BuildCommit(); buildCommit != "" {
 		latestVersionURL = version.CompareUserURL(buildCommit)
 		latest, newer, err := version.GetLatestDevVersion(buildCommit)
 		if err != nil {
 			slog.Warn("Failed to get latest development version", "error", err)
 		} else {
-			latestVersion = latest
-			versionNewerAvailable = newer
+			latestVersion = &latest
+			versionNewerAvailable = &newer
 		}
 	} else {
 		latest, err := version.GetLatestVersion()
 		if err != nil {
 			slog.Warn("Failed to get latest version", "error", err)
 		} else {
-			latestVersion = latest
-			versionNewerAvailable = version.IsNewerVersionAvailable(currentVersion, latestVersion)
+			newer := version.IsNewerVersionAvailable(currentVersion, latest)
+			latestVersion = &latest
+			versionNewerAvailable = &newer
 		}
 	}
 
 	systemData.Version = currentVersion
-	systemData.VersionLatest = &latestVersion
+	systemData.VersionLatest = latestVersion
 	systemData.VersionLatestURL = &latestVersionURL
-	systemData.VersionNewerAvailable = &versionNewerAvailable
+	systemData.VersionNewerAvailable = versionNewerAvailable
 
 	return systemData, nil
 }
