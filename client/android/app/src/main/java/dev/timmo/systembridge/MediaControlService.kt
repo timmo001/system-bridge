@@ -163,13 +163,16 @@ class MediaControlService : MediaSessionService() {
 
   private inner class Listener(private val current: Server) : WebSocketListener() {
     override fun onOpen(webSocket: WebSocket, response: Response) {
+      // Signs the connection in first. A wrong key closes it, so it's retried
+      // only as often as an unreachable computer
+      webSocket.send(JSONObject().put("type", "auth").put("key", current.token).toString())
+
       for (event in listOf("REGISTER_DATA_LISTENER", "GET_DATA")) {
         val message =
           JSONObject()
             .put("id", UUID.randomUUID().toString())
             .put("event", event)
             .put("data", JSONObject().put("modules", JSONArray().put("media")))
-            .put("token", current.token)
 
         webSocket.send(message.toString())
       }
