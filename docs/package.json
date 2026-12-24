@@ -4,9 +4,10 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "blume dev",
-    "start": "blume dev",
-    "build": "blume build --strict",
+    "dev": "bun run demo:build && blume dev",
+    "start": "bun run demo:build && blume dev",
+    "build": "bun run demo:build && blume build --strict",
+    "demo:build": "bun run --cwd ../client/web demo:build",
     "validate": "blume validate --strict",
     "deploy": "alchemy deploy --stage prod --yes",
     "deploy:github": "alchemy deploy --config stacks/github.ts --stage prod --yes",

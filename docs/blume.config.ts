@@ -36,6 +36,7 @@ export default defineConfig(
         // controls
         items: [
           "/",
+          "/demo",
           {
             label: "Install",
             root: "/install",
