@@ -1,0 +1,57 @@
+import { seconds, DAY, HOUR } from "./offsets";
+import type { ModuleData } from "./types";
+
+export const system: ModuleData<"system"> = {
+  boot_time: seconds(-3 * DAY),
+  // Seconds since `boot_time`, so the two must agree
+  uptime: (3 * DAY) / 1000,
+  fqdn: "workstation.example.test",
+  hostname: "Workstation",
+  kernel_version: "6.14.0-example",
+  ip_address_4: "192.0.2.10",
+  ip_address_6: "2001:db8::10",
+  mac_address: "00:00:5e:00:53:01",
+  platform_version: "Example Linux",
+  platform: "linux",
+  power_usage: 96,
+  users: [
+    {
+      name: "demo",
+      active: true,
+      terminal: "tty1",
+      host: "",
+      started: seconds(-5 * HOUR),
+      pid: 1042,
+    },
+  ],
+  uuid: "00000000-0000-4000-8000-000000000000",
+  version: "5.0.0",
+  camera_usage: [],
+  microphone_usage: ["Example Player"],
+  pending_reboot: false,
+  package_updates: 1,
+  package_update_list: [
+    { name: "example-package", version: "1.1.0", current_version: "1.0.0" },
+  ],
+  run_mode: "standalone",
+  version_latest_url: "https://github.com/timmo001/system-bridge/releases",
+  version_latest: "5.0.0",
+  version_newer_available: false,
+  device_info: {
+    manufacturer: "Example",
+    model: "Workstation",
+    version: "1",
+    board_vendor: "Example",
+    board_name: "Example Board",
+    bios_vendor: "Example",
+    bios_version: "1.0",
+    chassis_type: "Desktop",
+  },
+  failed_units: [],
+  idle_time: 12,
+  locked: false,
+  power_profile: "balanced",
+  power_profiles: ["power-saver", "balanced", "performance"],
+  keep_awake: false,
+  keep_awake_until: null,
+};
