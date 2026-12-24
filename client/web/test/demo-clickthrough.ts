@@ -57,7 +57,7 @@ const working: readonly (readonly [host: string, name: RegExp])[] = [
   ["gw-theme-picker", /^/],
   ["sb-app", /^/],
   ["sb-history-export", /^/],
-  ["sb-table", /^($|[A-Z][A-Za-z ]*$|Search )/],
+  ["sb-table", /^($|[A-Z][A-Za-z ]*$|Actions: |Search )/],
   ["sb-timeseries", /^Time range/],
   ["page-module", /^(View|Remote)$/],
   ["page-remote", /^(Commands settings|Get from the computer)$/],
@@ -84,13 +84,23 @@ const working: readonly (readonly [host: string, name: RegExp])[] = [
   ["sb-system-power", /^(Keep awake|Power profile)$/],
 ];
 
-/** The pages with menus of actions, which open so people can see them. */
+/** The menus of actions, one from each table, which open so people can see them. */
 const menus = [
-  { page: "bluetooth", host: "sb-bluetooth-actions", on: /^(Dis)?[Cc]onnect$/ },
-  { page: "desktop", host: "sb-omarchy-actions" },
-  { page: "desktop", host: "sb-window-actions" },
-  { page: "desktop", host: "sb-workspace-actions" },
-  { page: "processes", host: "sb-process-actions" },
+  {
+    page: "bluetooth",
+    button: `all("gw-menu-button").find((button) => button.getRootNode().host?.localName === "sb-bluetooth-actions" && shown(button))`,
+    on: /^(Dis)?[Cc]onnect$/,
+  },
+  { page: "desktop", button: `named("button", "Actions: firefox")` },
+  { page: "desktop", button: `named("button", "Actions: 1")` },
+  { page: "desktop", button: `named("button", "Actions: Capture")` },
+  { page: "desktop", button: `named("button", "Actions: Network")` },
+  // Its figures change, which mustn't close the menu
+  {
+    page: "processes",
+    button: `named("button", "Actions: firefox")`,
+    stays: `squash(text(all("tbody")[0]))`,
+  },
 ];
 
 class ClickThroughError extends Data.TaggedError("ClickThroughError")<{
@@ -356,12 +366,9 @@ const clickThrough = (size: (typeof sizes)[number], home: string) =>
 
     for (const menu of menus) {
       yield* go(menu.page);
-      where = `/${menu.page} ${menu.host}`;
+      where = `/${menu.page} ${menu.button}`;
 
-      yield* press(
-        "a menu button",
-        `all("gw-menu-button").find((button) => button.getRootNode().host?.localName === "${menu.host}" && shown(button))`,
-      );
+      yield* press("a menu button", menu.button);
 
       const items = `all("[role^=menuitem]").filter(shown)`;
       yield* until("the menu", `${items}.length`);
@@ -373,6 +380,20 @@ const clickThrough = (size: (typeof sizes)[number], home: string) =>
       )) {
         if (!item.off && !menu.on?.test(item.name)) {
           report(`on and shouldn't be: menu item "${item.name}"`);
+        }
+      }
+
+      if (menu.stays !== undefined) {
+        const before = String(yield* evaluate(menu.stays));
+        yield* until(
+          "the table changing",
+          `${menu.stays} !== ${JSON.stringify(before)}`,
+        );
+        // Long enough for a menu that's closing to have gone
+        yield* Effect.sleep("300 millis");
+
+        if (!(yield* evaluate(`${items}.length`))) {
+          report("a change in the table closed the menu");
         }
       }
 
