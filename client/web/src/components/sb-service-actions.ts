@@ -14,6 +14,7 @@ import "@timmo001/groundwork-ui/define/gw-chip.ts";
 import "@timmo001/groundwork-ui/define/gw-dialog.ts";
 import { shared } from "./shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
+import { readOnly } from "~/lib/env";
 import { off } from "~/lib/off";
 import {
   registry,
@@ -98,7 +99,7 @@ export class SbServiceActions extends LitElement {
         size="small"
         appearance="outlined"
         disabled
-        title=${action.disabled}
+        title=${readOnly ?? action.disabled}
         >${action.label}</gw-button
       >`;
     }
