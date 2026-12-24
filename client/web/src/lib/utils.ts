@@ -1,15 +1,22 @@
 const CLIENT_ID_KEY = "system-bridge-client-id";
 
+/** The id used while storage is blocked, which only lasts as long as the page. */
+let unkeptId: string | undefined;
+
 /** This browser's own id, made once and kept. */
 export function browserClientId(): string {
-  let id = localStorage.getItem(CLIENT_ID_KEY);
+  try {
+    let id = localStorage.getItem(CLIENT_ID_KEY);
 
-  if (id === null) {
-    id = generateUUID();
-    localStorage.setItem(CLIENT_ID_KEY, id);
+    if (id === null) {
+      id = generateUUID();
+      localStorage.setItem(CLIENT_ID_KEY, id);
+    }
+
+    return id;
+  } catch {
+    return (unkeptId ??= generateUUID());
   }
-
-  return id;
 }
 
 /** What the user agent names, first match wins, as [marker, name]. */

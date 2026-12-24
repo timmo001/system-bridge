@@ -21,19 +21,32 @@ const decodeShare = Schema.decodeUnknownOption(
   Schema.fromJsonString(ShellShare),
 );
 
+/** The share kept from before a reload; none when storage is blocked. */
+const keptShare = () => {
+  try {
+    return sessionStorage.getItem(SHARE_KEY);
+  } catch {
+    return null;
+  }
+};
+
 /**
  * A share from another app, waiting for the page to say what to do with it.
  * It's kept for the tab's session too, so a reload while it waits, such as
  * the page updating as the app comes back into view, still asks.
  */
 export const pendingShare = Atom.make<Share | null>(
-  Option.getOrNull(decodeShare(sessionStorage.getItem(SHARE_KEY))),
+  Option.getOrNull(decodeShare(keptShare())),
 ).pipe(Atom.keepAlive);
 
 /** Sets the waiting share, or clears it once it's dealt with. */
 export const setPendingShare = (share: Share | null) => {
-  if (share === null) sessionStorage.removeItem(SHARE_KEY);
-  else sessionStorage.setItem(SHARE_KEY, JSON.stringify(share));
+  try {
+    if (share === null) sessionStorage.removeItem(SHARE_KEY);
+    else sessionStorage.setItem(SHARE_KEY, JSON.stringify(share));
+  } catch {
+    // Storage is blocked or full, so the share only waits while the page is open
+  }
 
   registry.set(pendingShare, share);
 };

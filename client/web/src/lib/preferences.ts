@@ -1,8 +1,19 @@
-import { BrowserKeyValueStore } from "@effect/platform-browser";
-import { Schema } from "effect";
+import { Layer, Schema } from "effect";
+import { KeyValueStore } from "effect/persistence";
 import { Atom } from "effect/reactivity";
 
-const storage = Atom.runtime(BrowserKeyValueStore.layerLocalStorage);
+/** `localStorage`, or memory when it's blocked, where even reading it throws. */
+const localStore = Layer.suspend(() => {
+  try {
+    const backing = globalThis.localStorage;
+
+    return KeyValueStore.layerStorage(() => backing);
+  } catch {
+    return KeyValueStore.layerMemory;
+  }
+});
+
+const storage = Atom.runtime(localStore);
 
 export const HistoryRange = Schema.Literals(["1h", "6h", "24h"]);
 
