@@ -8,6 +8,9 @@ on:
       - dev
     paths:
       - "docs/**"
+      # The docs build includes the web client demo
+      - "client/web/**"
+      - "connector/typescript/**"
       - "package.json"
       - "bun.lock"
       - ".github/workflows/docs.yml"
@@ -17,6 +20,8 @@ on:
       - synchronize
     paths:
       - "docs/**"
+      - "client/web/**"
+      - "connector/typescript/**"
       - "package.json"
       - "bun.lock"
       - ".github/workflows/docs.yml"

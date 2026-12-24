@@ -307,6 +307,12 @@ depends = ["generate:schemas"]
 dir = "client/web"
 run = "bun run demo:build"
 
+[tasks."demo:test"]
+description = "Click through the built demo in headless Chrome"
+depends = ["demo:build"]
+dir = "client/web"
+run = "bun run demo:test"
+
 [tasks."test:client:web"]
 description = "Run the web client tests, which check both builds"
 depends = ["build:client:web", "demo:build"]

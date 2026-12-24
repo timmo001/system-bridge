@@ -12,6 +12,9 @@ on:
     paths:
       - .github/workflows/deploy-docs.yml
       - bun.lock
+      # The docs build includes the web client demo
+      - client/web/**
+      - connector/typescript/**
       - docs/**
       - mise.toml
       - package.json
@@ -32,6 +35,8 @@ jobs:
       task: docs:deploy
       smoke-check: |
         https://system-bridge.timmo.dev/ 200
+        https://system-bridge.timmo.dev/demo 200
+        https://system-bridge.timmo.dev/embeds/demo/ 200
     secrets:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

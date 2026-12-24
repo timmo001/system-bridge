@@ -7,6 +7,7 @@
     "dev": "vite --configLoader runner",
     "build": "vite build --configLoader runner",
     "demo:build": "vite build --configLoader runner --config vite.demo.config.ts",
+    "demo:test": "bun test/demo-clickthrough.ts",
     "deploy": "alchemy deploy --stage prod --yes",
     "plan": "alchemy plan --stage prod",
     "preview": "vite preview --configLoader runner",
