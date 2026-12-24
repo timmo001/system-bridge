@@ -49,17 +49,6 @@ Create the release at the checked commit:
 gh release create <version> --target <dev commit sha> --title <version> --notes-file notes.md
 ```
 
-When the maintainer's `dot git releases` helper is available, use it instead: it compares `dev` with the last stable release, suggests an impact, and tags and publishes from a reviewed snapshot. Pass the same notes file.
-
-```bash
-dot git releases --repo timmo001/system-bridge --refresh
-dot git releases review --repo timmo001/system-bridge --snapshot <id> --finding <id> --impact patch   # override a suggestion
-dot git releases publish --repo timmo001/system-bridge --snapshot <id> --notes-file notes.md --notes-mode replace   # preview the plan
-dot git releases publish --repo timmo001/system-bridge --snapshot <id> --notes-file notes.md --notes-mode replace --confirm <plan>
-```
-
-Its suggestion counts large added source as minor. Review those findings down to patch when the code isn't new behaviour.
-
 To fix notes after publishing, `gh release edit <version> --notes-file notes.md`.
 
 ## What a stable release publishes
@@ -80,7 +69,7 @@ A prerelease only attaches assets. `system-bridge-git` publishes from pushes to 
 These jobs have passed on every recent release, so don't wait for them each time. Check they've started, then look back later or when something seems off:
 
 ```bash
-gh run list -R timmo001/system-bridge --event release --limit 1    # the release run
+gh run list -R timmo001/system-bridge --event release --limit 2    # the release and Android runs
 gh release view <version> -R timmo001/system-bridge --json assets -q '.assets[].name'
 curl -s https://pypi.org/pypi/systembridgeconnector/json | jq -r .info.version
 npm view @timmo001/effect-system-bridge version
@@ -90,7 +79,7 @@ curl -s https://packages.timmo.dev/apt/dists/stable/main/binary-amd64/Packages |
 curl -s https://aur.archlinux.org/rpc/v5/info/system-bridge | jq -r '.results[0].Version'
 ```
 
-A finished release has nine assets: `system-bridge-2.<version>-1-x86_64.pkg.tar.zst`, `system-bridge-<version>-1.x86_64.rpm`, `system-bridge_<version>_amd64.deb`, `system-bridge-<version>.flatpak`, `system-bridge-<version>-linux-x86_64.tar.gz`, `system-bridge-<version>-setup.exe`, `system-bridge-<version>-windows-x86_64.zip`, `system-bridge-<version>.sigstore.json` and `system-bridge-<version>-arch.sigstore.json`. PyPI, npm, JSR and the AUR show the new version once their jobs finish. The Home Assistant dashboard gets a release with the same tag in `timmo001/system-bridge-dashboard`, with `system-bridge-dashboard.js` and `system-bridge-dashboard-<version>.sigstore.json` as its only assets.
+A finished release has ten assets: `system-bridge-2.<version>-1-x86_64.pkg.tar.zst`, `system-bridge-<version>-1.x86_64.rpm`, `system-bridge_<version>_amd64.deb`, `system-bridge-<version>.flatpak`, `system-bridge-<version>-linux-x86_64.tar.gz`, `system-bridge-<version>-setup.exe`, `system-bridge-<version>-windows-x86_64.zip`, `system-bridge-<version>.sigstore.json`, `system-bridge-<version>-arch.sigstore.json` and `system-bridge-<version>.apk`, which the Android run (`android.yml`) attaches. PyPI, npm, JSR and the AUR show the new version once their jobs finish. The Home Assistant dashboard gets a release with the same tag in `timmo001/system-bridge-dashboard`, with `system-bridge-dashboard.js` and `system-bridge-dashboard-<version>.sigstore.json` as its only assets.
 
 ## Setup
 
