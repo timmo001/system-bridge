@@ -1,10 +1,12 @@
 /** The made-up computer while the page is open: what it reads now and before. */
-import type {
-  HistoryRequest,
+import {
   ModuleName,
+  type HistoryRequest,
 } from "@timmo001/effect-system-bridge";
+import { Struct } from "effect";
 
 import { demoData } from "./data";
+import { changes, type Payload } from "./held";
 import {
   emptyHistory,
   modulesAt,
@@ -68,12 +70,20 @@ const filterHistory = (
   };
 };
 
-export const startComputer = (openedAt: number = Date.now()) => {
+export const startComputer = (
+  openedAt: number = Date.now(),
+  now: () => number = Date.now,
+) => {
   const data = demoData(openedAt);
   const { span, every } = data.history;
 
+  // Held changes replace these and never write to what they started as
+  let base = data.modules;
+  let settings = data.settings;
+  const muted = new Map<string, number>();
+
   const at = (time: number) =>
-    modulesAt(data.modules, openedAt, (time - openedAt) / 1000);
+    modulesAt(base, openedAt, (time - openedAt) / 1000);
 
   let history = emptyHistory();
 
@@ -87,8 +97,47 @@ export const startComputer = (openedAt: number = Date.now()) => {
   return {
     data,
 
-    /** The modules as of the latest tick. */
+    /** The modules as of the latest tick or change. */
     modules: () => modules,
+
+    settings: () => settings,
+
+    /**
+     * Makes a held change, naming the modules it changed, or `undefined` when
+     * it's one the demo doesn't make.
+     */
+    change: (event: keyof typeof changes, request: Payload) => {
+      const time = Math.max(now(), newest);
+
+      const change = changes[event](
+        {
+          base,
+          shown: at(time),
+          start: data.modules,
+          settings,
+          time,
+          elapsed: (time - openedAt) / 1000,
+          muted,
+        },
+        request,
+      );
+
+      if (change === undefined) return undefined;
+
+      base = { ...base, ...change.modules };
+      settings = change.settings ?? settings;
+
+      const current = at(time);
+
+      // Only what changed, so the rest still matches the latest reading
+      const names = ModuleName.literals.filter((name) =>
+        Object.hasOwn(change.modules, name),
+      );
+
+      modules = { ...modules, ...Struct.pick(current, names) };
+
+      return { ...change, names };
+    },
 
     /** Moves the figures on to `time`, adding a reading to the history. */
     tick: (time: number) => {

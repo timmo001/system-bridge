@@ -13,6 +13,7 @@ import type * as Socket from "effect/socket/Socket";
 
 import type { Computer } from "./computer";
 import type { DemoData, Modules } from "./data";
+import type { changes } from "./held";
 import type { History } from "./live";
 import { liveModuleNames } from "./live";
 import { readOnly } from "./words";
@@ -37,6 +38,27 @@ export type Read = (typeof reads)[number];
 
 const isRead = (event: string): event is Read =>
   reads.some((read) => read === event);
+
+/**
+ * The changes it makes, held in memory until the page is reloaded. Nothing
+ * else changes anything.
+ */
+export const held = [
+  "AUDIO_CONTROL",
+  "DISPLAY_CONTROL",
+  "SYSTEM_SET_POWER_PROFILE",
+  "SYSTEM_SET_KEEP_AWAKE",
+  "BLUETOOTH_SET_POWER",
+  "BLUETOOTH_CONNECT",
+  "BLUETOOTH_DISCONNECT",
+  "MEDIA_CONTROL",
+  "UPDATE_SETTINGS",
+] as const satisfies readonly (EventType & keyof typeof changes)[];
+
+export type Held = (typeof held)[number];
+
+const isHeld = (event: string): event is Held =>
+  held.some((change) => change === event);
 
 /** Everything a message from the made-up computer can carry. */
 type Payload =
@@ -64,14 +86,14 @@ interface Message {
   readonly data?: Payload;
 }
 
-/** A message from the page; only a read's `data` is looked at. */
+/** A message from the page. */
 const decodeEnvelope = Schema.decodeUnknownSync(
   Schema.fromJsonString(
     Schema.Struct({
       type: Schema.optionalKey(Schema.String),
       id: Schema.optionalKey(Schema.String),
       event: Schema.optionalKey(Schema.String),
-      data: Schema.optionalKey(Schema.Unknown),
+      data: Schema.optionalKey(Schema.Json),
     }),
   ),
 );
@@ -108,7 +130,7 @@ const answers: Record<
   (reply: Reply, request: Request, connection: Connection) => void
 > = {
   GET_SETTINGS: (reply, _, { computer }) =>
-    reply("SETTINGS_RESULT", computer.data.settings),
+    reply("SETTINGS_RESULT", computer.settings()),
   REGISTER_DATA_LISTENER: (reply, { modules = [] }, { listen }) => {
     reply("DATA_LISTENER_REGISTERED");
     listen(modules);
@@ -219,17 +241,34 @@ export const fakeSocket = (
 
     const { id, event: name = "" } = message;
 
-    if (!signedIn || !isRead(name)) {
+    const reply: Reply = (type, data) =>
+      send({ id, type, subtype: "NONE", data });
+
+    if (signedIn && isRead(name)) {
+      answers[name](reply, decodeRequest(message.data ?? {}), connection);
+
+      return;
+    }
+
+    const change =
+      signedIn && isHeld(name)
+        ? computer.change(name, message.data)
+        : undefined;
+
+    if (change === undefined) {
       send({ id, type: "ERROR", subtype: "BAD_REQUEST", message: readOnly });
 
       return;
     }
 
-    answers[name](
-      (type, data) => send({ id, type, subtype: "NONE", data }),
-      decodeRequest(message.data ?? {}),
-      connection,
-    );
+    reply(change.type, change.data);
+
+    for (const module of change.names) {
+      if (listening.has(module)) send(moduleUpdate(computer, module));
+    }
+
+    // A backend tells every page the settings changed, the one saving too
+    if (change.settings) event("SETTINGS_CHANGED", change.settings);
   };
 
   queueMicrotask(() => {

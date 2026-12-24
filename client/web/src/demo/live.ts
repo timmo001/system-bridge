@@ -102,6 +102,10 @@ const diskTotal = (parts: readonly (DiskIO | null)[]): DiskIO => ({
   write_bytes_rate: total(parts, (io) => io.write_bytes_rate),
 });
 
+/** Backends report it in capitals. */
+export const isPlaying = (status: string | null | undefined) =>
+  status === "PLAYING";
+
 /** The modules `elapsed` seconds after `base`, which history runs before. */
 export const modulesAt = (
   base: Modules,
@@ -269,13 +273,28 @@ export const modulesAt = (
     Math.round(clamp(value + 6 * Math.sin(elapsed / 5000), 0, 100)),
   );
 
-  const duration = base.media.duration;
-  const playing = base.media.status === "playing";
-
-  const position = (value: number | null) =>
-    move(value, (from) =>
-      duration ? Math.round((from + elapsed) % duration) : from,
+  // A paused position stands still, and a playing one goes round its track
+  const position = (part: {
+    readonly position: number | null;
+    readonly duration: number | null;
+  }) =>
+    move(part.position, (from) =>
+      part.duration
+        ? Math.round(
+            (((from + elapsed) % part.duration) + part.duration) %
+              part.duration,
+          )
+        : from,
     );
+
+  const playing = isPlaying(base.media.status);
+
+  const anyPlaying =
+    playing || base.media.players.some((player) => isPlaying(player.status));
+
+  const awakeOver =
+    base.system.keep_awake_until !== null &&
+    base.system.keep_awake_until <= openedAt / 1000 + elapsed;
 
   return {
     ...base,
@@ -315,20 +334,21 @@ export const modulesAt = (
         part.scope === "system" ? { ...part, percentage } : part,
       ),
     },
-    media: playing
-      ? {
-          ...base.media,
-          position: position(base.media.position),
-          updated_at: Math.round((openedAt + elapsed * 1000) / 1000),
-          players: base.media.players.map((player) =>
-            player.status === "playing"
-              ? { ...player, position: position(player.position) }
-              : player,
-          ),
-        }
-      : base.media,
+    media: {
+      ...base.media,
+      ...(playing && { position: position(base.media) }),
+      ...(anyPlaying && {
+        updated_at: Math.round((openedAt + elapsed * 1000) / 1000),
+      }),
+      players: base.media.players.map((player) =>
+        isPlaying(player.status)
+          ? { ...player, position: position(player) }
+          : player,
+      ),
+    },
     system: {
       ...base.system,
+      ...(awakeOver && { keep_awake: false, keep_awake_until: null }),
       uptime: Math.round(base.system.uptime + Math.max(0, elapsed)),
       power_usage: move(base.system.power_usage, (value) =>
         round(value + (cpuPower ?? 0) - (base.cpu.power ?? 0) + gpuPowerChange),
