@@ -37,7 +37,7 @@ mise run generate:schemas
 
 `tools/generate-schemas/` reads Go structs and string enums and writes schemas and matching types to `connector/typescript/src/generated/modules.ts`. Never edit that file by hand. The web client build also runs the generator when its inputs change.
 
-Review and stage the generated changes with the Go changes. `mise run generate:schemas:check` runs the generation task and fails if the output differs from the Git index.
+Review and stage the generated changes with the Go changes. `mise run generate:schemas:check` generates a temporary copy each time and fails if it differs from the Git index, without changing `modules.ts`.
 
 After adding or changing an event, reply or model, and before every release, run:
 
@@ -55,7 +55,7 @@ This runs the schema check first. Then `tools/check-connector-drift/` compares t
 | `mise run lint:go` | Checks formatting without rewriting files and runs `go vet` and `golangci-lint`. |
 | `mise run test` | Builds the web client if needed, then runs `go test ./...`. |
 | `mise run lint:all` | Checks Go, the web client, the Home Assistant dashboard, both connectors and the OpenCode plugin. |
-| `mise run check` | Runs `lint:all` alongside the Go, connector and dashboard tests. |
+| `mise run check` | Runs `lint:all` and `generate:schemas:check` alongside the Go, connector and dashboard tests. |
 
 Use `:::` to run independent tasks together, for example `mise run check ::: build:all`. Mise skips schema generation and the web client build when their inputs haven't changed.
 

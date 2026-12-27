@@ -44,7 +44,7 @@ run = "bun install --frozen-lockfile"
 [tasks."generate:schemas"]
 description = "Generate Effect schemas from Go types"
 depends = ["install:js"]
-sources = ["types/**/*.go", "tools/generate-schemas/**/*.go"]
+sources = ["types/**/*.go", "tools/generate-schemas/**/*.go", "bun.lock"]
 outputs = ["connector/typescript/src/generated/modules.ts"]
 run = [
   "go run ./tools/generate-schemas",
@@ -53,10 +53,22 @@ run = [
 
 [tasks."generate:schemas:check"]
 description = "Fail when the generated TypeScript schemas are out of date"
-depends = ["generate:schemas"]
-# The TypeScript module data schemas are generated, so they're in sync once
-# regenerating them changes nothing
-run = "git diff --exit-code --stat -- connector/typescript/src/generated/modules.ts"
+depends = ["install:js"]
+# Always regenerates, into a temporary directory, and compares that with the
+# version in Git's index. generate:schemas can skip or rewrite the working file,
+# either of which could hide an out of date one, and other tasks may be reading it.
+run = '''
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' INT TERM
+go run ./tools/generate-schemas -output "$tmp/generated.ts"
+(cd connector/typescript && bunx prettier --stdin-filepath src/generated/modules.ts) <"$tmp/generated.ts" >"$tmp/expected.ts"
+git show :connector/typescript/src/generated/modules.ts >"$tmp/index.ts"
+if ! diff -u --label "modules.ts in Git's index" --label "modules.ts regenerated" "$tmp/index.ts" "$tmp/expected.ts"; then
+  echo "connector/typescript/src/generated/modules.ts is out of date. Run mise run --force generate:schemas, then stage it."
+  exit 1
+fi
+'''
 
 [tasks."drift:connectors"]
 description = "Compare the Python and TypeScript connectors with the backend before a release"
@@ -322,6 +334,7 @@ run = "bun run test"
 [tasks.check]
 description = "Run all linters and tests"
 depends = [
+  "generate:schemas:check",
   "lint:all",
   "test",
   "test:connector:python",
