@@ -12,8 +12,8 @@ if [ -n "${SYSTEM_BRIDGE_NIX_HASHES:-}" ] ||
   exit 0
 fi
 
-if ! git diff-tree --no-commit-id --name-only -r HEAD |
-  grep -qE '^(go\.(mod|sum)|bun\.lock|(.+/)?package\.json)$'; then
+if ! grep -qE '^(go\.(mod|sum)|bun\.lock|(.+/)?package\.json)$' \
+  < <(git diff-tree --no-commit-id --name-only -r HEAD); then
   exit 0
 fi
 
