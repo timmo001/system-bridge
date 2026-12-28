@@ -24,7 +24,11 @@ if ! git diff --quiet HEAD -- "$package"; then
 fi
 
 echo "Dependencies changed, so refreshing the Nix package's hashes"
-if ! .scripts/linux/update-nix-hashes.sh; then
+# A download can hang, so stop after 10 minutes
+if ! timeout --kill-after=30s 10m .scripts/linux/update-nix-hashes.sh; then
+  # The package had no edits before this, and any left would skip the next
+  # refresh, so put back a hash the stopped run had already replaced
+  git restore -- "$package"
   echo "Couldn't refresh the Nix hashes. Run mise run nix:hashes, and commit $package." >&2
   exit 0
 fi
