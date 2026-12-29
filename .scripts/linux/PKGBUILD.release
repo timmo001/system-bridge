@@ -10,7 +10,8 @@ pkgver=5.0.0
 epoch=2
 pkgrel=1
 pkgdesc="A bridge for your systems"
-makedepends=('git' 'mise')
+# mise's Node.js build links against libatomic
+makedepends=('git' 'libatomic' 'mise')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/timmo001/system-bridge/archive/refs/tags/TAGVER_PLACEHOLDER.tar.gz")
 sha256sums=('SKIP')
 conflicts=('system-bridge-git' 'system-bridge-git-debug')
