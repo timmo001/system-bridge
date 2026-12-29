@@ -34,6 +34,6 @@
     "effect": "4.2.2",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
