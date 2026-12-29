@@ -15,7 +15,7 @@
     "@timmo001/groundwork-pwa": "0.112.2",
     "@timmo001/groundwork-tokens": "0.112.2",
     "@timmo001/groundwork-ui": "0.112.2",
-    "effect": "4.2.1"
+    "effect": "4.2.2"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.98.0",
