@@ -7,7 +7,7 @@ description: Release System Bridge and its Python and TypeScript connectors. Use
 
 One version covers the application, the Python connector (`systembridgeconnector`) and the TypeScript connector (`@timmo001/effect-system-bridge`). Publishing a non-prerelease GitHub release runs `.github/workflows/build-and-package-application.yml`, which builds and publishes everything at once.
 
-Releasing is a public, irreversible publish. Create a tag or release only when the user asks, and use their chosen version.
+Pick the next version from the latest release: a breaking change or a feature raises the minor, a fix the patch. A breaking release, one that makes people change their setup, is agreed with the maintainer first.
 
 ## Versions
 
