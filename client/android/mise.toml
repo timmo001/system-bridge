@@ -8,7 +8,11 @@ java = "temurin-25.0.5+8.0.LTS"
 gradle = "9.9.0"
 kotlin = "2.4.21"
 # Builds and signs the F-Droid repository the release publishes, and syncs it
-# with its R2 bucket, which speaks the S3 API
+# with its R2 bucket, which speaks the S3 API. awscli holds docutils at 0.19 or
+# older, which has security alerts, and mise has no option for an override, so
+# its uv.lock carries one (docutils>=0.23.1, under [manifest]). Locking another
+# awscli version drops it: add it again with uv's override-dependencies, then
+# run `mise lock`, unless that awscli allows docutils 0.23.1 by itself.
 "pipx:fdroidserver" = "2.4.6"
 "pipx:awscli" = "1.46.3"
 

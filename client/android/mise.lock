@@ -169,7 +169,7 @@ url_api = "https://api.github.com/repos/JetBrains/kotlin/releases/assets/6212874
 version = "1.46.3"
 backend = "pipx:awscli"
 specifiers = ["1.46.3"]
-uv = { path = ".mise/locks/pipx-awscli/1.46.3", digest = "sha256:e8149fc0b53c2e8554b16bf3452f4446fd3105bd0201931b8188e2b8d036226e" }
+uv = { path = ".mise/locks/pipx-awscli/1.46.3", digest = "sha256:f4354b0e4105cbb4cb2bbfef86b38c5da4e2364a9cc551d18dc61d507d7e7593" }
 
 [[tools."pipx:fdroidserver"]]
 version = "2.4.5"
