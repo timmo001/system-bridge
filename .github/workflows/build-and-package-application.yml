@@ -452,7 +452,7 @@ jobs:
     needs:
       - build-linux
     container:
-      image: ghcr.io/timmo001/system-bridge/ci-build-arch:latest@sha256:5b7257e16b4fba46d217ca29021574141aee6c8cf230cac19267637ccc937f5e
+      image: ghcr.io/timmo001/system-bridge/ci-build-arch:latest@sha256:6a3d5b904788f98f40f7ff593d737f7a1c3b9612eed4676b5082e4fb7b7eeac2
     runs-on: ubuntu-latest
     permissions:
       contents: read
