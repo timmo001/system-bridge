@@ -28,14 +28,14 @@ concurrency:
 
 jobs:
   validate:
-    uses: timmo001/workflows/.github/workflows/validate-omarchy-plugin.yml@ec83ce0c29daba5e0b7beac14cf27ec2f2b814ec # 20261215.0
+    uses: timmo001/workflows/.github/workflows/validate-omarchy-plugin.yml@637dc264365ccb89a21275deb5c95f12d08e4ccf # 20261223.1
     with:
       plugin-directory: omarchy-plugin
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     needs: validate
-    uses: timmo001/workflows/.github/workflows/publish-omarchy-plugin.yml@ec83ce0c29daba5e0b7beac14cf27ec2f2b814ec # 20261215.0
+    uses: timmo001/workflows/.github/workflows/publish-omarchy-plugin.yml@637dc264365ccb89a21275deb5c95f12d08e4ccf # 20261223.1
     with:
       plugin-directory: omarchy-plugin
       publish-repository: timmo001/omarchy-system-bridge
