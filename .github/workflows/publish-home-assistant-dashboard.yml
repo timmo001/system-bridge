@@ -124,7 +124,7 @@ jobs:
       - name: Attest dashboard
         id: attest
         if: env.RELEASE_TAG != ''
-        uses: timmo001/workflows/.github/actions/attest-release-assets@637dc264365ccb89a21275deb5c95f12d08e4ccf # 20261223.1
+        uses: timmo001/workflows/.github/actions/attest-release-assets@f6523bc2bea9b07400ddc83cf7dbfc278f054c36 # 20261229.0
         with:
           subject-patterns: client/home-assistant/frontend/dist/system-bridge-dashboard.js
           bundle-path: dist/system-bridge-dashboard-${{ env.RELEASE_TAG }}.sigstore.json
