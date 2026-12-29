@@ -8,6 +8,10 @@ export default defineConfig(
       "Monitor and control your system from the web client, Home Assistant, the terminal or your own code.",
     site: "system-bridge.timmo.dev",
     github: { owner: "timmo001", repo: "system-bridge", branch: "dev" },
+    // The changelog is read from GitHub's releases on every build. The
+    // docs:build and docs:validate tasks leave it out, so they don't fail when
+    // GitHub's limit on requests without a token is used up
+    releases: process.env.DOCS_CHANGELOG === "false" ? false : {},
     search: {
       // Event names, commands, module fields and tool names are mostly in code
       indexing: { includeCodeBlocks: true },

@@ -58,6 +58,8 @@ Edit `.resources/system-bridge-logo.svg` in the repository root, then run `mise 
 | `mise run docs:validate` | `bun run validate` | Checks links and heading IDs |
 | `mise run docs:lint` | | Checks Markdown and runs Oxlint on TypeScript |
 
+The changelog comes from GitHub's releases, and GitHub limits requests without a token. `mise run docs:build` and `mise run docs:validate` leave it out so they pass without GitHub. The `docs/` commands include it, as do the **Docs** workflow and deployments. Set `DOCS_CHANGELOG=false` to leave it out there too.
+
 Blume won't build in the same directory as a running dev server. Use `bun run build --isolated` in `docs/` while it's running. To preview a normal production build, run `bun run preview` there. Don't edit `.blume/`, `.blume-verify/` or `dist/` by hand.
 
 ## Publishing

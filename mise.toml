@@ -577,15 +577,18 @@ dir = "docs"
 run = ["rm -rf .blume/.cache/vite", "bun run dev"]
 
 [tasks."docs:build"]
-description = "Build the docs site, failing on content errors"
+description = "Build the docs site without its changelog, failing on content errors"
 depends = ["install:js"]
 dir = "docs"
+# The changelog needs GitHub, see docs/blume.config.ts
+env = { DOCS_CHANGELOG = "false" }
 run = "bun run build"
 
 [tasks."docs:validate"]
-description = "Check every link and anchor in the docs"
+description = "Check every link and anchor in the docs, without the changelog"
 depends = ["install:js"]
 dir = "docs"
+env = { DOCS_CHANGELOG = "false" }
 run = "bun run validate"
 
 [tasks."docs:lint"]
@@ -599,15 +602,17 @@ run = [
 
 [tasks."docs:plan"]
 description = "Build the docs site, then show what deploying its prod stage would change"
-depends = ["docs:build"]
+depends = ["install:js"]
 dir = "docs"
-run = "bun run plan"
+# Not docs:build, which leaves the changelog out
+run = ["bun run build", "bun run plan"]
 
 [tasks."docs:deploy"]
 description = "Build the docs site, then deploy its prod stage with Alchemy"
-depends = ["docs:build"]
+depends = ["install:js"]
 dir = "docs"
-run = "bun run deploy"
+# Not docs:build, which leaves the changelog out
+run = ["bun run build", "bun run deploy"]
 
 [tasks."docs:deploy:github"]
 description = "Mint CI's Cloudflare token into the repository's secrets"
