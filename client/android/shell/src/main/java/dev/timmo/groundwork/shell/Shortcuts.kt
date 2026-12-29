@@ -10,7 +10,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.net.Uri
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.PathParser
@@ -72,9 +71,8 @@ class Shortcuts internal constructor(private val activity: ShellActivity) {
 
   private fun build(json: JSONObject, rank: Int): ShortcutInfoCompat {
     val label = json.getString("label")
-    val intent =
-      Intent(Intent.ACTION_VIEW, Uri.parse(json.getString("url")), activity, activity.javaClass)
-        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    // This activity, which need not be the launcher's
+    val intent = ShellIntents.page(Intent(activity, activity.javaClass), json.getString("url"))
     val builder =
       ShortcutInfoCompat.Builder(activity, json.getString("id"))
         .setShortLabel(label)

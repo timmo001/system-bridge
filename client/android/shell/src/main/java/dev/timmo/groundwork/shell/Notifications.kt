@@ -17,7 +17,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Build
 import android.webkit.CookieManager
 import androidx.core.app.NotificationCompat
@@ -59,6 +58,23 @@ class Notifications(private val context: Context, private val config: ShellConfi
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
           PackageManager.PERMISSION_GRANTED &&
         NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+  /**
+   * Where the phone's permission stands: `granted`, `denied` once the person
+   * refused the shell's prompt, and otherwise `default`, as not yet asked.
+   * Android doesn't keep that apart itself.
+   */
+  val permission: String
+    get() =
+      when {
+        NotificationManagerCompat.from(context).areNotificationsEnabled() -> "granted"
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(REFUSED, false) -> "denied"
+        else -> "default"
+      }
+
+  /** Keeps the person's answer to the permission prompt, for [permission]. */
+  internal fun keepAnswer(granted: Boolean) =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(REFUSED, !granted).apply()
 
   /**
    * Shows a Notice (`heading`, `body`, `tag`, `link`), or returns false when
@@ -319,7 +335,12 @@ class Notifications(private val context: Context, private val config: ShellConfi
         style.setProgress(value)
       }
 
-      builder.setStyle(style).setRequestPromotedOngoing(true).setShortCriticalText(status.take(7))
+      builder.setStyle(style).setShortCriticalText(status.take(7))
+
+      // Android 16.0 has Live Updates but not this request for one
+      if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
+        builder.setRequestPromotedOngoing(true)
+      }
     } else if (!done) {
       builder.setProgress(max, value, progress == null)
     }
@@ -356,8 +377,11 @@ class Notifications(private val context: Context, private val config: ShellConfi
   ): Int? {
     if (!allowed || heading.isEmpty()) return null
 
-    val key = tag ?: heading
-    val number = id ?: if (tag == null) nextId++ else 0
+    val number = id ?: if (tag == null) nextId() else 0
+    // Its own for each notification showing: intents that differ only in their
+    // extras are one to Android, so with a shared key a button would send the
+    // request of a later notification with the same heading
+    val key = tag ?: "$heading#$number"
 
     val notification =
       NotificationCompat.Builder(context, CHANNEL_NOTICES)
@@ -428,24 +452,35 @@ class Notifications(private val context: Context, private val config: ShellConfi
     return number
   }
 
-  /** Opens the app's launcher activity, at `link` when there is one. */
-  private fun tapIntent(link: String?, key: String): PendingIntent {
-    val open =
-      (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent()).apply {
-        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        link?.let {
-          action = Intent.ACTION_VIEW
-          data = Uri.parse(it)
+  /**
+   * The next untagged notification's id, saved so a restarted process doesn't
+   * replace one still in the shade. With nothing saved yet, as after an update,
+   * it starts past those showing.
+   */
+  private fun nextId(): Int =
+    synchronized(idLock) {
+      val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      val last =
+        if (prefs.contains(LAST_ID)) {
+          prefs.getInt(LAST_ID, 0)
+        } else {
+          context
+            .getSystemService(NotificationManager::class.java)
+            .activeNotifications
+            .filter { it.tag == null }
+            .maxOfOrNull { it.id }
+            ?.coerceAtLeast(0) ?: 0
         }
-      }
+      // Back to 1 after the largest, as 0 is the tagged ones'
+      val next = last % Int.MAX_VALUE + 1
 
-    return PendingIntent.getActivity(
-      context,
-      key.hashCode(),
-      open,
-      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
-  }
+      prefs.edit().putInt(LAST_ID, next).apply()
+      next
+    }
+
+  /** Opens the app's launcher activity, at `link` when there is one. */
+  private fun tapIntent(link: String?, key: String): PendingIntent =
+    ShellIntents.openAppPendingIntent(context, link, key.hashCode())
 
   companion object {
     const val CHANNEL_NOTICES = "groundwork.notices"
@@ -453,7 +488,10 @@ class Notifications(private val context: Context, private val config: ShellConfi
 
     private const val ONGOING_TAG = "groundwork.ongoing."
     private const val PICTURE_WIDTH = 1024
-    private var nextId = 1
+    private const val PREFS = "groundwork.notifications"
+    private const val LAST_ID = "lastId"
+    private const val REFUSED = "refused"
+    private val idLock = Any()
     private val pictures = Executors.newSingleThreadExecutor()
   }
 }

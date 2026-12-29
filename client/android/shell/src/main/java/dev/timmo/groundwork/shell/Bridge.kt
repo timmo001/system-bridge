@@ -56,6 +56,10 @@ class Bridge internal constructor(private val allowedOrigins: () -> Set<String>)
     handlers.remove(name)
   }
 
+  /** Whether the page showing has connected, so a message reaches it now. */
+  internal val connected: Boolean
+    get() = proxy != null
+
   /**
    * Sends a message to the view, held until the page has connected. `data`
    * is a JSONObject, JSONArray, string, number, boolean or `null`.

@@ -10,8 +10,6 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.webkit.CookieManager
-import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -40,7 +38,7 @@ object Push {
     io.execute {
       val key =
         runCatching {
-            val (status, body) = request("GET", resolve(service, "push/vapid-key"), headers, null)
+            val (status, body) = request("GET", resolve(service, "push/vapid-key"), asMap(headers), null)
             if (status in 200..299) JSONObject(body).getString("publicKey") else null
           }
           .getOrNull()
@@ -48,11 +46,22 @@ object Push {
       main.post {
         if (key == null) return@post done("default")
 
-        // Subscribing again keeps the endpoint until the new one arrives, so
-        // `state` stays subscribed meanwhile and `unsubscribe` can still reach
-        // the service
-        val endpoint = saved(activity, service)?.optString("endpoint")?.ifEmpty { null }
-        val record = JSONObject(params.toString()).apply { endpoint?.let { put("endpoint", it) } }
+        // Subscribing again with the same key keeps the endpoint until the new
+        // one arrives, so `state` stays subscribed meanwhile and `unsubscribe`
+        // can still reach the service
+        val old = saved(activity, service)
+        var endpoint = old?.optString("endpoint")?.ifEmpty { null }
+        // FCM ties a registration to the server key it was made with, and
+        // registering again keeps it, so another key needs a new registration.
+        // `unregister` has dropped it here when it returns and never calls
+        // `onUnregistered`, so there's nothing to wait for.
+        if (old != null && otherKey(endpoint, old.optString("key").ifEmpty { null }, key)) {
+          UnifiedPush.unregister(activity, service)
+          endpoint?.let { io.execute { forget(service, old, it) } }
+          endpoint = null
+        }
+        val record = JSONObject(params.toString()).put("key", key)
+        endpoint?.let { record.put("endpoint", it) }
 
         prefs(activity).edit().putString(service, record.toString()).apply()
         waiting[service] = done
@@ -83,11 +92,22 @@ object Push {
     }
   }
 
-  /** `subscribed` when any service has the endpoint, as the view's `pushState`. */
-  fun state(context: Context): String =
-    if (prefs(context).all.values.any { (it as? String)?.let(::JSONObject)?.has("endpoint") == true })
-      "subscribed"
-    else "default"
+  /**
+   * The view's `pushState`: `denied` when notifications are refused, or
+   * turned off since subscribing, otherwise `subscribed` when any service has
+   * the endpoint.
+   */
+  fun state(context: Context): String {
+    val subscribed =
+      prefs(context).all.values.any { (it as? String)?.let(::JSONObject)?.has("endpoint") == true }
+    val permission = Notifications(context, ShellConfig.load(context)).permission
+
+    return when {
+      permission == "denied" || (subscribed && permission != "granted") -> "denied"
+      subscribed -> "subscribed"
+      else -> "default"
+    }
+  }
 
   internal fun onEndpoint(context: Context, service: String, endpoint: PushEndpoint) {
     val saved = saved(context, service) ?: return
@@ -104,7 +124,7 @@ object Push {
             request(
               "POST",
               resolve(service, "push/subscriptions"),
-              saved.optJSONObject("headers") ?: JSONObject(),
+              asMap(saved.optJSONObject("headers")),
               subscription.toString(),
             )
           }
@@ -174,29 +194,11 @@ object Push {
           return@runCatching it.send(context, service, verb, path, bodyJson)
         }
 
-        val base = URL(service)
-        val target = URL(base, path)
+        val (base, target) = ShellHttp.resolve(service, path)
 
-        if (!sameOrigin(base, target)) return 0 to "Cross-origin action refused"
+        if (!ShellHttp.sameOrigin(base, target)) return 0 to "Cross-origin action refused"
 
-        val requestHeaders = JSONObject()
-        var hasAuth = false
-
-        headers(context, service)?.let { stored ->
-          stored.keys().forEach { key ->
-            if (key.equals("authorization", ignoreCase = true)) hasAuth = true
-            requestHeaders.put(key, stored.getString(key))
-          }
-        }
-
-        if (!hasAuth) {
-          runCatching { CookieManager.getInstance().getCookie(target.toString()) }
-            .getOrNull()
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { requestHeaders.put("Cookie", it) }
-        }
-
-        request(verb, target, requestHeaders, bodyJson)
+        request(verb, target, ShellHttp.signedHeaders(storedHeaders(context, service)) { ShellHttp.cookie(target) }, bodyJson)
       }
       .getOrDefault(0 to "")
 
@@ -212,17 +214,12 @@ object Push {
     io.execute { done(sendAction(context, service, method, path, bodyJson)) }
   }
 
-  private fun sameOrigin(a: URL, b: URL): Boolean {
-    val protocol = b.protocol.lowercase()
-    if (protocol != "http" && protocol != "https") return false
+  /** [headers] as a map, empty when the service has none. */
+  internal fun storedHeaders(context: Context, service: String): Map<String, String> =
+    asMap(headers(context, service))
 
-    val portA = if (a.port != -1) a.port else a.defaultPort
-    val portB = if (b.port != -1) b.port else b.defaultPort
-
-    return a.protocol.equals(b.protocol, ignoreCase = true) &&
-      a.host.equals(b.host, ignoreCase = true) &&
-      portA == portB
-  }
+  private fun asMap(headers: JSONObject?): Map<String, String> =
+    headers?.keys()?.asSequence()?.associateWith(headers::getString) ?: emptyMap()
 
   internal fun onFailed(service: String) = finish(service, "default")
 
@@ -244,7 +241,7 @@ object Push {
       request(
         "DELETE",
         resolve(service, "push/subscriptions"),
-        saved.optJSONObject("headers") ?: JSONObject(),
+        asMap(saved.optJSONObject("headers")),
         JSONObject().put("endpoint", endpoint).toString(),
       )
     }
@@ -257,36 +254,27 @@ object Push {
 
   private fun resolve(service: String, route: String) = URL(URL(service), route)
 
-  private fun request(method: String, url: URL, headers: JSONObject, body: String?): Pair<Int, String> {
-    val connection = url.openConnection() as HttpURLConnection
-
-    try {
-      connection.requestMethod = method
-      connection.connectTimeout = 15_000
-      connection.readTimeout = 15_000
-      // A redirected write is sent again as a GET, so an expired sign-in's
-      // login page would read as the service taking it
-      connection.instanceFollowRedirects = method == "GET"
-      headers.keys().forEach { connection.setRequestProperty(it, headers.getString(it)) }
-
-      if (body != null) {
-        connection.doOutput = true
-        connection.setRequestProperty("content-type", "application/json")
-        connection.outputStream.use { it.write(body.toByteArray()) }
-      }
-
-      val status = connection.responseCode
-      val text =
-        (if (status < 400) connection.inputStream else connection.errorStream)
-          ?.bufferedReader()
-          ?.use { it.readText() } ?: ""
-
-      return status to text
-    } finally {
-      connection.disconnect()
+  private fun request(method: String, url: URL, headers: Map<String, String>, body: String?): Pair<Int, String> =
+    ShellHttp.exchange(
+      method,
+      url,
+      headers,
+      body,
+      contentType = "application/json",
+      connectTimeoutMs = 15_000,
+      readTimeoutMs = 15_000,
+    ) { connection, status ->
+      status to ShellHttp.text(connection, status)
     }
-  }
 }
+
+/**
+ * Whether a saved registration, with its [endpoint] or the [saved] server key,
+ * was made with a key other than [key]. Older shells saved no key, so theirs
+ * can't be trusted.
+ */
+internal fun otherKey(endpoint: String?, saved: String?, key: String) =
+  (endpoint != null || saved != null) && saved != key
 
 /**
  * Receives UnifiedPush's endpoints and messages. Each message is a

@@ -6,7 +6,8 @@
 <resources>
   <style name="Theme.Groundwork.Shell" parent="android:Theme.Material.Light.NoActionBar">
     <item name="android:isLightTheme">true</item>
-    <item name="android:windowBackground">?android:colorBackground</item>
+    <item name="android:windowBackground">@color/gw_splash_background</item>
+    <item name="android:windowSplashScreenBackground">@color/gw_splash_background</item>
     <item name="android:windowLightStatusBar">true</item>
     <item name="android:windowLightNavigationBar">true</item>
   </style>

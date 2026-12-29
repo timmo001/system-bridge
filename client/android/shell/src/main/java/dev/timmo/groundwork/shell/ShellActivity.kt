@@ -14,13 +14,18 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -37,12 +42,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.webkit.WebResourceErrorCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 import java.io.File
+import java.net.URL
 
 /**
  * Hands the camera a file to write a capture to. A subclass, so it can't
@@ -70,6 +77,13 @@ open class ShellActivity : ComponentActivity() {
   val downloads by lazy { Downloads(this) }
 
   private lateinit var assetLoader: WebViewAssetLoader
+  private lateinit var fullScreen: FullScreen
+  private val sharedFiles by lazy { SharedFiles(this) }
+  private val shareQueue by lazy {
+    val main = Handler(Looper.getMainLooper())
+
+    ShareQueue({ delay, run -> main.postDelayed(run, delay) })
+  }
   private var lastTheme: String? = null
   private var pendingFiles: ValueCallback<Array<Uri>>? = null
   private var pendingCapture: Uri? = null
@@ -127,6 +141,8 @@ open class ShellActivity : ComponentActivity() {
 
   private val askMedia =
     registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+      keepAnswers(granted)
+
       val request = pendingPermission ?: return@registerForActivityResult
       pendingPermission = null
       val allowed = request.resources.filter { granted[permissionFor(it)] == true }.toTypedArray()
@@ -147,7 +163,9 @@ open class ShellActivity : ComponentActivity() {
           // Any page in the app falls back to index.html, as a static host
           // set up for a single-page app would
           WebViewAssetLoader.PathHandler { path ->
-            assets.handle("web/${path.ifEmpty { "index.html" }}") ?: assets.handle("web/index.html")
+            // A missing asset answers with a response that holds nothing
+            assets.handle("web/${path.ifEmpty { "index.html" }}")?.takeIf { it.data != null }
+              ?: assets.handle("web/index.html")
           }
         })
         .build()
@@ -174,16 +192,27 @@ open class ShellActivity : ComponentActivity() {
 
     if (config.back) onBackPressedDispatcher.addCallback(this, backCallback)
 
+    // Added last, so it's asked first while something is full screen, and it
+    // leaves full screen with `config.back` off too
+    fullScreen =
+      FullScreen(window, frame, webView, onBackPressedDispatcher) { leave ->
+        if (config.back) unlessOverlayCloses(leave) else leave()
+      }
+    onBackPressedDispatcher.addCallback(this, fullScreen)
+
     if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
       webView.loadUrl(deepLinkUrl(intent) ?: startUrl)
-      shareOf(intent)?.let { bridge.send("share", it) }
+      shareOf(intent)?.let { sendShare(intent, it) }
     }
   }
 
   /** Reads `mobile.config`; override to build one in code. */
   protected open fun loadConfig(): ShellConfig = ShellConfig.load(this)
 
-  /** Every origin the bridge answers: the app's own and `config.origins`. */
+  /**
+   * Every origin the bridge answers: the app's own and `config.origins`. Also
+   * asked off the main thread, for a shared file's address.
+   */
   protected open fun allowedOrigins(): Set<String> = setOf(appOrigin) + config.origins
 
   /** Registers the app's own handlers, or replaces the shell's, by name. */
@@ -194,6 +223,8 @@ open class ShellActivity : ComponentActivity() {
   protected open fun createWebView(): WebView =
     WebView(this).apply {
       layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+      // The window's own color until the page paints, so starting doesn't flash
+      setBackgroundColor(getColor(R.color.gw_splash_background))
       settings.javaScriptEnabled = true
       settings.domStorageEnabled = true
       settings.mediaPlaybackRequiresUserGesture = false
@@ -216,16 +247,30 @@ open class ShellActivity : ComponentActivity() {
     bridge.handle("info") { _, reply ->
       reply.ok(JSONObject().put("dev", dev).put("version", VERSION))
     }
+    bridge.handle("releaseShare") { request, reply ->
+      request.paramsObject.optJSONArray("ids")?.let { ids ->
+        sharedFiles.release((0 until ids.length()).map(ids::getString))
+      }
+      reply.ok(true)
+    }
     bridge.handle("openExternal") { request, reply ->
       reply.ok(openExternal(Uri.parse(request.paramsObject.getString("url"))))
     }
     bridge.handle("notify") { request, reply ->
       reply.ok(notifications.show(request.paramsObject))
     }
+    bridge.handle("requestNotifications") { _, reply ->
+      if (!config.notifications) reply.ok("denied")
+      else withNotificationPermission { reply.ok(if (notifications.allowed) "granted" else "denied") }
+    }
     bridge.handle("androidTheme") { _, reply -> reply.ok(currentTheme()) }
     bridge.handle("systemBars") { request, reply ->
       if (config.systemBars) setSystemBars(request.paramsObject.getString("scheme") == "light")
       reply.ok(config.systemBars)
+    }
+    bridge.handle("widgetTheme") { request, reply ->
+      ShellTheme.keep(this, request.paramsObject)
+      reply.ok(true)
     }
     bridge.handle("localNetwork") { _, reply -> withLocalNetwork { reply.ok(it) } }
     bridge.handle("discoverServices") { request, reply ->
@@ -241,7 +286,14 @@ open class ShellActivity : ComponentActivity() {
       // The picker unless asked not to, or the app may browse already
       when {
         params.optString("mode") == "picker" -> run(true)
-        params.optString("mode") == "browse" -> withLocalNetwork { run(false) }
+        params.optString("mode") == "browse" ->
+          withLocalNetwork {
+            when (it) {
+              "granted" -> run(false)
+              "denied" -> reply.error("Local network access was refused")
+              else -> reply.error("The app's manifest doesn't declare the ACCESS_LOCAL_NETWORK permission")
+            }
+          }
         !discovery.localNetworkGated ||
           checkSelfPermission(ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED -> run(false)
         else -> run(true)
@@ -299,11 +351,41 @@ open class ShellActivity : ComponentActivity() {
   }
 
   private var pendingPermissionResult: ((Boolean) -> Unit)? = null
+  private var askedPermission: String? = null
 
+  // The multiple permissions contract, as an interrupted prompt answers it
+  // with nothing, which mustn't count as the person refusing
   private val askPermission =
-    registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-      pendingPermissionResult?.invoke(granted)
+    registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
+      keepAnswers(answers)
+      pendingPermissionResult?.invoke(answers[askedPermission] == true)
       pendingPermissionResult = null
+    }
+
+  private val refusals
+    get() = getSharedPreferences(PERMISSION_PREFS, MODE_PRIVATE)
+
+  private fun keepAnswers(answers: Map<String, Boolean>) =
+    answers.forEach { (permission, granted) ->
+      if (permission == Manifest.permission.POST_NOTIFICATIONS) {
+        notifications.keepAnswer(granted)
+      } else {
+        refusals.edit().putBoolean(permission, !granted).apply()
+      }
+    }
+
+  /**
+   * Where `permission` stands: `granted`, `denied` once the person refused it,
+   * and otherwise `default`, as not yet asked. Notifications answer as
+   * [Notifications.permission].
+   */
+  fun permissionState(permission: String): String =
+    when {
+      permission == Manifest.permission.POST_NOTIFICATIONS -> notifications.permission
+      checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED -> "granted"
+      // Android stops suggesting a rationale after the second refusal
+      refusals.getBoolean(permission, false) || shouldShowRequestPermissionRationale(permission) -> "denied"
+      else -> "default"
     }
 
   private var pendingScan: ((String?) -> Unit)? = null
@@ -340,7 +422,8 @@ open class ShellActivity : ComponentActivity() {
 
     pendingPermissionResult?.invoke(false)
     pendingPermissionResult = then
-    askPermission.launch(permission)
+    askedPermission = permission
+    askPermission.launch(arrayOf(permission))
   }
 
   /** Asks for notifications when they aren't allowed yet, then calls `then`. */
@@ -414,23 +497,53 @@ open class ShellActivity : ComponentActivity() {
   }
 
   /**
-   * A share from another app (`ACTION_SEND` with text or a link), as the
-   * view's `ShellShare`, with the id of the sharing shortcut it was sent to.
-   * Null when the intent isn't one or `shares` is off.
+   * A share from another app (text, a link or files), as the view's
+   * `ShellShare` less its `files`, with the id of the sharing shortcut it was
+   * sent to. Null when the intent isn't one, holds nothing to take, is an old
+   * one Android hands back from Recents or `shares` is off.
+   *
+   * It runs on the main thread, so ask no other app anything here. The shell
+   * adds the intent's files to what this returns and sends it, so an override
+   * that sends the share itself and returns null gets no `files`.
    */
   protected open fun shareOf(intent: Intent?): JSONObject? {
-    if (!config.shares || intent?.action != Intent.ACTION_SEND) return null
+    val multiple = intent?.action == Intent.ACTION_SEND_MULTIPLE
 
-    val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
+    if (!config.shares || intent == null || (!multiple && intent.action != Intent.ACTION_SEND)) return null
+    if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+
+    // Several files at once come with a list of texts, not one
+    val text =
+      intent.getStringExtra(Intent.EXTRA_TEXT)
+        ?: intent.getCharSequenceArrayListExtra(Intent.EXTRA_TEXT)
+          ?.takeIf { multiple }
+          ?.joinToString("\n")
+          ?.ifBlank { null }
+
+    if (text == null && sharedFiles.urisOf(intent).isEmpty()) return null
+
     val title = intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: intent.getStringExtra(Intent.EXTRA_TITLE)
     val share = JSONObject()
 
     title?.let { share.put("title", it) }
     intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID)?.let { share.put("shortcutId", it) }
 
-    if (URLUtil.isNetworkUrl(text.trim())) share.put("url", text.trim()) else share.put("text", text)
+    if (text != null) {
+      if (URLUtil.isNetworkUrl(text.trim())) share.put("url", text.trim()) else share.put("text", text)
+    }
 
     return share
+  }
+
+  /** Adds the intent's files to the share and sends it after those that came before. */
+  private fun sendShare(intent: Intent, share: JSONObject) {
+    val pending = sharedFiles.pending(sharedFiles.urisOf(intent), intent.type)
+    val hasFiles = pending.files.isNotEmpty()
+
+    shareQueue.add(if (hasFiles) pending::ask else null) {
+      if (hasFiles) share.put("files", sharedFiles.register(pending))
+      bridge.send("share", share)
+    }
   }
 
   private fun currentTheme(): JSONObject =
@@ -475,13 +588,15 @@ open class ShellActivity : ComponentActivity() {
     setIntent(intent)
 
     shareOf(intent)?.let {
-      bridge.send("share", it)
+      sendShare(intent, it)
       return
     }
 
     val url = deepLinkUrl(intent) ?: return
 
-    bridge.send("deepLink", JSONObject().put("url", url))
+    // A page that can't be told, such as one that failed to load or a sign-in
+    // page, makes way for the link's
+    if (bridge.connected) bridge.send("deepLink", JSONObject().put("url", url)) else webView.loadUrl(url)
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
@@ -490,6 +605,9 @@ open class ShellActivity : ComponentActivity() {
   }
 
   override fun onDestroy() {
+    fullScreen.leave()
+    shareQueue.close()
+    sharedFiles.clear()
     webView.destroy()
     super.onDestroy()
   }
@@ -505,6 +623,12 @@ open class ShellActivity : ComponentActivity() {
     val data = intent.data ?: return null
 
     if (isAllowed(data)) return data.toString()
+
+    // A relative link, such as a push's `./#page`, is relative to where the
+    // app starts, as it is to a PWA's scope
+    if (data.isRelative && data.authority == null) {
+      return URL(URL(URL(startUrl), "."), data.toString()).toString()
+    }
 
     // `my-app://#page` has an empty host and path, which mustn't leave a `//`
     val path = listOfNotNull(data.host, data.path?.trimStart('/')).filter { part -> part.isNotEmpty() }.joinToString("/")
@@ -545,19 +669,11 @@ open class ShellActivity : ComponentActivity() {
    * a browser, since the gesture never reaches the page's close watchers:
    * the page takes `gw-close-request` by canceling it. Only when nothing
    * took it does Back step through the page's history, then leave the app.
+   * [FullScreen] comes before the history too.
    */
   private val backCallback =
     object : OnBackPressedCallback(true) {
-      override fun handleOnBackPressed() {
-        val page = webView.url?.let(Uri::parse)
-
-        if (page == null || !isAllowed(page)) return goBack()
-
-        webView.evaluateJavascript(closeRequest) { closed -> if (closed != "true") goBack() }
-      }
-
-      // True when an overlay canceled it
-      private val closeRequest = "!dispatchEvent(new Event('gw-close-request', { cancelable: true }))"
+      override fun handleOnBackPressed() = unlessOverlayCloses(::goBack)
 
       private fun goBack() {
         if (webView.canGoBack()) {
@@ -571,10 +687,22 @@ open class ShellActivity : ComponentActivity() {
       }
     }
 
+  /** Runs [otherwise] unless an overlay open on an allowed page takes Back. */
+  private fun unlessOverlayCloses(otherwise: () -> Unit) {
+    val page = webView.url?.let(Uri::parse)
+
+    if (page == null || !isAllowed(page)) return otherwise()
+
+    // True when an overlay canceled it
+    webView.evaluateJavascript("!dispatchEvent(new Event('gw-close-request', { cancelable: true }))") { closed ->
+      if (closed != "true") otherwise()
+    }
+  }
+
   /** Serves the bundled build, keeps allowed pages in the app and opens the rest outside. */
   protected open inner class ShellWebViewClient : WebViewClientCompat() {
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-      assetLoader.shouldInterceptRequest(request.url)
+      sharedFiles.intercept(request, allowedOrigins()) ?: assetLoader.shouldInterceptRequest(request.url)
 
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
       val uri = request.url
@@ -592,13 +720,38 @@ open class ShellActivity : ComponentActivity() {
     }
 
     override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+      fullScreen.leave()
       bridge.detach()
       captures.clear()
     }
+
+    // A load that fails shows an error page without starting one
+    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceErrorCompat) {
+      if (request.isForMainFrame) bridge.detach()
+    }
+
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+      fullScreen.leave()
+
+      return super.onRenderProcessGone(view, detail)
+    }
   }
 
-  /** The camera and microphone, and the file chooser or a capture, when the config allows them. */
+  /**
+   * Full screen, such as a video's, and, when the config allows them, the
+   * camera and microphone and the file chooser or a capture.
+   */
   protected open inner class ShellChromeClient : WebChromeClient() {
+    override fun onShowCustomView(view: View, callback: CustomViewCallback) = fullScreen.show(view, callback)
+
+    override fun onHideCustomView() = fullScreen.hide()
+
+    private val noPoster by lazy { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
+
+    // The WebView's own is a gray play picture, stretched over a video with no
+    // poster or no frame to show
+    override fun getDefaultVideoPoster(): Bitmap? = noPoster
+
     override fun onPermissionRequest(request: PermissionRequest) {
       val wanted = request.resources.mapNotNull(::permissionFor)
 
@@ -745,10 +898,12 @@ open class ShellActivity : ComponentActivity() {
     const val APP_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
 
     /** The shell's version, reported to the view by `info`. */
-    const val VERSION = "0.10.0"
+    const val VERSION = "0.14.0"
 
     /** Android 17's local network permission, by name so older SDKs compile. */
     const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+
+    private const val PERMISSION_PREFS = "groundwork.permissions"
 
     private fun originOf(url: String): String =
       Uri.parse(url).let { uri ->

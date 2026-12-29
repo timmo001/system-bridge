@@ -60,7 +60,8 @@ class ServiceDiscovery(private val context: Context) {
         override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) =
           finish(if (errorCode == NsdManager.FAILURE_PERMISSION_DENIED) Result.success(JSONArray()) else failure(errorCode))
 
-        override fun onServiceInfoCallbackUnregistered() = Unit
+        // Dismissing the picker ends the callback without a service
+        override fun onServiceInfoCallbackUnregistered() = finish(Result.success(JSONArray()))
       }
 
     nsd.registerServiceInfoCallback(request, main, callback)

@@ -6,11 +6,8 @@
  */
 package dev.timmo.groundwork.shell
 
-import android.app.PendingIntent
 import android.content.ComponentName
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
@@ -32,17 +29,6 @@ open class ShellTileService : TileService() {
 
   /** Opens the app at `link`; override to act without opening it. */
   override fun onClick() {
-    val open =
-      (packageManager.getLaunchIntentForPackage(packageName) ?: return).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        link?.let {
-          action = Intent.ACTION_VIEW
-          data = Uri.parse(it)
-        }
-      }
-
-    startActivityAndCollapse(
-      PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    )
+    startActivityAndCollapse(ShellIntents.openAppPendingIntent(this, link))
   }
 }
