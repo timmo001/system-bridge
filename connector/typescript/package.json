@@ -57,11 +57,11 @@
   "devDependencies": {
     "@anomaly/tear": "0.4.0",
     "@effect/tsgo": "0.78.3",
-    "@oxlint/plugins": "1.98.0",
+    "@oxlint/plugins": "1.100.0",
     "@timmo001/oxlint-rules": "0.7.1",
     "@types/bun": "1.4.5",
     "effect": "4.2.2",
-    "oxlint": "1.98.0",
+    "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",
     "typescript": "7.1.2"
