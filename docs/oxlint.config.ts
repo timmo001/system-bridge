@@ -10,10 +10,9 @@ export default defineConfig({
     "node_modules/**",
     "oxlint.config.ts",
   ],
-  // No typeCheck: the .astro module types only exist once Blume has generated
-  // .blume/, so it would fail on a fresh checkout
   options: {
     typeAware: true,
+    typeCheck: true,
     maxWarnings: 0,
   },
 });

@@ -4,6 +4,7 @@ export default {
   extends: [recommendedEffect],
   options: {
     typeAware: true,
+    typeCheck: true,
     maxWarnings: 0,
   },
 };
