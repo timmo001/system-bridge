@@ -97,7 +97,7 @@ buildGoModule {
   # Vendoring drops robotgo's C headers, which sit in directories without Go
   # files, so build from the module cache instead
   proxyVendor = true;
-  vendorHash = "sha256-gtN0ycFrFKo8AN1+8yPmUoquX4OX/8EilqlUBSFLWnk=";
+  vendorHash = "sha256-W7Ff/pt2Y9A/TrXkv90FBNBYWhbb4EHA6oq4bkLpEVQ=";
   # As with the web client's modules, keep the commit out of the name
   overrideModAttrs = _: _: { name = "system-bridge-go-modules"; };
 
