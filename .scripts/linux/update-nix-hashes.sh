@@ -6,7 +6,9 @@
 # committed. Without
 # Nix installed, mise fetches nix-portable, which runs Nix rootless in a user
 # namespace with its store in ~/.nix-portable, so it needs neither root nor
-# Docker, and later runs only fetch what changed.
+# Docker. The builds are removed from that store again, while the tools that
+# make them stay for later runs.
+# shellcheck disable=SC2329 # some functions only run from a trap or run_job
 set -euo pipefail
 
 package="nix/package.nix"
@@ -14,8 +16,12 @@ nix_portable="github:DavHau/nix-portable@v012"
 
 targets=(.#default.goModules .#default.webClientModules)
 
+system_nix() {
+  command -v nix >/dev/null
+}
+
 nix_cmd() {
-  if command -v nix >/dev/null; then
+  if system_nix; then
     nix "$@"
     return
   fi
@@ -23,35 +29,98 @@ nix_cmd() {
     --extra-experimental-features "nix-command flakes" "$@"
 }
 
-# Each dependency change leaves a full copy of the modules in the store, over
-# a gigabyte for the web client. nix-portable's store is only used for this
-# script and never collected, so remove the copies the current hashes replaced.
-# A system Nix store is left to its own garbage collection.
-prune_superseded() {
-  if command -v nix >/dev/null; then
+# Remove every build of the two dependency derivations, over a gigabyte each
+# for the web client, from nix-portable's store. They're listed from the disk,
+# as Nix doesn't register a build whose hash didn't match. Nix still deletes
+# those, and keeps its database right for the registered ones.
+clear_builds() {
+  local entry error builds=()
+  for entry in "$portable_dir"/nix/store/*; do
+    entry=${entry##*/}
+    if [[ $entry =~ ^[0-9a-z]{32}-system-bridge-(web-client|go)-modules(\.lock|\.check)?$ ]]; then
+      builds+=("/nix/store/$entry")
+    fi
+  done
+
+  if [ "${#builds[@]}" -eq 0 ]; then
     return
   fi
-
-  local current stale
-  current=$(nix_cmd eval --raw .#default.goModules.outPath)$'\n'$(nix_cmd eval --raw .#default.webClientModules.outPath)
-  stale=$(nix_cmd path-info --all |
-    grep -E -- '-system-bridge-(.+-)?(web-client-modules|go-modules)(-[^/.]*)?$' |
-    grep -vxF -- "$current" || true)
-
-  if [ -z "$stale" ]; then
-    return
+  if ! error=$(nix_cmd store delete "${builds[@]}" 2>&1 >/dev/null); then
+    echo "Couldn't remove the dependency builds from the nix-portable store:" >&2
+    echo "$error" >&2
   fi
-
-  echo "Removing $(wc -l <<<"$stale") superseded dependency builds from the nix-portable store"
-  # shellcheck disable=SC2086 # one store path per word
-  nix_cmd store delete $stale >/dev/null 2>&1 ||
-    echo "Couldn't remove every superseded dependency build" >&2
 }
+
+# Bash only handles a signal once the command in front ends, so run a long one
+# in the background, in its own process group for stop_job to stop all of it
+job=""
+run_job() {
+  local status=0
+  set -m
+  "$@" </dev/null &
+  job=$!
+  set +m
+  wait "$job" || status=$?
+  job=""
+  return "$status"
+}
+
+stop_job() {
+  if [ -z "$job" ]; then
+    return
+  fi
+  kill -TERM -- "-$job" 2>/dev/null || true
+  for _ in {1..50}; do
+    if ! kill -0 -- "-$job" 2>/dev/null; then
+      return
+    fi
+    sleep 0.1
+  done
+  kill -KILL -- "-$job" 2>/dev/null || true
+}
+
+# Nix builds in TMPDIR, and leaves its build folder there when interrupted
+tmp=$(mktemp -d)
+log="$tmp/build.log"
+export TMPDIR="$tmp"
+locked=""
+
+on_exit() {
+  local status=$?
+  trap '' HUP INT TERM
+  stop_job
+  if [ -n "$locked" ]; then
+    clear_builds
+  fi
+  # The Go module cache is read-only
+  chmod -R u+w "$tmp" || true
+  rm -rf "$tmp" || true
+  exit "$status"
+}
+trap on_exit EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# A system Nix store is left to its own garbage collection. nix-portable's is
+# shared by every worktree, so a lock keeps one run from removing another's
+# builds. The first clean-up is for a run that was killed before its own.
+if ! system_nix; then
+  portable_dir="$(readlink -f "${NP_LOCATION:-$HOME}")/.nix-portable"
+  mkdir -p "$portable_dir"
+  exec {lock}>"$portable_dir/system-bridge-nix-hashes.lock"
+  if ! flock --nonblock "$lock"; then
+    echo "Waiting for another run to finish with the nix-portable store"
+    run_job flock "$lock"
+  fi
+  locked=1
+  clear_builds
+fi
 
 # The dependency builds' names stay the same across commits, so their store
 # path only changes with their hash. Nix takes one already in the store as
 # built even when the lock files now fetch something else, so rebuild those to
-# check their hash.
+# check their hash. A system Nix keeps them, and a clean-up can fail.
 build_targets() {
   local target
   for target in "${targets[@]}"; do
@@ -64,11 +133,11 @@ build_targets() {
 }
 
 for _ in 1 2 3; do
-  if output=$(build_targets 2>&1); then
+  if run_job build_targets >"$log" 2>&1; then
     echo "The Nix dependency hashes are current"
-    prune_superseded
     exit 0
   fi
+  output=$(<"$log")
 
   specified=$(grep -oP 'specified: +\Ksha256-\S+' <<<"$output" | head -n 1 || true)
   got=$(grep -oP 'got: +\Ksha256-\S+' <<<"$output" | head -n 1 || true)
