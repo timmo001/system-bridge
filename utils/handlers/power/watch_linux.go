@@ -76,8 +76,10 @@ func followSleep(ctx context.Context, changed func(types.PowerState)) error {
 					lock = nil
 					continue
 				}
+				// Clients hear first, as logind can be slow to give the lock
+				// and one that reconnects meanwhile would see the wake twice
+				notifyBefore(changed, types.PowerStateResumed)
 				lock = takeDelayLock(ctx, conn)
-				changed(types.PowerStateResumed)
 			case login1Manager + ".PrepareForShutdown":
 				if starting {
 					notifyBefore(changed, types.PowerStateShuttingDown)
