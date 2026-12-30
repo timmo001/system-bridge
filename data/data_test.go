@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shirou/gopsutil/v4/host"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/timmo001/system-bridge/types"
@@ -491,6 +492,30 @@ func TestDataStore_ModuleDiagnostics(t *testing.T) {
 	assert.Zero(t, failing.Failures)
 	require.NotNil(t, failing.LastError)
 	assert.Equal(t, "still no devices", *failing.LastError)
+}
+
+// Clients ask for the system data before its first update, when only the file
+// from the last run is there. A boot time from before a restart would tell
+// them the computer had only slept.
+func TestDataStore_SavedSystemDataHasThisBootTime(t *testing.T) {
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", t.TempDir())
+
+	file, err := moduleDataFile(types.ModuleSystem)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(file, []byte(`{"module":"system","data":{"boot_time":1700000000,"hostname":"saved"},"updated":"2023-11-14T22:13:20Z"}`), 0o600))
+	bootTime, err := host.BootTime()
+	require.NoError(t, err)
+
+	ds, err := NewDataStore()
+	require.NoError(t, err)
+	module, err := ds.GetModule(types.ModuleSystem)
+	require.NoError(t, err)
+
+	data, ok := module.Data.(map[string]any)
+	require.True(t, ok)
+	assert.Equal(t, "saved", data["hostname"])
+	// The clock being set can move it by a second between the two readings
+	assert.InDelta(t, bootTime, data["boot_time"], 2)
 }
 
 func TestDataStore_SaveModuleDataSkipsUnchangedData(t *testing.T) {

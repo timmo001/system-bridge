@@ -15,6 +15,7 @@ import (
 
 	"log/slog"
 
+	"github.com/shirou/gopsutil/v4/host"
 	"github.com/timmo001/system-bridge/bus"
 	data_module "github.com/timmo001/system-bridge/data/module"
 	"github.com/timmo001/system-bridge/types"
@@ -281,8 +282,30 @@ func (d *DataStore) loadModuleData(m *types.Module) error {
 			return fmt.Errorf("unable to decode data file: %w", err)
 		}
 	}
+	if m.Name == types.ModuleSystem && m.Data != nil {
+		if err := setBootTime(m.Data); err != nil {
+			m.Data = nil
+			return fmt.Errorf("saved system data not used: %w", err)
+		}
+	}
 	m.Updated = stored.Updated
 
+	return nil
+}
+
+// setBootTime replaces the boot time in saved system data with this boot's.
+// The computer may have restarted since it was saved, and clients use the boot
+// time to tell a restart from a sleep.
+func setBootTime(saved any) error {
+	data, ok := saved.(map[string]any)
+	if !ok {
+		return fmt.Errorf("unexpected type %T", saved)
+	}
+	bootTime, err := host.BootTime()
+	if err != nil {
+		return fmt.Errorf("could not get the boot time: %w", err)
+	}
+	data["boot_time"] = bootTime
 	return nil
 }
 
