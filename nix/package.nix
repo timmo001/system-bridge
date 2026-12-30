@@ -53,7 +53,7 @@ let
 
     dontFixup = true;
 
-    outputHash = "sha256-mlhLizdwF3R+FqZRsZdppL+tOnWWmzPbdh+Tqz44hEM=";
+    outputHash = "sha256-9YXzU2Tt8RF/cEYrCfS/0RlZbZRkXi0hiPxgBF5F/tY=";
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
   };
