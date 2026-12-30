@@ -18,6 +18,8 @@ import (
 type Reader struct {
 	mu   sync.Mutex
 	last map[string]lastReading
+	// providers are the ones in the last report
+	providers []settings.SettingsServiceProvider
 	// list runs a provider's list command; tests replace it
 	list func(context.Context, []string) ([]byte, error)
 	now  func() time.Time
@@ -26,6 +28,12 @@ type Reader struct {
 type lastReading struct {
 	reading
 	updated int64
+}
+
+// outcome is what came of reading a provider
+type outcome struct {
+	reading reading
+	err     error
 }
 
 // Default is the reader the services module and actions share
@@ -38,10 +46,6 @@ func NewReader() *Reader {
 // Read runs every provider's list command at once and merges what they
 // report, in the order the providers are set
 func (r *Reader) Read(ctx context.Context, providers []settings.SettingsServiceProvider) types.ServicesData {
-	type outcome struct {
-		reading reading
-		err     error
-	}
 	outcomes := make([]outcome, len(providers))
 	var wg sync.WaitGroup
 	for i, provider := range providers {
@@ -60,7 +64,29 @@ func (r *Reader) Read(ctx context.Context, providers []settings.SettingsServiceP
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	return r.report(providers, outcomes)
+}
 
+// Fail is the last report with every provider failed for the same reason,
+// for when the providers themselves can't be known. It's false when there
+// are none to mark as failed: a report without providers would look like
+// nothing is configured.
+func (r *Reader) Fail(err error) (types.ServicesData, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if len(r.providers) == 0 {
+		return types.ServicesData{}, false
+	}
+	outcomes := make([]outcome, len(r.providers))
+	for i := range outcomes {
+		outcomes[i].err = err
+	}
+	return r.report(r.providers, outcomes), true
+}
+
+// report merges what came of reading each provider, showing a failed one's
+// last good read. It needs the lock held.
+func (r *Reader) report(providers []settings.SettingsServiceProvider, outcomes []outcome) types.ServicesData {
 	data := types.ServicesData{
 		Providers: make([]types.ServiceProvider, 0, len(providers)),
 		Items:     []types.ServiceItem{},
@@ -106,6 +132,7 @@ func (r *Reader) Read(ctx context.Context, providers []settings.SettingsServiceP
 			delete(r.last, id)
 		}
 	}
+	r.providers = providers
 
 	return data
 }
