@@ -55,7 +55,7 @@
         "@mdi/js": "7.4.47",
         "@tanstack/charts": "1.6.1",
         "@timmo001/effect-system-bridge": "workspace:*",
-        "@timmo001/groundwork-auth": "0.115.4",
+        "@timmo001/groundwork-auth": "0.118.0",
         "@timmo001/groundwork-mobile": "0.115.4",
         "@timmo001/groundwork-pwa": "0.115.4",
         "@timmo001/groundwork-tokens": "0.115.4",
@@ -989,7 +989,7 @@
 
     "@timmo001/effect-system-bridge": ["@timmo001/effect-system-bridge@workspace:connector/typescript"],
 
-    "@timmo001/groundwork-auth": ["@timmo001/groundwork-auth@0.115.4", "", { "peerDependencies": { "effect": "^4.2.1" } }, "sha512-4i3O5K7JfLW0w6u6ocRSBTsnvUZPmQOiYOMgO9iUdCZcr4E54ulFfYqfUwmNh9DYd7mCTpxVpaePH1bV5/rHvg=="],
+    "@timmo001/groundwork-auth": ["@timmo001/groundwork-auth@0.118.0", "", { "peerDependencies": { "effect": "^4.2.1" } }, "sha512-jGZWNjLWcaAmD+mjlOygKoiuU43Ru7977DbR/lWDxZLuz2VP8/V6wOqdA87+I5qCGAsz2lDQ/eWRCEBin8bDCA=="],
 
     "@timmo001/groundwork-mobile": ["@timmo001/groundwork-mobile@0.115.4", "", { "dependencies": { "@timmo001/groundwork-pwa": "0.115.4", "@timmo001/groundwork-tokens": "0.115.4" }, "peerDependencies": { "effect": "^4.2.1" } }, "sha512-Z9rEYRv+E87J6AiP7p0vnb2unvwj+L2YosBQUOwg8EBvObIpuF/yxy88vrkYrDYsJBxXuMDd4V6si6Ta98LDYw=="],
 
