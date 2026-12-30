@@ -6,10 +6,23 @@ import (
 	"testing"
 
 	"github.com/shirou/gopsutil/v4/disk"
+	"github.com/spf13/viper"
 	"github.com/timmo001/system-bridge/types"
 )
 
+// defaultSettings keeps the settings the disks module loads, and creates when
+// missing, in a temporary directory instead of the real one
+func defaultSettings(t *testing.T) {
+	t.Helper()
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", t.TempDir())
+	// Viper keeps every directory it has been given, so forget them all
+	viper.Reset()
+	t.Cleanup(viper.Reset)
+}
+
 func TestDiskModule_Update_DeterministicOrdering(t *testing.T) {
+	defaultSettings(t)
+
 	module := DiskModule{}
 
 	// Run Update multiple times and verify ordering is always consistent.
@@ -73,6 +86,8 @@ func TestDiskModule_Update_DeterministicOrdering(t *testing.T) {
 }
 
 func TestDiskModule_Update_NoVirtualFilesystems(t *testing.T) {
+	defaultSettings(t)
+
 	module := DiskModule{}
 
 	result, err := module.Update(context.Background())
