@@ -34,6 +34,8 @@ func (m mockUpdater) Update(ctx context.Context) (any, error) {
 }
 
 func TestNewDataStore(t *testing.T) {
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", t.TempDir())
+
 	t.Run("Create new data store", func(t *testing.T) {
 		ds, err := NewDataStore()
 		require.NoError(t, err)
@@ -417,6 +419,8 @@ func TestDataStore_ModuleLifecycle(t *testing.T) {
 }
 
 func TestDataStore_TriggerModuleUpdate(t *testing.T) {
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", t.TempDir())
+
 	t.Run("Trigger module update successfully", func(t *testing.T) {
 		ds := &DataStore{registry: make(map[types.ModuleName]types.Module)}
 
