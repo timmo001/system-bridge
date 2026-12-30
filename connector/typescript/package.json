@@ -60,7 +60,7 @@
     "@oxlint/plugins": "1.100.0",
     "@timmo001/oxlint-rules": "0.7.1",
     "@types/bun": "1.5.0",
-    "effect": "4.2.2",
+    "effect": "4.2.3",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",

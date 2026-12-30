@@ -27,11 +27,11 @@
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
     "@alchemy.run/github": "2.0.0-beta.88",
-    "@effect/platform-bun": "4.2.2",
+    "@effect/platform-bun": "4.2.3",
     "@oxlint/plugins": "1.100.0",
     "@timmo001/oxlint-rules": "0.7.1",
     "alchemy": "2.0.0-beta.88",
-    "effect": "4.2.2",
+    "effect": "4.2.3",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
     "wrangler": "4.177.0"
