@@ -48,7 +48,6 @@ import type {
 import type { TableColumn } from "@timmo001/groundwork-ui/gw-table.ts";
 import { Match } from "effect";
 import { html, nothing, type TemplateResult } from "lit";
-import { guard } from "lit/directives/guard.js";
 
 import "~/components/sb-action-alert";
 import "@timmo001/groundwork-ui/define/gw-action-button.ts";
@@ -343,20 +342,12 @@ export const systemDashboard = ({ data, history }: DashboardContext) => {
   `;
 };
 
-/**
- * A table's rows, handed over only when they differ. `gw-table` draws every
- * row again for a new list, which can move the page for a frame and so close
- * a row's menu further down.
- */
-const changedRows = <Row>(rows: readonly Row[]) =>
-  guard([JSON.stringify(rows)], () => rows);
-
 /** Text in the code font, such as a unit's or a bind's name. */
-const mono = (text: string) =>
-  cell(html`<span class="mono xsmall">${text}</span>`);
+const mono = (text: string, shown: Node | string | undefined) =>
+  cell(html`<span class="mono xsmall">${text}</span>`, shown);
 
 const failedUnitColumns: readonly TableColumn<SystemFailedUnit>[] = [
-  { id: "name", header: "Unit", cell: (row) => mono(row.name) },
+  { id: "name", header: "Unit", cell: (row, shown) => mono(row.name, shown) },
   { id: "description", header: "Description", wide: true },
   {
     id: "scope",
@@ -387,8 +378,8 @@ const processColumns: readonly TableColumn<Process>[] = [
     id: "name",
     header: "Name",
     value: (row) => row.name ?? "",
-    cell: (row) =>
-      cell(html`<span title=${row.path ?? ""}>${row.name ?? ""}</span>`),
+    cell: (row, shown) =>
+      cell(html`<span title=${row.path ?? ""}>${row.name ?? ""}</span>`, shown),
   },
   { id: "id", header: "PID", numeric: true },
   {
@@ -592,12 +583,13 @@ const windowColumns: readonly TableColumn<WindowRow>[] = [
     id: "app",
     header: "App",
     value: (row) => row.window.app ?? row.window.title ?? "",
-    cell: (row) =>
+    cell: (row, shown) =>
       cell(
         html`<span class="row">
           ${row.window.app ?? ""}
           ${row.window.focused ? html`<gw-chip size="small" tone="accent">Focused</gw-chip>` : nothing}
         </span>`,
+        shown,
       ),
   },
   {
@@ -605,7 +597,7 @@ const windowColumns: readonly TableColumn<WindowRow>[] = [
     header: "Title",
     wide: true,
     value: (row) => row.window.title ?? "",
-    cell: (row) => cell(row.window.title ?? hiddenTitle),
+    cell: (row, shown) => cell(row.window.title ?? hiddenTitle, shown),
   },
   { id: "workspace", header: "Workspace" },
   {
@@ -635,11 +627,12 @@ const windowColumns: readonly TableColumn<WindowRow>[] = [
     sortable: false,
     searchable: false,
     value: () => null,
-    cell: (row) =>
+    cell: (row, shown) =>
       cell(
         html`<span class="row wrap"
           >${windowStates(row.window, row.extra)}</span
         >`,
+        shown,
       ),
   },
 ];
@@ -661,12 +654,13 @@ const workspaceColumns: readonly TableColumn<WorkspaceRow>[] = [
     id: "name",
     header: "Name",
     value: (row) => row.workspace.name ?? row.workspace.id,
-    cell: ({ workspace }) =>
+    cell: ({ workspace }, shown) =>
       cell(
         html`<span class="row">
           ${workspace.name ?? workspace.id}
           ${workspace.focused ? html`<gw-chip size="small" tone="accent">Focused</gw-chip>` : workspace.active ? html`<gw-chip size="small">Shown</gw-chip>` : nothing}
         </span>`,
+        shown,
       ),
   },
   {
@@ -690,13 +684,14 @@ const workspaceColumns: readonly TableColumn<WorkspaceRow>[] = [
     sortable: false,
     searchable: false,
     value: () => null,
-    cell: ({ workspace, extra }) =>
+    cell: ({ workspace, extra }, shown) =>
       cell(
         html`<span class="row wrap">
           ${workspace.special ? html`<gw-chip size="small">Special</gw-chip>` : nothing}
           ${workspace.fullscreen ? html`<gw-chip size="small">Fullscreen</gw-chip>` : nothing}
           ${extra?.persistent ? html`<gw-chip size="small">Persistent</gw-chip>` : nothing}
         </span>`,
+        shown,
       ),
   },
 ];
@@ -773,7 +768,7 @@ const displayColumns: readonly TableColumn<DisplayRow>[] = [
     sortable: false,
     searchable: false,
     value: () => null,
-    cell: ({ display }) =>
+    cell: ({ display }, shown) =>
       cell(
         html`<span class="row wrap">
           ${display.dpms ? nothing : html`<gw-chip size="small">Off</gw-chip>`}
@@ -783,6 +778,7 @@ const displayColumns: readonly TableColumn<DisplayRow>[] = [
           ${display.mirror_of === null ? nothing : html`<gw-chip size="small">Mirrors ${display.mirror_of}</gw-chip>`}
           ${display.special_workspace === null ? nothing : html`<gw-chip size="small">Special workspace shown</gw-chip>`}
         </span>`,
+        shown,
       ),
   },
 ];
@@ -799,12 +795,13 @@ const inputColumns: readonly TableColumn<InputRow>[] = [
     id: "name",
     header: "Name",
     wide: true,
-    cell: (row) =>
+    cell: (row, shown) =>
       cell(
         html`<span class="row">
           <span class="mono xsmall">${row.name}</span>
           ${row.main ? html`<gw-chip size="small" tone="accent">Last used</gw-chip>` : nothing}
         </span>`,
+        shown,
       ),
   },
   { id: "type", header: "Type" },
@@ -883,7 +880,7 @@ const bindColumns: readonly TableColumn<HyprlandBind>[] = [
     id: "keys",
     header: "Keys",
     value: bindKeys,
-    cell: (bind) => mono(bindKeys(bind)),
+    cell: (bind, shown) => mono(bindKeys(bind), shown),
   },
   {
     id: "description",
@@ -896,7 +893,7 @@ const bindColumns: readonly TableColumn<HyprlandBind>[] = [
     header: "Action",
     wide: true,
     value: bindAction,
-    cell: (bind) => mono(bindAction(bind)),
+    cell: (bind, shown) => mono(bindAction(bind), shown),
   },
   { id: "submap", header: "Submap", value: (bind) => bind.submap ?? "" },
   {
@@ -905,7 +902,7 @@ const bindColumns: readonly TableColumn<HyprlandBind>[] = [
     sortable: false,
     searchable: false,
     value: () => null,
-    cell: (bind) =>
+    cell: (bind, shown) =>
       cell(
         html`<span class="row wrap">
           ${bind.locked ? html`<gw-chip size="small">Lock screen</gw-chip>` : nothing}
@@ -914,11 +911,14 @@ const bindColumns: readonly TableColumn<HyprlandBind>[] = [
           ${bind.long_press ? html`<gw-chip size="small">Long press</gw-chip>` : nothing}
           ${bind.non_consuming ? html`<gw-chip size="small">Passes through</gw-chip>` : nothing}
         </span>`,
+        shown,
       ),
   },
 ];
 
 interface ShortcutRow {
+  /** The shortcut's name, which the table keeps each row's place by. */
+  readonly id: string;
   readonly shortcut: HyprlandGlobalShortcut;
   readonly keys: string;
 }
@@ -933,16 +933,16 @@ const shortcutColumns: readonly TableColumn<ShortcutRow>[] = [
     id: "name",
     header: "Name",
     value: (row) => row.shortcut.name,
-    cell: (row) => mono(row.shortcut.name),
+    cell: (row, shown) => mono(row.shortcut.name, shown),
   },
-  { id: "keys", header: "Keys", cell: (row) => mono(row.keys) },
+  { id: "keys", header: "Keys", cell: (row, shown) => mono(row.keys, shown) },
   {
     id: "actions",
     header: "Action",
     sortable: false,
     searchable: false,
     value: () => null,
-    cell: ({ shortcut }) =>
+    cell: ({ shortcut }, shown) =>
       cell(
         html`<gw-action-button
           ${off()}
@@ -954,6 +954,7 @@ const shortcutColumns: readonly TableColumn<ShortcutRow>[] = [
           .action=${runAction(runGlobalShortcut(shortcut.name))}
           >${shortcut.description || shortcut.name}</gw-action-button
         >`,
+        shown,
       ),
   },
 ];
@@ -964,6 +965,7 @@ const shortcutColumns: readonly TableColumn<ShortcutRow>[] = [
  */
 const shortcutRows = (hyprland: HyprlandData): ShortcutRow[] =>
   hyprland.global_shortcuts.map((shortcut) => ({
+    id: shortcut.name,
     shortcut,
     keys: hyprland.binds
       .filter(
@@ -1067,19 +1069,19 @@ const dispatcherCard = () => {
 
 const omarchyMenuColumns: readonly TableColumn<OmarchyMenu>[] = [
   { id: "name", header: "Name" },
-  { id: "id", header: "Route", cell: (menu) => mono(menu.id) },
+  { id: "id", header: "Route", cell: (menu, shown) => mono(menu.id, shown) },
   {
     id: "aliases",
     header: "Aliases",
     wide: true,
     value: (menu) => menu.aliases.join(", "),
-    cell: (menu) => mono(menu.aliases.join(", ")),
+    cell: (menu, shown) => mono(menu.aliases.join(", "), shown),
   },
 ];
 
 const omarchyPanelColumns: readonly TableColumn<OmarchyPanel>[] = [
   { id: "name", header: "Name" },
-  { id: "id", header: "ID", cell: (panel) => mono(panel.id) },
+  { id: "id", header: "ID", cell: (panel, shown) => mono(panel.id, shown) },
 ];
 
 /** How a function is called, such as `seek(seconds: int): void`. */
@@ -1093,13 +1095,17 @@ const omarchyFunctions = (target: OmarchyTarget) =>
   target.functions.map(omarchySignature).join(", ");
 
 const omarchyTargetColumns: readonly TableColumn<OmarchyTarget>[] = [
-  { id: "name", header: "Target", cell: (target) => mono(target.name) },
+  {
+    id: "name",
+    header: "Target",
+    cell: (target, shown) => mono(target.name, shown),
+  },
   {
     id: "functions",
     header: "Functions",
     wide: true,
     value: omarchyFunctions,
-    cell: (target) => mono(omarchyFunctions(target)),
+    cell: (target, shown) => mono(omarchyFunctions(target), shown),
   },
 ];
 
@@ -1152,7 +1158,7 @@ const omarchyCards = (omarchy: OmarchyData) => html`
       sort="id"
       row-key="id"
       .columns=${omarchyMenuColumns}
-      .rows=${changedRows(omarchy.menus)}
+      .rows=${omarchy.menus}
       .menu=${omarchyRouteMenu}
       menu-trigger="always"
       menu-label="Actions"
@@ -1169,7 +1175,7 @@ const omarchyCards = (omarchy: OmarchyData) => html`
       sort="name"
       row-key="id"
       .columns=${omarchyPanelColumns}
-      .rows=${changedRows(omarchy.panels)}
+      .rows=${omarchy.panels}
       .menu=${omarchyPanelMenu}
       menu-trigger="always"
       menu-label="Actions"
@@ -1183,7 +1189,7 @@ const omarchyCards = (omarchy: OmarchyData) => html`
       sort="name"
       row-key="name"
       .columns=${omarchyTargetColumns}
-      .rows=${changedRows(omarchy.targets)}
+      .rows=${omarchy.targets}
     ></sb-table>
   </gw-card>
 `;
@@ -1264,7 +1270,7 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         sort="id"
         row-key="id"
         .columns=${displayColumns}
-        .rows=${changedRows(displays)}
+        .rows=${displays}
       ></sb-table>
     </gw-card>
     <gw-card heading="Global shortcuts" description="Registered by apps">
@@ -1272,8 +1278,9 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         label="Global shortcuts"
         search-label="Search shortcuts"
         sort="description"
+        row-key="id"
         .columns=${shortcutColumns}
-        .rows=${changedRows(shortcuts)}
+        .rows=${shortcuts}
       ></sb-table>
     </gw-card>
     <gw-card heading="Input devices" description="${inputs.length} connected">
@@ -1282,7 +1289,7 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         search-label="Search input devices"
         sort="type"
         .columns=${inputColumns}
-        .rows=${changedRows(inputs)}
+        .rows=${inputs}
       ></sb-table>
     </gw-card>
     <gw-card
@@ -1294,7 +1301,7 @@ const hyprlandCards = (hyprland: HyprlandData) => {
         label="Key bindings"
         search-label="Search key bindings"
         .columns=${bindColumns}
-        .rows=${changedRows(hyprland.binds)}
+        .rows=${hyprland.binds}
       ></sb-table>
     </gw-card>
   `;
@@ -1479,7 +1486,7 @@ export const desktopDashboard = ({ data, location }: DashboardContext) => {
           search-label="Search windows"
           row-key="id"
           .columns=${windowColumns}
-          .rows=${changedRows(rows)}
+          .rows=${rows}
           .sort=${windowView.sort}
           .descending=${windowView.descending}
           .query=${windowView.query}
@@ -1501,7 +1508,7 @@ export const desktopDashboard = ({ data, location }: DashboardContext) => {
                 search-label="Search workspaces"
                 row-key="id"
                 .columns=${workspaceColumns}
-                .rows=${changedRows(workspaces)}
+                .rows=${workspaces}
                 .menu=${workspaceMenu}
                 menu-trigger="always"
                 menu-label="Actions"
