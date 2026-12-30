@@ -332,8 +332,9 @@ export const systemDashboard = ({ data, history }: DashboardContext) => {
                       label="Failed units"
                       search-label="Search failed units"
                       sort="name"
+                      row-key="id"
                       .columns=${failedUnitColumns}
-                      .rows=${failedUnits}
+                      .rows=${failedUnitRows(failedUnits)}
                     ></sb-table>`
               }
             </gw-card>`
@@ -346,21 +347,43 @@ export const systemDashboard = ({ data, history }: DashboardContext) => {
 const mono = (text: string, shown: Node | string | undefined) =>
   cell(html`<span class="mono xsmall">${text}</span>`, shown);
 
-const failedUnitColumns: readonly TableColumn<SystemFailedUnit>[] = [
-  { id: "name", header: "Unit", cell: (row, shown) => mono(row.name, shown) },
-  { id: "description", header: "Description", wide: true },
+interface FailedUnitRow {
+  readonly id: string;
+  readonly unit: SystemFailedUnit;
+}
+
+/** Failed units with an ID, as one name can fail for the system and the user. */
+const failedUnitRows = (units: readonly SystemFailedUnit[]): FailedUnitRow[] =>
+  units.map((unit) => ({ id: `${unit.scope}:${unit.name}`, unit }));
+
+const failedUnitColumns: readonly TableColumn<FailedUnitRow>[] = [
+  {
+    id: "name",
+    header: "Unit",
+    value: ({ unit }) => unit.name,
+    cell: ({ unit }, shown) => mono(unit.name, shown),
+  },
+  {
+    id: "description",
+    header: "Description",
+    wide: true,
+    value: ({ unit }) => unit.description,
+  },
   {
     id: "scope",
     header: "Scope",
-    cell: (row) => (row.scope === "user" ? "User" : "System"),
+    value: ({ unit }) => unit.scope,
+    cell: ({ unit }) => (unit.scope === "user" ? "User" : "System"),
   },
-  { id: "result", header: "Result", value: (row) => row.result ?? "" },
+  { id: "result", header: "Result", value: ({ unit }) => unit.result ?? "" },
   {
     id: "since",
     header: "Failed",
-    value: (row) => row.since ?? 0,
-    cell: (row) =>
-      row.since === null || row.since === 0 ? "" : formatAgo(row.since * 1000),
+    value: ({ unit }) => unit.since ?? 0,
+    cell: ({ unit }) =>
+      unit.since === null || unit.since === 0
+        ? ""
+        : formatAgo(unit.since * 1000),
   },
 ];
 
