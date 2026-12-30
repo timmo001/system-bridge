@@ -192,6 +192,14 @@ export const PAGES: readonly Page[] = [
   //   layout: (entities) => each(entities, "sensor_chip", "sensor-chip"),
   // },
   {
+    page: "services",
+    title: "Services",
+    description: "Services, timers and checks, and whether any are busy",
+    icon: "mdi:list-status",
+    sections: ["services"],
+    layout: oneEach(["services"]),
+  },
+  {
     page: "system",
     title: "System",
     description: "The device, power, commands and notifications",

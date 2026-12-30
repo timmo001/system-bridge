@@ -3,6 +3,7 @@ import type { Item, ItemKind, SystemBridgeEntities } from "./registry";
 import { COMMAND_KEY_PREFIX } from "./release";
 import type {
   AudioFeature,
+  EntityFilterCardConfig,
   LovelaceCardConfig,
   LovelaceSectionConfig,
   MediaFeature,
@@ -30,6 +31,15 @@ export interface SectionPart {
   cards: (LovelaceCardConfig | undefined)[];
   columnSpan?: number;
 }
+
+/** How many services fill a column before their section takes another. */
+const SERVICES_PER_COLUMN = 20;
+
+/**
+ * The health values that put a service in Needs attention. Unavailable isn't
+ * one, as a computer that's off would list every service it has.
+ */
+const ATTENTION_HEALTH = ["failed", "missing", "stale", "degraded", "warning"];
 
 type SectionBuilder = (context: SectionContext) => SectionPart;
 
@@ -146,6 +156,25 @@ const fromItems = (
 /** A history graph, or nothing when none of its entities exist. */
 const graph = (entities: string[], hours: number, title?: string) =>
   entities.length > 0 ? history(entities, hours, title) : undefined;
+
+/** The services that need a look, or nothing at all while none do. */
+const needsAttention = (
+  health: string[],
+): EntityFilterCardConfig | undefined =>
+  health.length > 0
+    ? {
+        type: "entity-filter",
+        entities: health.map((entity) => ({
+          entity,
+          name: [{ type: "entity" }],
+        })),
+        conditions: [{ condition: "state", state: ATTENTION_HEALTH }],
+        card: { type: "entities", title: "Needs attention" },
+        show_empty: false,
+        // As wide as the section, so nothing fits in beside Busy
+        grid_options: { columns: "full" },
+      }
+    : undefined;
 
 const tileOf = (entity: string | undefined) =>
   entity ? tile(entity) : undefined;
@@ -616,6 +645,34 @@ export const SECTIONS = {
         tile(entity, [{ type: "toggle" }]),
       ),
     ]),
+
+  services: ({ entities }) => {
+    const busy = singles(entities, "services_busy");
+
+    // By name, as the registry has them in the order they were first reported
+    const health = [...entities.items.service.values()]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .flatMap((service) => fields(service, "health"));
+
+    return part(
+      [
+        heading("Services", "mdi:list-status"),
+        ...busy.map((entity) => tile(entity)),
+        needsAttention(health),
+        // Keeps the health tiles below Busy however wide the section is
+        busy.length > 0 && health.length > 0
+          ? heading("Health", "mdi:heart-pulse")
+          : undefined,
+        // A column wide, as similar names only differ near their end
+        ...health.map((entity) => ({
+          ...tile(entity),
+          grid_options: { columns: 12 },
+        })),
+      ],
+      // A page narrower than this uses the columns it has
+      Math.ceil(health.length / SERVICES_PER_COLUMN) || undefined,
+    );
+  },
 
   system: ({ entities }) =>
     part([

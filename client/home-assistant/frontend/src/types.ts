@@ -36,6 +36,8 @@ export interface EntityRegistryEntry {
   /** Core also accepts numbers, which some integrations use. */
   unique_id: string | number;
   translation_key: string | null;
+  /** The name given in Home Assistant, when it was renamed there. */
+  name: string | null;
   original_name: string | null;
   hidden_by: string | null;
 }
@@ -71,6 +73,7 @@ export interface TileCardConfig {
   features?: TileFeatureConfig[];
   features_position?: "bottom" | "inline";
   state_content?: string | string[];
+  grid_options?: { columns: number | "full" };
 }
 
 export interface HistoryGraphCardConfig {
@@ -94,12 +97,24 @@ export interface GridCardConfig {
   grid_options?: { columns: number | "full" };
 }
 
+/** Lists the entities that meet the conditions in `card`, as they change. */
+export interface EntityFilterCardConfig {
+  type: "entity-filter";
+  entities: { entity: string; name: EntityNameItem[] }[];
+  conditions: { condition: "state"; state: string[] }[];
+  card: { type: "entities"; title: string };
+  /** Whether the card stays when no entity meets the conditions. */
+  show_empty: boolean;
+  grid_options?: { columns: number | "full" };
+}
+
 export type LovelaceCardConfig =
   | HeadingCardConfig
   | TileCardConfig
   | HistoryGraphCardConfig
   | MarkdownCardConfig
-  | GridCardConfig;
+  | GridCardConfig
+  | EntityFilterCardConfig;
 
 export interface EntityBadgeConfig {
   type: "entity";

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
-import { configSections } from "../src/pages";
+import { configSections, findPage } from "../src/pages";
 import type { SystemBridgeEntities } from "../src/registry";
+import { PAGE_RELEASES, SECTION_RELEASES } from "../src/release";
 import {
   joinSections,
   SECTIONS,
@@ -8,6 +9,7 @@ import {
   type SectionName,
 } from "../src/sections";
 import { STRATEGY_TYPE } from "../src/types";
+import { pageSections } from "../src/view-strategy";
 
 const entities = (single: [string, string][]): SystemBridgeEntities => ({
   device: {
@@ -29,6 +31,7 @@ const entities = (single: [string, string][]): SystemBridgeEntities => ({
     gpu: new Map(),
     interface: new Map(),
     mount: new Map(),
+    service: new Map(),
   },
 });
 
@@ -87,4 +90,97 @@ test("joins command sections, leaving out one with nothing to show", () => {
   expect(build(entities([]), ["power-commands", "saved-commands"])).toBe(
     undefined,
   );
+});
+
+const services = (
+  names: string[],
+  single: [string, string][] = [["services_busy", "binary_sensor.host_busy"]],
+) => {
+  const base = entities(single);
+
+  for (const name of names) {
+    base.items.service.set(`units:${name}`, {
+      name,
+      fields: new Map([["health", `sensor.host_${name}`]]),
+      labels: new Map([["health", name]]),
+    });
+  }
+
+  return base;
+};
+
+const outline = (sectionEntities: SystemBridgeEntities) =>
+  build(sectionEntities, ["services"])?.cards.map((card) =>
+    "heading" in card
+      ? card.heading
+      : "entity" in card
+        ? card.entity
+        : card.type,
+  );
+
+test("shows Busy, then what needs attention, then every service by name", () => {
+  expect(outline(services(["mirror", "backup"]))).toEqual([
+    "Services",
+    "binary_sensor.host_busy",
+    "entity-filter",
+    "Health",
+    "sensor.host_backup",
+    "sensor.host_mirror",
+  ]);
+});
+
+test("leaves out the Health heading without both Busy and a service", () => {
+  expect(outline(services([]))).toEqual([
+    "Services",
+    "binary_sensor.host_busy",
+  ]);
+  expect(outline(services(["backup"], []))).toEqual([
+    "Services",
+    "entity-filter",
+    "sensor.host_backup",
+  ]);
+});
+
+test("lists only services that need attention, and nothing while none do", () => {
+  const filter = build(services(["mirror", "backup"]), [
+    "services",
+  ])?.cards.find(({ type }) => type === "entity-filter");
+
+  expect(filter).toMatchObject({
+    entities: [
+      { entity: "sensor.host_backup" },
+      { entity: "sensor.host_mirror" },
+    ],
+    conditions: [
+      {
+        condition: "state",
+        state: ["failed", "missing", "stale", "degraded", "warning"],
+      },
+    ],
+    show_empty: false,
+  });
+});
+
+test("widens the services section as there are more of them", () => {
+  const span = (count: number) =>
+    build(services(Array.from({ length: count }, (_, index) => `s${index}`)), [
+      "services",
+    ])?.column_span;
+
+  expect([0, 2, 20, 21, 60].map(span)).toEqual([undefined, 1, 1, 2, 3]);
+});
+
+test("has no Services page for a computer with no services", () => {
+  const page = findPage("services");
+
+  const sections = (sectionEntities: SystemBridgeEntities) =>
+    page && pageSections(page, sectionEntities, {});
+
+  expect(sections(services([], []))).toEqual([]);
+  expect(sections(services(["backup"]))).toHaveLength(1);
+});
+
+test("gates the Services page and section at 2027.1", () => {
+  expect(PAGE_RELEASES.get("services")).toBe("2027.1");
+  expect(SECTION_RELEASES.get("services")).toBe("2027.1");
 });

@@ -127,7 +127,7 @@ Select **Edit dashboard** to change these. Options left at their default aren't 
 | Icon and title | Every page | Pages whose tab shows the icon next to the title. The others show only the icon. |
 | Web client link | Every page | Pages with a badge at the top that opens the page in the web client. |
 
-Pages with no entities, such as Battery on a desktop, are left out.
+Pages with no entities, such as Battery on a desktop or Services on a computer with no services set up, are left out.
 
 :::note
 Taking control of the dashboard turns it into ordinary cards. It then stops following new entities, and these options no longer apply.
@@ -180,6 +180,7 @@ After that, edit the section to change it in the section editor. Choose the **Mo
 | `networks` | `network-activity` | Download and upload rates, with a graph of each. |
 | `networks` | `interface` | One network interface: rates, Wi-Fi details and graphs. |
 | `processes` | `processes` | The number of processes, with a graph. |
+| `services` | `services` | Whether anything is busy, a list of what needs attention, and the health of each service, timer and check. The list shows anything failed, missing, stale, degraded or warning, and goes when nothing is. Needs Home Assistant 2027.1 or later. |
 | `system` | `system` | Device power usage and whether the camera is in use. |
 | `system` | `power` | The power profile, and a switch to keep the device awake. |
 | `system` | `power-commands` | Buttons to lock, log out, sleep, hibernate, restart or shut down. |

@@ -72,6 +72,7 @@ const entries: EntityRegistryEntry[] = ENTRIES.map(
     platform: "system_bridge",
     unique_id: `${UUID}_${key}`,
     translation_key,
+    name: null,
     original_name,
     hidden_by: null,
   }),
@@ -116,6 +117,7 @@ test("ignores another integration's entity with a number as its unique ID", () =
     platform: "other",
     unique_id: 12345,
     translation_key: null,
+    name: null,
     original_name: "Other",
     hidden_by: null,
   };
@@ -154,6 +156,7 @@ test("gates an entity with no translation key by its unique ID key", () => {
     platform: "system_bridge",
     unique_id: `${UUID}_power_restart`,
     translation_key: null,
+    name: null,
     original_name: "Restart",
     hidden_by: null,
   };
@@ -184,6 +187,7 @@ test("gates saved command buttons by their key prefix", () => {
     platform: "system_bridge",
     unique_id: `${UUID}_command_9ef69bc3-62f8-4d86-952d-5f498bbddf0f`,
     translation_key: null,
+    name: null,
     original_name: "Back up",
     hidden_by: null,
   };
@@ -217,4 +221,64 @@ test("adds display controls from 2026.12", () => {
   expect(brightness("2026.12.0.dev0")).toBe(
     "number.host_display_edp_1_brightness",
   );
+});
+
+test("groups services by provider and ID from 2027.1, apart from Busy", () => {
+  const serviceEntries: EntityRegistryEntry[] = [
+    ["binary_sensor.host_busy", "services_busy", "services_busy", "Busy"],
+    ["sensor.host_a", "service_units:sync_health", "service_health", "Sync"],
+    ["sensor.host_b", "service_backups:sync_health", "service_health", "Sync"],
+    [
+      "sensor.host_c",
+      "service_units:disk_health_health",
+      "service_health",
+      "Disk health",
+    ],
+  ].map(
+    ([entity_id = "", key = "", translation_key = "", original_name = ""]) => ({
+      entity_id,
+      device_id: device.id,
+      platform: "system_bridge",
+      unique_id: `${UUID}_${key}`,
+      translation_key,
+      name: key.startsWith("service_backups:") ? "Sync backups" : null,
+      original_name,
+      hidden_by: null,
+    }),
+  );
+
+  const group = (version: string) => {
+    const { single, items } = groupEntities(
+      {
+        config: { version },
+        states: Object.fromEntries(
+          serviceEntries.map(({ entity_id }) => [
+            entity_id,
+            { entity_id, state: "unavailable" },
+          ]),
+        ),
+      },
+      device,
+      serviceEntries,
+    );
+
+    return {
+      busy: single.get("services_busy"),
+      services: [...items.service].map(([id, { name, fields }]) => [
+        id,
+        name,
+        fields.get("health"),
+      ]),
+    };
+  };
+
+  expect(group("2026.12.4")).toEqual({ busy: undefined, services: [] });
+  expect(group("2027.1.0b0")).toEqual({
+    busy: "binary_sensor.host_busy",
+    services: [
+      ["units:sync", "Sync", "sensor.host_a"],
+      ["backups:sync", "Sync backups", "sensor.host_b"],
+      ["units:disk_health", "Disk health", "sensor.host_c"],
+    ],
+  });
 });

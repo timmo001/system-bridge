@@ -29,6 +29,7 @@ const entities: SystemBridgeEntities = {
     gpu: new Map([["card0", item("card0")]]),
     interface: new Map([["eno1", item("eno1")]]),
     mount: new Map([["/", item("/")]]),
+    service: new Map([["systemd:backup", item("systemd:backup")]]),
   },
 };
 

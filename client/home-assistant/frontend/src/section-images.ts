@@ -162,6 +162,17 @@ const DRAWINGS: Record<SectionName, string> = {
     outline(50, 10, 36, 24) +
     rect(56, 18, 24, 8, 0.24, 4) +
     dot(76, 22, 3, 0.48),
+  // A list with each line ticked, but for one that needs a look
+  services: columns(
+    3,
+    (i) =>
+      (i === 1
+        ? dot(15, 22, 3, 0.72)
+        : line(
+            `M11 ${12 + i * 10} L14 ${15 + i * 10} L19 ${9 + i * 10}`,
+            0.72,
+          )) + rect(27, 10 + i * 10, [56, 40, 48][i] ?? 40, 4, 0.24),
+  ),
   system:
     `<circle cx="47" cy="22" r="13" stroke="currentColor" stroke-opacity="0.48" stroke-width="2"/>` +
     dot(47, 15.5, 2, 0.48) +

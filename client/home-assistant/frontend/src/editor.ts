@@ -237,6 +237,8 @@ const SECTION_DESCRIPTIONS: Record<SectionName, string> = {
   notifications:
     "The notify entity, and the last notification event, such as clicked or closed.",
   power: "The power profile, and a switch to keep the device awake.",
+  services:
+    "Whether anything is busy, what needs attention, and the health of each service, timer and check.",
   system: "Device power usage and whether the camera is in use.",
 };
 

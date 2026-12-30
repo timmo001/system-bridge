@@ -16,7 +16,8 @@ export type ItemKind =
   | "display"
   | "gpu"
   | "interface"
-  | "mount";
+  | "mount"
+  | "service";
 
 /**
  * Core gives every System Bridge entity the unique ID `<system uuid>_<key>`.
@@ -65,6 +66,8 @@ const ITEM_RULES: readonly {
     translationPrefix: "audio_input_",
     keyPrefix: "audio_input_",
   },
+  // The item is `<provider>:<id>`, as providers can share an ID
+  { kind: "service", translationPrefix: "service_", keyPrefix: "service_" },
 ];
 
 export interface Item {
@@ -192,6 +195,7 @@ export const groupEntities = (
     gpu: new Map(),
     interface: new Map(),
     mount: new Map(),
+    service: new Map(),
   };
 
   for (const entry of entries) {
@@ -231,6 +235,11 @@ export const groupEntities = (
       fields: new Map(),
       labels: new Map(),
     };
+
+    // A service's sensor is named after the service alone
+    if (item.kind === "service") {
+      existing.name = entry.name ?? entry.original_name ?? item.id;
+    }
 
     existing.fields.set(item.field, entry.entity_id);
 

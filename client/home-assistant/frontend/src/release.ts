@@ -78,6 +78,10 @@ export const RELEASE_GATES = new Map([
   ["notification", "2026.12"],
   // Saved command buttons, keyed `command_<id>`, so gated by this prefix
   [COMMAND_KEY_PREFIX, "2026.12"],
+  // Core #199924
+  ["services_busy", "2027.1"],
+  // Core #200689
+  ["service_health", "2027.1"],
 ]);
 
 /**
@@ -173,6 +177,7 @@ export const SECTION_RELEASES = new Map([
   gatedSection("saved-commands", COMMAND_KEY_PREFIX),
   gatedSection("notifications", "notification"),
   gatedSection("power", "power_profile", "keep_awake"),
+  gatedSection("services", "services_busy", "service_health"),
 ]);
 
 const gatedPage = (page: string, ...sections: string[]) =>
@@ -186,4 +191,5 @@ export const PAGE_RELEASES = new Map([
   gatedPage("audio", "audio-outputs", "audio-inputs"),
   gatedPage("desktop", "desktop"),
   gatedPage("networks", "network-activity", "interface"),
+  gatedPage("services", "services"),
 ]);

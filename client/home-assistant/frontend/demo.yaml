@@ -1,9 +1,9 @@
 ---
 # Live demo on https://timmo.dev/demos/system-bridge-dashboard, rendered with
 # Home Assistant's embed components against made up System Bridge entities.
-# The embed must pass on the Home Assistant version (2026.12 or later), the
-# device's identifiers, and each entity's unique_id, translation_key and
-# original_name.
+# The embed must pass on the Home Assistant version (2026.12 or later, 2027.1
+# for Services), the device's identifiers, and each entity's unique_id,
+# translation_key and original_name.
 devices:
   - id: workstation
     name: Workstation
@@ -959,6 +959,77 @@ entities:
         - closed
       event_type: sent
       icon: mdi:message-badge
+  # Services (health as Core sends it, which Needs attention matches on)
+  - entity_id: binary_sensor.workstation_busy
+    state: "on"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_services_busy
+    translation_key: services_busy
+    original_name: Busy
+    attributes:
+      friendly_name: Workstation Busy
+      device_class: running
+  - entity_id: sensor.workstation_home_backup
+    state: running
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_service_backups:home_health
+    translation_key: service_health
+    original_name: Home backup
+    attributes:
+      friendly_name: Workstation Home backup
+      icon: mdi:play-circle
+  - entity_id: sensor.workstation_example_package_mirror
+    state: failed
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_service_units:package-mirror_health
+    translation_key: service_health
+    original_name: Example package mirror
+    attributes:
+      friendly_name: Workstation Example package mirror
+      icon: mdi:alert-circle
+  - entity_id: sensor.workstation_system_snapshot
+    state: ok
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_service_backups:system_health
+    translation_key: service_health
+    original_name: System snapshot
+    attributes:
+      friendly_name: Workstation System snapshot
+      icon: mdi:check-circle
+  - entity_id: sensor.workstation_music_library_sync
+    state: paused
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_service_units:music-sync_health
+    translation_key: service_health
+    original_name: Music library sync
+    attributes:
+      friendly_name: Workstation Music library sync
+      icon: mdi:pause-circle
+  - entity_id: sensor.workstation_disk_health_check
+    state: warning
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_service_units:disk-health_health
+    translation_key: service_health
+    original_name: Disk health check
+    attributes:
+      friendly_name: Workstation Disk health check
+      icon: mdi:alert-outline
+  - entity_id: sensor.workstation_certificate_renewal
+    state: ok
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_service_units:certificate-renewal_health
+    translation_key: service_health
+    original_name: Certificate renewal
+    attributes:
+      friendly_name: Workstation Certificate renewal
+      icon: mdi:check-circle
 
 dashboard:
   strategy:
@@ -972,6 +1043,7 @@ dashboard:
       - networks
       - displays
       - audio
+      - services
       - system
     top_links_pages: []
 sections:
