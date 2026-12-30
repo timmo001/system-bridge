@@ -24,11 +24,11 @@ concurrency:
 
 jobs:
   hacs:
-    name: HACS Validate
+    name: Marketplace Validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: HACS validation
+      - name: Marketplace validation
         uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
         with:
           category: plugin
