@@ -123,6 +123,8 @@ func TestOpenLogFilePermissions(t *testing.T) {
 	baseDir := t.TempDir()
 	logsDir := filepath.Join(baseDir, "logs")
 
+	// Opening the log file also moves a legacy one out of the config directory
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", filepath.Join(baseDir, "config"))
 	t.Setenv("SYSTEM_BRIDGE_LOG_DIR", logsDir)
 
 	logFile, err := openLogFile(time.Date(2026, time.March, 8, 12, 0, 0, 0, time.UTC))
