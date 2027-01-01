@@ -33,7 +33,7 @@ concurrency:
 
 env:
   # renovate: datasource=npm depName=bun
-  BUN_VERSION: "1.4.4"
+  BUN_VERSION: "1.5.0"
 
 jobs:
   build:
