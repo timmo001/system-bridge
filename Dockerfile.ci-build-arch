@@ -23,6 +23,7 @@ RUN pacman -Syu --noconfirm && \
         git \
         gtk3 \
         libappindicator-gtk3 \
+        libatomic \
         libx11 \
         libxkbcommon \
         libxkbcommon-x11 \

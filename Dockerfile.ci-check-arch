@@ -17,6 +17,7 @@ RUN pacman -Syu --noconfirm && \
     pacman -S --noconfirm --needed \
         gcc \
         git \
+        libatomic \
         libx11 \
         libxkbcommon \
         libxkbcommon-x11 \
