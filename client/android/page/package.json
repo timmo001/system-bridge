@@ -13,7 +13,7 @@
   "dependencies": {
     "@timmo001/groundwork-mobile": "0.121.0",
     "@timmo001/groundwork-pwa": "0.121.0",
-    "@timmo001/groundwork-tokens": "0.120.0",
+    "@timmo001/groundwork-tokens": "0.121.0",
     "@timmo001/groundwork-ui": "0.120.0",
     "effect": "4.2.3"
   },
