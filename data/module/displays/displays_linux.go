@@ -59,6 +59,22 @@ func applyHyprlandModes(displays []types.Display, monitors map[string]desktop.Hy
 	}
 }
 
+// modeTimings is a mode's refresh rate in Hz and pixel clock in MHz. Each is
+// nil when the mode doesn't give it, as on a virtual display or one that's
+// switched off.
+func modeTimings(mode randr.ModeInfo) (refreshRate, pixelClock *float64) {
+	if mode.DotClock == 0 {
+		return nil, nil
+	}
+	// RandR reports DotClock in Hz
+	clock := float64(mode.DotClock) / 1000000.0
+	if mode.Htotal == 0 || mode.Vtotal == 0 {
+		return nil, &clock
+	}
+	rate := float64(mode.DotClock) / (float64(mode.Htotal) * float64(mode.Vtotal))
+	return &rate, &clock
+}
+
 func x11Displays() ([]types.Display, error) {
 	displays := make([]types.Display, 0)
 	var primaryDisplay *types.Display
@@ -124,9 +140,7 @@ func x11Displays() ([]types.Display, error) {
 			}
 		}
 
-		// Calculate refresh rate in Hertz
-		// RandR reports DotClock in Hz
-		refreshRate := float64(mode.DotClock) / (float64(mode.Htotal) * float64(mode.Vtotal))
+		refreshRate, pixelClock := modeTimings(mode)
 
 		// Convert name from []byte to string
 		name := string(info.Name)
@@ -139,8 +153,6 @@ func x11Displays() ([]types.Display, error) {
 		posX := int(x)
 		posY := int(y)
 		isPrimary := (output == primary.Output)
-		// Pixel clock in MHz (DotClock is Hz)
-		pixelClock := float64(mode.DotClock) / 1000000.0
 
 		display := types.Display{
 			ID:                   id,
@@ -152,8 +164,8 @@ func x11Displays() ([]types.Display, error) {
 			Width:                &w,
 			Height:               &h,
 			IsPrimary:            &isPrimary,
-			PixelClock:           &pixelClock,
-			RefreshRate:          &refreshRate,
+			PixelClock:           pixelClock,
+			RefreshRate:          refreshRate,
 		}
 
 		// Store primary display separately

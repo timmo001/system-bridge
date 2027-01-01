@@ -159,6 +159,7 @@ func (d *DataStore) SetModuleData(name types.ModuleName, data any) error {
 	module.Data = data
 	module.Updated = now.Format(time.RFC3339)
 	if err := d.saveModuleData(module); err != nil {
+		d.recordFailure(name, err)
 		return err
 	}
 
@@ -392,6 +393,7 @@ func (d *DataStore) TriggerModuleUpdate(name types.ModuleName) error {
 
 	// Save the module data
 	if err := d.saveModuleData(module); err != nil {
+		d.recordFailure(name, err)
 		return err
 	}
 

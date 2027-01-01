@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/jezek/xgb/randr"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/timmo001/system-bridge/data/module/desktop"
@@ -38,6 +39,20 @@ func TestParseEDID(t *testing.T) {
 
 	_, ok = parseEDID(data[:100])
 	assert.False(t, ok)
+}
+
+func TestModeTimings(t *testing.T) {
+	// 1920x1080 at 60 Hz
+	refreshRate, pixelClock := modeTimings(randr.ModeInfo{DotClock: 148500000, Htotal: 2200, Vtotal: 1125})
+	require.NotNil(t, refreshRate)
+	require.NotNil(t, pixelClock)
+	assert.InDelta(t, 60, *refreshRate, 0.001)
+	assert.InDelta(t, 148.5, *pixelClock, 0.001)
+
+	// No active mode, or one without timings
+	refreshRate, pixelClock = modeTimings(randr.ModeInfo{})
+	assert.Nil(t, refreshRate)
+	assert.Nil(t, pixelClock)
 }
 
 func TestDRMDisplays(t *testing.T) {

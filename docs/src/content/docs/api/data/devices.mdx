@@ -92,7 +92,7 @@ On Linux without an X server, such as under Wayland, the displays come from the 
 | `width` | number | Physical width in millimetres. Linux only. |
 | `height` | number | Physical height in millimetres. Linux only. |
 | `is_primary` | boolean | Whether this is the primary display. |
-| `pixel_clock` | number | Pixel clock. |
-| `refresh_rate` | number | Refresh rate in Hz. |
+| `pixel_clock` | number \| null | Pixel clock. `null` when the display has no active mode or reports no timings. |
+| `refresh_rate` | number \| null | Refresh rate in Hz. `null` when the display has no active mode or reports no timings. |
 | `brightness` | number \| null | Brightness in percent, over DDC/CI or from a built-in panel's backlight. `null` when it can't be read. |
 | `power_state` | string \| null | `on`, `standby`, `suspend` or `off`, over DDC/CI. On Hyprland, `on` or `off` from its DPMS for a display without DDC/CI. `null` when it can't be read. |

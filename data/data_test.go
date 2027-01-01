@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -496,6 +497,16 @@ func TestDataStore_ModuleDiagnostics(t *testing.T) {
 	assert.Zero(t, failing.Failures)
 	require.NotNil(t, failing.LastError)
 	assert.Equal(t, "still no devices", *failing.LastError)
+
+	// Data that can't be encoded counts as a failure, however it arrives
+	ds.Register(mockUpdater{name: "c-unencodable", data: math.NaN()})
+	require.Error(t, ds.TriggerModuleUpdate("c-unencodable"))
+	require.Error(t, ds.SetModuleData("c-unencodable", math.NaN()))
+	unencodable := ds.ModuleDiagnostics()[2]
+	assert.False(t, unencodable.HasData)
+	assert.Equal(t, 2, unencodable.Failures)
+	require.NotNil(t, unencodable.LastError)
+	assert.Contains(t, *unencodable.LastError, "unsupported value: NaN")
 }
 
 // Clients ask for the system data before its first update, when only the file
