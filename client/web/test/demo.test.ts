@@ -400,6 +400,21 @@ describe("held changes", () => {
     expect(second.modules()).toEqual(first.modules());
     expect(second.modules().media.status).toBe("PLAYING");
     expect(second.modules().media.volume).toBe(0);
+
+    // Before any reading, then with one from between two of the changes
+    const ahead = startComputer(openedAt);
+    const behind = startComputer(openedAt);
+
+    for (const change of asked.slice(0, 3)) make(ahead, change);
+
+    for (const change of asked.slice(0, 3).toReversed()) make(behind, change);
+
+    expect(behind.modules()).toEqual(ahead.modules());
+
+    ahead.tick(openedAt + 5000);
+    behind.tick(openedAt + 5000);
+
+    expect(behind.modules()).toEqual(ahead.modules());
   });
 
   test("media shuffle, repeat, volume and mute", async () => {

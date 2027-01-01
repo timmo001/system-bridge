@@ -101,7 +101,7 @@ export const startComputer = (
   let modules = at(openedAt);
   let newest = openedAt;
 
-  /** When each changed module was last changed. */
+  /** The time each changed module was last shown as of. */
   const changedAt = new Map<ModuleName, number>();
 
   /** The changes made with a time of their own, oldest first. */
@@ -200,7 +200,10 @@ export const startComputer = (
       if (change === undefined) return undefined;
 
       const { modules: changed } = change;
-      const current = at(Math.max(time, newest));
+
+      // One that came late is shown as of the latest, so nothing goes back
+      const latest = Math.max(time, newest, timed.at(-1)?.time ?? time);
+      const current = at(latest);
 
       // Only what changed, so the rest still matches the latest reading
       const names = ModuleName.literals.filter((name) =>
@@ -209,7 +212,7 @@ export const startComputer = (
 
       modules = { ...modules, ...Struct.pick(current, names) };
 
-      for (const name of names) changedAt.set(name, time);
+      for (const name of names) changedAt.set(name, latest);
 
       return { ...change, names };
     },
