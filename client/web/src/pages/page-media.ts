@@ -171,15 +171,17 @@ export class PageMedia extends SbPage {
         margin-top: var(--gw-space-4);
       }
 
+      /* Wraps for large text on a phone */
       .other {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: var(--gw-space-3);
       }
 
       .other .details {
         display: flex;
-        flex: 1;
+        flex: 1 1 4rem;
         flex-direction: column;
         min-width: 0;
       }
@@ -299,15 +301,21 @@ export class PageMedia extends SbPage {
         width: 2rem;
       }
 
+      /* Wide enough apart that the buttons' touch targets don't overlap. Only
+         the sides clip, as the focus ring and the targets reach past the
+         buttons */
       .controls .reveal {
+        --reach: max(
+          calc(var(--gw-focus-width) + var(--gw-focus-offset)),
+          calc((var(--gw-target-min) - 2rem) / 2)
+        );
         display: flex;
-        gap: var(--gw-space-0-5);
+        gap: max(var(--gw-space-0-5), calc(var(--gw-target-min) - 2rem));
         max-width: 0;
-        overflow: hidden;
+        overflow-x: clip;
         opacity: 0;
-        transition:
-          max-width var(--gw-motion-normal) var(--gw-motion-easing),
-          opacity var(--gw-motion-normal) var(--gw-motion-easing);
+        transition: var(--gw-motion-normal) var(--gw-motion-easing);
+        transition-property: max-width, margin, padding, opacity;
       }
 
       .controls .levels:hover,
@@ -318,7 +326,9 @@ export class PageMedia extends SbPage {
 
       .controls .levels:hover .reveal,
       .controls .levels:focus-within .reveal {
-        max-width: 8rem;
+        max-width: calc(8rem + 2 * var(--reach));
+        margin-inline: calc(-1 * var(--reach));
+        padding-inline: var(--reach);
         opacity: 1;
       }
 
@@ -328,10 +338,7 @@ export class PageMedia extends SbPage {
           border-color: var(--gw-color-border-normal);
         }
 
-        /* Wide enough apart that the buttons' touch targets don't overlap,
-           and not clipped, as the targets reach past the buttons */
         .controls .reveal {
-          gap: max(var(--gw-space-0-5), calc(var(--gw-target-min) - 2rem));
           max-width: none;
           overflow: visible;
           opacity: 1;
@@ -343,6 +350,7 @@ export class PageMedia extends SbPage {
          rest share the one under it */
       @container info (max-width: 39.375rem) {
         .controls {
+          gap: var(--gw-space-3);
           grid-template-columns: auto 1fr;
           grid-template-areas:
             "transport transport"
@@ -357,22 +365,16 @@ export class PageMedia extends SbPage {
       /* Shuffle and repeat leave no room for the open volume beside them on
          a narrow phone, so it gets a row of its own. It stays at the end, as
          it grows to the left under a mouse */
-      @container info (max-width: 20rem) {
+      @container info (max-width: 21.5rem) {
         .controls:has([toggle]) {
           grid-template-columns: minmax(0, 1fr);
           grid-template-areas: "transport" "stop" "levels";
         }
       }
 
-      /* The same for touch, where the gaps between the buttons take more
-         room and nothing grows, so the rows are centred */
+      /* Nothing grows on touch, so the rows are centred */
       @media (hover: none) {
         @container info (max-width: 21.5rem) {
-          .controls:has([toggle]) {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-areas: "transport" "stop" "levels";
-          }
-
           .controls:has([toggle]) :is(.stop, .levels) {
             justify-self: center;
           }
@@ -381,7 +383,7 @@ export class PageMedia extends SbPage {
 
       /* Large text on a phone: every group has its own row and wraps. The
          volume has no room to grow, so it's always open */
-      @container info (max-width: 14.75rem) {
+      @container info (max-width: 15.25rem) {
         .controls {
           grid-template-columns: minmax(0, 1fr);
           grid-template-areas: "transport" "stop" "levels";
