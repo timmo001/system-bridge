@@ -227,6 +227,8 @@ export class PageMedia extends SbPage {
         gap: var(--gw-space-1);
         min-width: 0;
         width: 100%;
+        /* The controls lay themselves out by the room they have here */
+        container: info / inline-size;
       }
 
       .title {
@@ -326,16 +328,20 @@ export class PageMedia extends SbPage {
           border-color: var(--gw-color-border-normal);
         }
 
+        /* Wide enough apart that the buttons' touch targets don't overlap,
+           and not clipped, as the targets reach past the buttons */
         .controls .reveal {
+          gap: max(var(--gw-space-0-5), calc(var(--gw-target-min) - 2rem));
           max-width: none;
+          overflow: visible;
           opacity: 1;
         }
       }
 
-      /* Below full width there isn't room for the open volume beside
-         playback, so playback gets a row of its own and the rest share the
-         one under it */
-      @media (max-width: 60rem) {
+      /* Below full width (a 60rem window) there isn't room for the open
+         volume beside playback, so playback gets a row of its own and the
+         rest share the one under it */
+      @container info (max-width: 39.375rem) {
         .controls {
           grid-template-columns: auto 1fr;
           grid-template-areas:
@@ -345,6 +351,55 @@ export class PageMedia extends SbPage {
 
         .controls .transport {
           justify-self: center;
+        }
+      }
+
+      /* Shuffle and repeat leave no room for the open volume beside them on
+         a narrow phone, so it gets a row of its own. It stays at the end, as
+         it grows to the left under a mouse */
+      @container info (max-width: 20rem) {
+        .controls:has([toggle]) {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: "transport" "stop" "levels";
+        }
+      }
+
+      /* The same for touch, where the gaps between the buttons take more
+         room and nothing grows, so the rows are centred */
+      @media (hover: none) {
+        @container info (max-width: 21.5rem) {
+          .controls:has([toggle]) {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas: "transport" "stop" "levels";
+          }
+
+          .controls:has([toggle]) :is(.stop, .levels) {
+            justify-self: center;
+          }
+        }
+      }
+
+      /* Large text on a phone: every group has its own row and wraps. The
+         volume has no room to grow, so it's always open */
+      @container info (max-width: 14.75rem) {
+        .controls {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: "transport" "stop" "levels";
+        }
+
+        .controls :is(.stop, .levels) {
+          justify-self: center;
+        }
+
+        .controls :is(.group, .reveal) {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+
+        .controls .levels .reveal {
+          max-width: none;
+          overflow: visible;
+          opacity: 1;
         }
       }
 
