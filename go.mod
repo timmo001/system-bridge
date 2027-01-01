@@ -29,7 +29,7 @@ require (
 	github.com/hashicorp/mdns v1.0.7
 	github.com/jezek/xgb v1.3.1
 	github.com/mdlayher/wifi v0.10.0
-	github.com/miekg/dns v1.1.74
+	github.com/miekg/dns v1.1.75
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/moutend/go-wca v0.3.0
 	github.com/phsym/console-slog v0.3.1
