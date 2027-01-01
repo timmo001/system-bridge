@@ -63,4 +63,5 @@ jobs:
           lint:connector:typescript :::
           typecheck:connector:typescript :::
           test:connector:typescript :::
+          test:connector:typescript:tear :::
           build:connector:typescript
