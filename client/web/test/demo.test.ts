@@ -366,6 +366,41 @@ describe("held changes", () => {
     expect(playingApp()).toBe(true);
   });
 
+  test("changes with their own times land the same in any order, once", () => {
+    const first = startComputer(openedAt);
+    const second = startComputer(openedAt);
+
+    const asked = [
+      ["MEDIA_CONTROL", { action: "PAUSE" }, 0],
+      ["MEDIA_CONTROL", { action: "PLAY" }, 4200],
+      ["MEDIA_CONTROL", { action: "VOLUME_UP" }, 6000],
+      ["MEDIA_CONTROL", { action: "MUTE" }, 7000],
+      ["SYSTEM_SET_KEEP_AWAKE", { enabled: true, duration: 60 }, 8000],
+    ] as const;
+
+    const make = (
+      computer: typeof first,
+      [event, request, after]: (typeof asked)[number],
+    ) => computer.change(event, request, openedAt + after);
+
+    for (const change of asked) make(first, change);
+
+    first.tick(openedAt + 10_000);
+
+    // Late, backwards, and each of them twice
+    second.tick(openedAt + 10_000);
+
+    for (const change of asked.toReversed()) make(second, change);
+
+    for (const change of asked) {
+      expect(make(second, change)).toBeUndefined();
+    }
+
+    expect(second.modules()).toEqual(first.modules());
+    expect(second.modules().media.status).toBe("PLAYING");
+    expect(second.modules().media.volume).toBe(0);
+  });
+
   test("media shuffle, repeat, volume and mute", async () => {
     const { computer, ask } = made();
 

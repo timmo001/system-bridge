@@ -3,10 +3,10 @@ import {
   ModuleName,
   type HistoryRequest,
 } from "@timmo001/effect-system-bridge";
-import { Struct } from "effect";
+import { Equal, Struct } from "effect";
 
 import { demoData } from "./data";
-import { changes, type Payload } from "./held";
+import { changes, type Change, type Payload } from "./held";
 import {
   emptyHistory,
   modulesAt,
@@ -70,6 +70,13 @@ const filterHistory = (
   };
 };
 
+/** A change asked for, and when it was made. */
+interface Made {
+  readonly event: keyof typeof changes;
+  readonly request: Payload;
+  readonly time: number;
+}
+
 export const startComputer = (
   openedAt: number = Date.now(),
   now: () => number = Date.now,
@@ -94,6 +101,55 @@ export const startComputer = (
   let modules = at(openedAt);
   let newest = openedAt;
 
+  /** The changes made with a time of their own, oldest first. */
+  const timed: Made[] = [];
+
+  const run = ({ event, request, time }: Made) => {
+    const change = changes[event](
+      {
+        base,
+        shown: at(time),
+        start: data.modules,
+        settings,
+        time,
+        elapsed: (time - openedAt) / 1000,
+        muted,
+      },
+      request,
+    );
+
+    if (change !== undefined) {
+      base = { ...base, ...change.modules };
+      settings = change.settings ?? settings;
+    }
+
+    return change;
+  };
+
+  /**
+   * Makes every timed change again from the start, as `entry` came after ones
+   * made later. Answers as `entry` does, with all that may differ now.
+   */
+  const rerun = (entry: Made): Change | undefined => {
+    base = data.modules;
+    settings = data.settings;
+    muted.clear();
+
+    const ran = timed.map((each) => ({ each, change: run(each) }));
+    const change = ran.find(({ each }) => each === entry)?.change;
+
+    return (
+      change && {
+        ...change,
+        modules: ran.reduce<Change["modules"]>(
+          (all, one) => Object.assign(all, one.change?.modules),
+          {},
+        ),
+        ...(settings !== data.settings && { settings }),
+      }
+    );
+  };
+
   return {
     data,
 
@@ -104,34 +160,48 @@ export const startComputer = (
 
     /**
      * Makes a held change, naming the modules it changed, or `undefined` when
-     * it's one the demo doesn't make.
+     * it's one the demo doesn't make. With the time it was `made`, computers
+     * given the same changes end up the same, whatever order they arrive in,
+     * and one that's given again does nothing.
      */
-    change: (event: keyof typeof changes, request: Payload) => {
-      const time = Math.max(now(), newest);
+    change: (event: keyof typeof changes, request: Payload, made?: number) => {
+      const time = made ?? Math.max(now(), newest);
+      const entry: Made = { event, request, time };
+      const later = timed.findIndex((other) => other.time > time);
 
-      const change = changes[event](
-        {
-          base,
-          shown: at(time),
-          start: data.modules,
-          settings,
-          time,
-          elapsed: (time - openedAt) / 1000,
-          muted,
-        },
-        request,
-      );
+      if (
+        made !== undefined &&
+        timed.some(
+          (other) =>
+            other.time === time &&
+            other.event === event &&
+            Equal.equals(other.request, request),
+        )
+      ) {
+        return undefined;
+      }
+
+      let change: Change | undefined;
+
+      if (made === undefined || later === -1) {
+        change = run(entry);
+
+        if (made !== undefined && change !== undefined) timed.push(entry);
+      } else {
+        timed.splice(later, 0, entry);
+        change = rerun(entry);
+
+        if (change === undefined) timed.splice(later, 1);
+      }
 
       if (change === undefined) return undefined;
 
-      base = { ...base, ...change.modules };
-      settings = change.settings ?? settings;
-
-      const current = at(time);
+      const { modules: changed } = change;
+      const current = at(Math.max(time, newest));
 
       // Only what changed, so the rest still matches the latest reading
       const names = ModuleName.literals.filter((name) =>
-        Object.hasOwn(change.modules, name),
+        Object.hasOwn(changed, name),
       );
 
       modules = { ...modules, ...Struct.pick(current, names) };
