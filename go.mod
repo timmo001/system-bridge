@@ -13,7 +13,7 @@ ignore (
 )
 
 require (
-	fyne.io/systray v1.12.2
+	fyne.io/systray v1.12.3
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3
 	github.com/Microsoft/go-winio v0.6.4
 	github.com/SherClockHolmes/webpush-go v1.4.0
