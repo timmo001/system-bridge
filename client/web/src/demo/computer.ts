@@ -101,6 +101,9 @@ export const startComputer = (
   let modules = at(openedAt);
   let newest = openedAt;
 
+  /** When each changed module was last changed. */
+  const changedAt = new Map<ModuleName, number>();
+
   /** The changes made with a time of their own, oldest first. */
   const timed: Made[] = [];
 
@@ -206,6 +209,8 @@ export const startComputer = (
 
       modules = { ...modules, ...Struct.pick(current, names) };
 
+      for (const name of names) changedAt.set(name, time);
+
       return { ...change, names };
     },
 
@@ -213,9 +218,16 @@ export const startComputer = (
     tick: (time: number) => {
       if (time <= newest) return modules;
 
+      const reading = at(time);
+
+      // A reading from before a change doesn't take it back
+      const ahead = ModuleName.literals.filter(
+        (name) => (changedAt.get(name) ?? time) > time,
+      );
+
       newest = time;
-      modules = at(time);
-      record(history, modules, time);
+      modules = { ...reading, ...Struct.pick(modules, ahead) };
+      record(history, reading, time);
 
       // Trimmed now and then, so a page left open doesn't grow without end
       const oldest = history.cpu[0];

@@ -10,16 +10,18 @@ import type * as Env from "../lib/env";
 import { startComputer } from "./computer";
 import { fakeHttp } from "./http";
 import { fakeSocket } from "./socket";
+import { joinShared } from "./stage";
 import { demoStorage } from "./storage";
 import { demoThemeOptions } from "./theme";
 import * as words from "./words";
 
 export { turnOff } from "./turn-off";
 
-const computer = startComputer();
+const shared = joinShared();
+const computer = shared?.computer ?? startComputer();
 
 export const webSocket = Layer.succeed(Socket.WebSocketConstructor, () =>
-  fakeSocket(computer),
+  fakeSocket(computer, { shared }),
 ) satisfies typeof Env.webSocket;
 
 export const httpClient = Layer.succeed(

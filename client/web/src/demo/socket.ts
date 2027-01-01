@@ -16,6 +16,7 @@ import type { DemoData, Modules } from "./data";
 import type { changes } from "./held";
 import type { History } from "./live";
 import { liveModuleNames } from "./live";
+import type { Shared } from "./shared";
 import { readOnly } from "./words";
 
 /** The only events the demo answers. Every other one is refused. */
@@ -174,11 +175,19 @@ type Listener = Parameters<Socket.WebSocketLike["addEventListener"]>[1];
 
 export const fakeSocket = (
   computer: Computer,
-  { interval = TICK }: { readonly interval?: number } = {},
+  {
+    interval = TICK,
+    shared,
+  }: {
+    readonly interval?: number;
+    /** The computer other frames show too, on a docs page's stage. */
+    readonly shared?: Shared | undefined;
+  } = {},
 ): Socket.WebSocketLike => {
   const listeners = new Map<string, Set<Listener>>();
   const listening = new Set<ModuleName>();
   let timer: ReturnType<typeof setInterval> | undefined;
+  let leave: (() => void) | undefined;
   let readyState = 0;
   let signedIn = false;
   let ticks = 0;
@@ -198,12 +207,22 @@ export const fakeSocket = (
   const event = (type: ResponseType, data: Payload) =>
     send({ id: "system", type, subtype: "NONE", data });
 
-  const tick = () => {
-    computer.tick(Date.now());
-
-    for (const module of liveModuleNames) {
+  const update = (modules: readonly ModuleName[]) => {
+    for (const module of modules) {
       if (listening.has(module)) send(moduleUpdate(computer, module));
     }
+  };
+
+  const push = (change: NonNullable<ReturnType<Computer["change"]>>) => {
+    update(change.names);
+
+    // A backend tells every page the settings changed, the one saving too
+    if (change.settings) event("SETTINGS_CHANGED", change.settings);
+  };
+
+  const tick = () => {
+    computer.tick(Date.now());
+    update(liveModuleNames);
 
     // In turn for as long as the page is open, as it only hears them once the
     // part that lists them is on screen
@@ -225,7 +244,17 @@ export const fakeSocket = (
     listen: (modules) => {
       for (const module of modules) listening.add(module);
 
-      timer ??= setInterval(tick, interval);
+      if (shared === undefined) {
+        timer ??= setInterval(tick, interval);
+
+        return;
+      }
+
+      // On a stage the frames move together, and no timed notices come
+      leave ??= shared.listen({
+        read: () => update(liveModuleNames),
+        changed: push,
+      });
     },
   };
 
@@ -250,10 +279,12 @@ export const fakeSocket = (
       return;
     }
 
-    const change =
-      signedIn && isHeld(name)
-        ? computer.change(name, message.data)
-        : undefined;
+    const make = (event: Held) =>
+      shared === undefined
+        ? computer.change(event, message.data)
+        : shared.change({ event, request: message.data ?? null });
+
+    const change = signedIn && isHeld(name) ? make(name) : undefined;
 
     if (change === undefined) {
       send({ id, type: "ERROR", subtype: "BAD_REQUEST", message: readOnly });
@@ -262,13 +293,7 @@ export const fakeSocket = (
     }
 
     reply(change.type, change.data);
-
-    for (const module of change.names) {
-      if (listening.has(module)) send(moduleUpdate(computer, module));
-    }
-
-    // A backend tells every page the settings changed, the one saving too
-    if (change.settings) event("SETTINGS_CHANGED", change.settings);
+    push(change);
   };
 
   queueMicrotask(() => {
@@ -307,6 +332,8 @@ export const fakeSocket = (
     close: (code = 1000, reason = "") => {
       clearInterval(timer);
       timer = undefined;
+      leave?.();
+      leave = undefined;
 
       if (readyState === 3) return;
 

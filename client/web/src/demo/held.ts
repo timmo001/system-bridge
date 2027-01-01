@@ -289,13 +289,15 @@ const playerChange = (
   }
 };
 
+/** The player the module's own reading is of. */
+export const reportedPlayer = (media: Modules["media"]): Player | undefined =>
+  media.players.find((player) => player.id === media.player) ??
+  media.players.find((player) => player.name === media.player) ??
+  media.players[0];
+
 const media = held(MediaControl, (request, state) => {
   const { media, audio } = state.base;
-
-  const reported =
-    media.players.find((player) => player.id === media.player) ??
-    media.players.find((player) => player.name === media.player) ??
-    media.players[0];
+  const reported = reportedPlayer(media);
 
   const target =
     request.player === undefined

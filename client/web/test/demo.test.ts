@@ -28,6 +28,7 @@ import { changes } from "../src/demo/held";
 import { fakeHttp } from "../src/demo/http";
 import { liveModuleNames } from "../src/demo/live";
 import { fakeSocket, held, reads, type Read } from "../src/demo/socket";
+import { shareComputer, type SharedChange } from "../src/demo/shared";
 import { readOnly, storagePrefix } from "../src/demo/words";
 
 const openedAt = Date.UTC(2030, 0, 1);
@@ -515,6 +516,149 @@ describe("held changes", () => {
   ])("refuses %s %j", async (event, data) => {
     expect(modules.bluetooth.powered).toBe(true);
     expect(await send(event, data)).toEqual(refusal);
+  });
+});
+
+describe("on a stage", () => {
+  /** A frame's own copy of the shared computer, and what it told the stage. */
+  const frame = (clock: { time: number }, every?: number) => {
+    const told: { change: SharedChange; at: number }[] = [];
+
+    const shared = shareComputer({
+      start: openedAt,
+      now: () => clock.time,
+      tell: (change, at) => told.push({ change, at }),
+      ...(every !== undefined && { every }),
+    });
+
+    return { told, shared, computer: shared.computer };
+  };
+
+  const nothing = () => undefined;
+
+  const play = { event: "MEDIA_CONTROL", request: { action: "PLAY" } } as const;
+
+  const quieter = {
+    event: "MEDIA_CONTROL",
+    request: { action: "VOLUME_DOWN" },
+  } as const;
+
+  test("starts paused, and nothing moves before the first change", () => {
+    const clock = { time: openedAt };
+    const { shared, computer } = frame(clock);
+    const before = computer.modules();
+
+    expect(before.media.status).toBe("PAUSED");
+
+    clock.time += 60_000;
+    shared.listen({ read: nothing, changed: nothing })();
+
+    expect(computer.modules()).toBe(before);
+  });
+
+  test("frames agree, a late one too, and a change never goes back", () => {
+    const clock = { time: openedAt + 3100 };
+    const phone = frame(clock);
+    const computer = frame(clock);
+
+    phone.shared.change(play);
+    clock.time += 7;
+    computer.shared.apply(phone.told[0]?.change, phone.told[0]?.at ?? 0);
+
+    // The first reading, of a moment before the press, doesn't undo it
+    expect(phone.computer.modules().media.position).toBe(
+      startComputer(openedAt).modules().media.position,
+    );
+
+    expect(computer.told).toEqual([]);
+    expect(computer.computer.modules()).toEqual(phone.computer.modules());
+
+    clock.time += 20_000;
+    computer.shared.change(quieter);
+    phone.shared.apply(quieter, clock.time);
+
+    // Both take the readings due at the next moment
+    const late = frame(clock);
+
+    for (const { change, at } of [...phone.told, ...computer.told]) {
+      late.shared.apply(change, at);
+    }
+
+    expect(phone.told).toHaveLength(1);
+    expect(late.told).toEqual([]);
+
+    for (const { computer: other } of [phone, late]) {
+      expect(other.modules()).toEqual(computer.computer.modules());
+      expect(other.history()).toEqual(computer.computer.history());
+    }
+  });
+
+  test("a malformed change does nothing", () => {
+    const { shared, computer } = frame({ time: openedAt + 5000 });
+    const before = computer.modules();
+
+    for (const [change, at] of [
+      [undefined, openedAt],
+      ["PLAY", openedAt],
+      [{ event: "SYSTEM_SHUTDOWN", request: {} }, openedAt],
+      [{ event: "toString", request: {} }, openedAt],
+      [{ event: "MEDIA_CONTROL", request: { action: "DANCE" } }, openedAt],
+      [{ event: "MEDIA_CONTROL" }, openedAt],
+      [play, Number.NaN],
+      [play, openedAt - 1],
+    ] as const) {
+      expect(shared.apply(change, at)).toBeUndefined();
+    }
+
+    expect(computer.modules()).toBe(before);
+  });
+
+  test("less motion means no readings, only changes", () => {
+    const clock = { time: openedAt + 60_000 };
+
+    const shared = shareComputer({
+      start: openedAt,
+      now: () => clock.time,
+      still: () => true,
+      tell: nothing,
+    });
+
+    const usage = shared.computer.modules().cpu;
+
+    shared.change(play);
+
+    expect(shared.computer.modules().media.status).toBe("PLAYING");
+    expect(shared.computer.modules().cpu).toBe(usage);
+  });
+
+  test("the page hears the stage's changes, and no timed notices", async () => {
+    const { shared, computer } = frame({ time: openedAt + 60_000 }, 5);
+    const socket = fakeSocket(computer, { interval: 1, shared });
+    const heard: string[] = [];
+
+    await new Promise<void>((done) => {
+      socket.addEventListener("open", () => done());
+    });
+
+    socket.addEventListener("message", (message) => {
+      heard.push(String("data" in message ? message.data : ""));
+    });
+    socket.send(JSON.stringify({ type: "auth", key: "demo" }));
+    socket.send(
+      JSON.stringify({
+        id: "1",
+        event: "REGISTER_DATA_LISTENER",
+        data: { modules: ["media"] },
+      }),
+    );
+    shared.apply(play, openedAt + 50_000);
+    await Bun.sleep(50);
+    socket.close();
+
+    expect(heard.some((text) => text.includes('"PLAYING"'))).toBe(true);
+    expect(heard.some((text) => text.includes("NOTIFICATION_SENT"))).toBe(
+      false,
+    );
   });
 });
 

@@ -13,6 +13,11 @@
         background: var(--gw-color-surface-default, Canvas);
         color: var(--gw-color-text-primary, CanvasText);
       }
+
+      /* A docs page's stage says what it is itself */
+      [data-stage] > body > gw-banner {
+        display: none;
+      }
     </style>
     <script type="module" src="/src/app.ts"></script>
   </head>

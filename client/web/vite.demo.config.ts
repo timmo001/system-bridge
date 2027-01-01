@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { themeBootScript } from "@timmo001/groundwork-tokens/page";
 import { defineConfig, type Plugin } from "vite";
 
+import { stageBootScript } from "./src/demo/boot";
 import { demoThemeOptions } from "./src/demo/theme";
 import { themeChoices } from "./src/lib/theme-options";
 import app from "./vite.config";
@@ -39,6 +40,11 @@ export default defineConfig({
     {
       name: "theme-boot",
       transformIndexHtml: () => [
+        {
+          tag: "script",
+          children: stageBootScript,
+          injectTo: "head-prepend",
+        },
         {
           tag: "script",
           children: themeBootScript({
