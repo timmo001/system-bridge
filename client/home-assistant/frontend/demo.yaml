@@ -867,6 +867,21 @@ entities:
     attributes:
       friendly_name: Workstation Keep awake
       icon: mdi:coffee-off
+  - entity_id: event.workstation_power
+    state: "2026-12-24T08:15:00+00:00"
+    device_id: workstation
+    platform: system_bridge
+    unique_id: 00000000-0000-4000-8000-000000000001_power
+    translation_key: power
+    original_name: Power
+    attributes:
+      friendly_name: Workstation Power
+      event_types:
+        - sleeping
+        - shutting_down
+        - resumed
+      event_type: resumed
+      icon: mdi:power
   - entity_id: button.workstation_lock
     state: unknown
     device_id: workstation

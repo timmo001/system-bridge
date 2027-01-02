@@ -644,6 +644,14 @@ export const SECTIONS = {
       ...singles(entities, "keep_awake").map((entity) =>
         tile(entity, [{ type: "toggle" }]),
       ),
+      // The last event, such as sleeping or resumed, and when it happened. The
+      // state is that time, while last_changed moves on when the computer
+      // reconnects after each sleep or shutdown. Half the width cuts it off.
+      ...singles(entities, "power").map((entity) => ({
+        ...tile(entity),
+        state_content: ["event_type", "state"],
+        grid_options: { columns: "full" as const },
+      })),
     ]),
 
   services: ({ entities }) => {

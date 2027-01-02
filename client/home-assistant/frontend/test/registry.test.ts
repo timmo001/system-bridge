@@ -211,6 +211,51 @@ test("gates saved command buttons by their key prefix", () => {
   expect(commandButton("2026.12.0b0")).toBe("button.host_back_up");
 });
 
+test("adds the power event from 2027.2, apart from the other power entities", () => {
+  const powerEntries: EntityRegistryEntry[] = [
+    ["event.host_power", "power"],
+    ["button.host_sleep", "power_sleep"],
+    ["select.host_power_profile", "power_profile"],
+    ["switch.host_display_edp_1_power", "display_eDP-1_power", "display_power"],
+  ].map(([entity_id = "", key = "", translation_key = key]) => ({
+    entity_id,
+    device_id: device.id,
+    platform: "system_bridge",
+    unique_id: `${UUID}_${key}`,
+    translation_key,
+    name: null,
+    original_name: null,
+    hidden_by: null,
+  }));
+
+  const single = (version: string) => [
+    ...groupEntities(
+      {
+        config: { version },
+        states: Object.fromEntries(
+          powerEntries.map(({ entity_id }) => [
+            entity_id,
+            { entity_id, state: "unknown" },
+          ]),
+        ),
+      },
+      device,
+      powerEntries,
+    ).single,
+  ];
+
+  const existing: [string, string][] = [
+    ["power_sleep", "button.host_sleep"],
+    ["power_profile", "select.host_power_profile"],
+  ];
+
+  expect(single("2027.1.3")).toEqual(existing);
+  expect(single("2027.2.0b0")).toEqual([
+    ["power", "event.host_power"],
+    ...existing,
+  ]);
+});
+
 test("adds display controls from 2026.12", () => {
   const brightness = (version: string) =>
     groupEntities({ config: { version }, states }, device, entries)

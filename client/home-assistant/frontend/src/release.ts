@@ -76,6 +76,8 @@ export const RELEASE_GATES = new Map([
   ["power_profile", "2026.12"],
   // Core #191285
   ["notification", "2026.12"],
+  // Core #200729
+  ["power", "2027.2"],
   // Saved command buttons, keyed `command_<id>`, so gated by this prefix
   [COMMAND_KEY_PREFIX, "2026.12"],
   // Core #199924
@@ -176,7 +178,7 @@ export const SECTION_RELEASES = new Map([
   ),
   gatedSection("saved-commands", COMMAND_KEY_PREFIX),
   gatedSection("notifications", "notification"),
-  gatedSection("power", "power_profile", "keep_awake"),
+  gatedSection("power", "power_profile", "keep_awake", "power"),
   gatedSection("services", "services_busy", "service_health"),
 ]);
 

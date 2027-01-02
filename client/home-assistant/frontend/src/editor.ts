@@ -236,7 +236,8 @@ const SECTION_DESCRIPTIONS: Record<SectionName, string> = {
   "saved-commands": "A button for each saved command.",
   notifications:
     "The notify entity, and the last notification event, such as clicked or closed.",
-  power: "The power profile, and a switch to keep the device awake.",
+  power:
+    "The power profile, a switch to keep the device awake, and the last power event, such as sleeping or resumed.",
   services:
     "Whether anything is busy, what needs attention, and the health of each service, timer and check.",
   system: "Device power usage and whether the camera is in use.",

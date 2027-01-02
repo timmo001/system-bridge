@@ -184,3 +184,22 @@ test("gates the Services page and section at 2027.1", () => {
   expect(PAGE_RELEASES.get("services")).toBe("2027.1");
   expect(SECTION_RELEASES.get("services")).toBe("2027.1");
 });
+
+test("shows the power event in Power and not among the command buttons", () => {
+  const power = entities([
+    ["power", "event.host_power"],
+    ["power_sleep", "button.host_sleep"],
+    ["power_profile", "select.host_power_profile"],
+  ]);
+
+  const shown = (section: SectionName) =>
+    build(power, [section])?.cards.flatMap((card) =>
+      "entity" in card ? [card.entity] : [],
+    );
+
+  expect(shown("power")).toEqual([
+    "select.host_power_profile",
+    "event.host_power",
+  ]);
+  expect(shown("power-commands")).toEqual(["button.host_sleep"]);
+});
