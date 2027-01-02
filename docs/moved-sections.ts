@@ -14,6 +14,14 @@ export type MovedSections = Readonly<Record<string, Readonly<Record<string, stri
 const movedSections = {
   "/": {
     "what-it-reports": "/features/monitoring#what-it-reports",
+    "get-started": "/#install",
+    "everything-here": "/#what-it-does",
+    using: "/using",
+    features: "/features",
+    api: "/api",
+    developing: "/developing",
+    "privacy-and-agents": "/privacy",
+    "get-help": "/#questions",
   },
   "/install": {
     "code-signing-policy": "/install/windows#code-signing-policy",

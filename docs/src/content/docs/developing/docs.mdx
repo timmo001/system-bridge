@@ -46,9 +46,9 @@ Keep the heading text when you move it so the ID stays the same. Update links in
 
 ## Layout and images
 
-`docs/components.ts` sets up the home banner, the header search and GitHub link, and the site's MDX components. Import components there directly, as Blume reads the file without running it. `docs/theme.css` imports docs-kit's styles and the Bridge theme. Make shared layout and theme changes in Groundwork.
+`docs/components.ts` sets up the header search and GitHub link, the home page's demo, install and question parts, and the site's other MDX components. Import components there directly, as Blume reads the file without running it. `docs/theme.css` imports docs-kit's styles and the Bridge theme. Make shared layout and theme changes in Groundwork.
 
-Edit `.resources/system-bridge-logo.svg` in the repository root, then run `mise run generate:icons`. It updates the header and banner logos in `docs/public/` and the source for share cards in `docs/src/assets/logo.svg`. To rebuild just the brand images from that copy, run `bun run brand` in `docs/`.
+Edit `.resources/system-bridge-logo.svg` in the repository root, then run `mise run generate:icons`. It updates the header logos in `docs/public/` and the source for share cards in `docs/src/assets/logo.svg`. To rebuild just the brand images from that copy, run `bun run brand` in `docs/`.
 
 ## Check the site
 

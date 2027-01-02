@@ -17,7 +17,7 @@ From the repo root: `mise run docs:build`, `mise run docs:validate` and `mise ru
 
 ## Stack
 
-- Blume (Astro-based) with `@timmo001/docs-kit` for the config, home banner, header GitHub link and theme.
+- Blume (Astro-based) with `@timmo001/docs-kit` for the config, home page parts, header GitHub link and theme.
 - Server output on Cloudflare Workers, so the docs MCP server at `/mcp` works. `llms.txt`, `llms-full.txt` and a Markdown copy of each page are generated too.
 - Bun only. Pin dependencies to exact versions.
 
@@ -28,7 +28,7 @@ From the repo root: `mise run docs:build`, `mise run docs:validate` and `mise ru
 - Layout and MDX components: `components.ts`. Blume reads it without running it, so import components there directly. The site's own components are in `components/`.
 - Where each section of a split page went: `moved-sections.ts`.
 - Theme: `theme.css`, which starts with docs-kit's theme import.
-- Logos: `public/logo-light.svg` and `public/logo-dark.svg` for the header and banner, `src/assets/logo.svg` for share cards and brand images.
+- Logos: `public/logo-light.svg` and `public/logo-dark.svg` for the header, `src/assets/logo.svg` for share cards and brand images.
 - Generated: `.blume/`, `.blume-verify/` and `dist/`. Never edit them.
 
 ## Writing pages

@@ -52,7 +52,7 @@ Use Blume's `Card` and `CardGroup` only for links off the site. Icons are Lucide
    { label: "Features", root: "/features", items: ["/features/monitoring", "/features/commands"] }
    ```
 
-2. Add it to the section hub's `PageCards`, and to the home page's "Everything here" list when it's a section's main page.
+2. Add it to the section hub's `PageCards`.
 
 3. When a page moves or is renamed, add a redirect from the old route in the same file:
 

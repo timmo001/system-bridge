@@ -1,6 +1,7 @@
 ---
 title: System Bridge
 description: Monitor and control your system from the web client, Home Assistant, the terminal or your own code.
+mode: custom
 search:
   keywords:
     - overview
@@ -10,55 +11,131 @@ search:
     - Home Assistant integration
 ---
 
-System Bridge runs on your computer and shares what it's doing, such as CPU, memory, disks, media and Discord, with the [web client](/using/web-client), [Home Assistant](/using/home-assistant), the [CLI](/using/cli) and your own code. It can also control your computer: play and pause media, show notifications, run commands you choose, and more.
+<LandingOpening headline="Control your computer from your phone.">
+  <a slot="actions" href="#install">Install</a>
+  <a slot="actions" href="/using">Read the docs</a>
+  <DemoStage
+    hint="Try it: press play on the phone, and watch the computer."
+    frames={[
+      { name: "phone", src: "/embeds/demo/#/media", title: "System Bridge on a phone, with made-up data", label: "Your phone", width: 376 },
+      { name: "computer", src: "/embeds/demo/#/media", title: "System Bridge on the computer, with made-up data", label: "Your computer", note: "Workstation", width: 720, scaleBelow: 600, scaledHeight: 420 },
+    ]}
+  >
+    <span slot="note">The real web client twice, sharing one made-up computer. Nothing leaves this page.</span>
+  </DemoStage>
+</LandingOpening>
 
 <MovedSections />
 
-## Get started
+## Install it on your computer [#install]
 
-<PageCards paths={["/demo", "/install", "/running", "/keys"]} />
+<InstallSwitch>
+  <InstallOption platform="Linux" variant="Arch">
 
-Windows releases are signed through SignPath, as set out in the [Code signing policy](/install/windows#code-signing-policy).
+```bash
+yay -S system-bridge
+```
 
-## Everything here
+From the AUR. [There's a signed pacman repository too.](/install/linux)
 
-Each section has a tab in the header. Search covers every page, including the event names, commands and fields in code blocks.
+  </InstallOption>
+  <InstallOption platform="Linux" variant="Debian / Ubuntu">
 
-### [Using](/using)
+Add the signing key, check the fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA`, then add the repository:
 
-The apps and clients that show System Bridge and control it, on the computer and from other devices.
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/timmo.asc https://packages.timmo.dev/timmo-arch-repo.asc
+gpg --show-keys /etc/apt/keyrings/timmo.asc
+sudo curl -fsSL -o /etc/apt/sources.list.d/timmo.sources https://packages.timmo.dev/apt/timmo.sources
+```
 
-<PageCards paths={["/using/desktop", "/using/web-client", "/using/android", "/using/home-assistant", "/using/omarchy", "/using/cli"]} cols={3} />
+```bash
+sudo apt update
+sudo apt install system-bridge
+```
 
-### [Features](/features)
+  </InstallOption>
+  <InstallOption platform="Linux" variant="Fedora">
 
-What it reads from your computer, and what it can do on it.
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/timmo.repo https://packages.timmo.dev/rpm/timmo.repo
+sudo dnf install system-bridge
+```
 
-<PageCards paths={["/features/monitoring", "/features/remote-control", "/features/media", "/features/power", "/features/desktop", "/features/devices", "/features/notifications", "/features/commands", "/features/services", "/features/discord"]} cols={3} />
+Check the key's fingerprint is `F94469C08E3B717014E2815FA026A3671E9151DA` when asked. On RHEL 8 and 9, [install from a release](/install/linux).
 
-### [API](/api)
+  </InstallOption>
+  <InstallOption platform="Linux" variant="NixOS">
 
-The HTTP, WebSocket and MCP interfaces, every data module, and the connectors for your own code.
+```bash
+nix run github:timmo001/system-bridge -- backend --open-web-client
+```
 
-<PageCards paths={["/api/websocket", "/api/http", "/api/mcp", "/api/data", "/api/connectors"]} cols={3} />
+Runs the latest development build on x86_64, without installing.
 
-### [Developing](/developing)
+  </InstallOption>
+  <InstallOption platform="Linux" variant="mise">
 
-Build System Bridge from source, run its checks, and work on its clients, connectors and docs.
+```bash
+mise use -g aqua:timmo001/system-bridge
+```
 
-<PageCards paths={["/developing/building", "/developing/checks", "/developing/clients", "/developing/connectors", "/developing/mcp-server", "/developing/docs"]} cols={3} />
+No service or autostart entry, and [a few libraries to add](/install/linux).
 
-## Privacy and agents
+  </InstallOption>
+  <InstallOption platform="Windows">
 
-<PageCards paths={["/privacy", "/llms"]} />
+Download `system-bridge-<version>-setup.exe` from [the releases page](https://github.com/timmo001/system-bridge/releases), run it, then open System Bridge from the Start Menu.
 
-## Get help
+The installer is [signed through SignPath](/install/windows#code-signing-policy). Or with mise:
 
-<CardGroup cols={2}>
-  <Card title="Discussions" href="https://github.com/timmo001/system-bridge/discussions" icon="messages-square">
-    Ask questions and get help.
-  </Card>
-  <Card title="Issues" href="https://github.com/timmo001/system-bridge/issues" icon="bug">
-    Report a bug or suggest a feature.
-  </Card>
-</CardGroup>
+```powershell
+mise use -g aqua:timmo001/system-bridge
+```
+
+  </InstallOption>
+  <InstallOption platform="macOS">
+
+Experimental, with no prebuilt packages. [Build it from source](/install/macos) to try it.
+
+  </InstallOption>
+</InstallSwitch>
+
+### Then add your phone
+
+Get the Android app (Android 14 or later) [from F-Droid, Obtainium or the APK](/using/android). On the computer, open **Settings > Devices**, select **Make a pairing code**, and scan it with the app.
+
+## What it does
+
+<FeatureGrid>
+  <Feature title="Shows what your computer is doing" href="/features/monitoring" link="Monitoring">
+    CPU, memory, disks, media, Discord and more.
+  </Feature>
+  <Feature title="Controls it" href="/features/remote-control" link="Remote control">
+    Play and pause media, show notifications and run commands you choose.
+  </Feature>
+  <Feature title="Works where you are" href="/using" link="Using it">
+    The web client, Android, Home Assistant, Omarchy and the command line.
+  </Feature>
+  <Feature title="Answers your code and agents" href="/api" link="API">
+    HTTP and WebSocket APIs, and an MCP server.
+  </Feature>
+</FeatureGrid>
+
+## Questions
+
+<Question question="Does my data go to the cloud?">
+  No. There are no accounts, telemetry, analytics or crash reporting, and your system data is never sent anywhere. [What it does connect to](/privacy).
+</Question>
+<Question question="Who can control my computer?">
+  Clients with a key. Give each app, device or script its own, so you can sign one out without affecting the others. [Keys](/keys).
+</Question>
+<Question question="Is the connection encrypted?">
+  Not by itself: it uses plain HTTP and WebSocket. Use it on networks you trust, or put it behind a TLS proxy or VPN.
+</Question>
+<Question question="Can a coding agent use it?">
+  Yes, through its MCP server, with a key. [MCP](/api/mcp).
+</Question>
+
+[Discussions](https://github.com/timmo001/system-bridge/discussions) · [Issues](https://github.com/timmo001/system-bridge/issues) · [Changelog](https://system-bridge.timmo.dev/changelog) · [Privacy](/privacy) · [llms.txt](https://system-bridge.timmo.dev/llms.txt)
