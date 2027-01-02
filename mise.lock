@@ -375,7 +375,7 @@ specifiers = ["0.25.0"]
 version = "1.38.0"
 backend = "pipx:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/pipx-yamllint/1.38.0", digest = "sha256:75d8d19d279e54d443fa22822aeaeebef75b34d7f6a6fe5a70848fe8e9cefee8" }
+uv = { path = ".mise/locks/pipx-yamllint/1.38.0", digest = "sha256:73c365802a43c55705c535a015ddfd0fe93a350f4d096eb3659aea8686d6ee31" }
 
 [[tools.pkl]]
 version = "0.33.2"
