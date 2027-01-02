@@ -40,3 +40,5 @@ The scripts are a starting point, not a drop-in. They may be out of date or miss
 ## Measuring
 
 Measure before and after a task change: the runner's own timings (mise prints them per task), or `hyperfine` for repeated runs. Keep the change only if it is faster without making failures harder to read.
+
+When the machine is busy or the verdict has to stand up (CPU time, wall time and peak memory), load `strobe` and use `strobe run` instead of `hyperfine`.

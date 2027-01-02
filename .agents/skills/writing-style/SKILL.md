@@ -18,10 +18,9 @@ Judge the voice against the owner's existing work. Edit for clarity and accuracy
 
 Drafting the text is never permission to perform the action.
 
-- Never create, amend, or push a commit unless the user explicitly asks.
-- Never open, edit, comment on, or close a pull request or issue unless the user explicitly asks.
-- Producing a commit message, PR description, or issue body on request does not authorise committing, pushing, or submitting it. Hand back the text and stop.
-- Any action the user must explicitly request, never assume it. When unsure, ask first.
+- Commit, push, open, edit or close a pull request or issue only when the user asks or their own instructions say to. When unsure, ask first.
+- Never reply, comment or post a review as the user unless they approved those exact words, a comment sent with closing or merging included. The one exception is a reply to a bot that needs to know something or would otherwise repeat itself.
+- Producing a commit message, PR description, issue body or comment on request doesn't commit, push or send it. Hand back the text and stop.
 
 ## General rules
 
@@ -33,6 +32,7 @@ Apply these rules to all writing covered by this skill. Follow AGENTS.md for cha
 - Use everyday words when they say the same thing. Avoid jargon, abstract labels, and fancy wording for simple ideas. Keep technical terms when they add precision the reader needs; explain unfamiliar ones briefly. Before finishing, replace any phrase that makes the reader decode what you mean.
 - Spelling: UK English by default (centralise, behaviour, colour, optimise, cancelled, licence as a noun); follow the repo's locale where it sets a different one. See "Defer to house style".
 - Be concrete and specific over vague summary.
+- No meta-fluff anywhere, including UIs, websites, docs, commits, PRs, issues, messages, comments and chat. Never write self-narrating subtitles, commentary about the text or interface itself, redundant counts, or filler details the reader doesn't need.
 
 ## Banned wording
 
@@ -74,6 +74,7 @@ When only the wording needs changing, preserve quotations, code, commands, paths
 - Lead with the point. Cut openings such as "Let's dive in" and remove assistant greetings, praise, and offers of further help from the finished text. Keep greetings where the format calls for them, such as a letter.
 - Remove empty contrasts such as "not just X, but Y" and rebuttals to objections nobody raised. Keep a contrast when both sides convey facts or it corrects a real misunderstanding.
 - State the facts without exaggerating their importance or claiming unnamed experts agree. Say what changed instead of calling it "a pivotal improvement"; name a source only when it is available.
+- In documentation, credit other people's work and cite what a sentence rests on (a quote, number, finding or doubtful claim) with a plain Markdown footnote: who, which part is theirs, and a link straight to it. Open the source first. A link that already names its tool or page needs none, nor do the project's own pages.
 - Cut duplicated work: a heading restated in its first sentence, a punchy closer repeating the paragraph, or a generic conclusion after the answer is complete. Keep summaries that help readers navigate long documents.
 - Check repeated sentence frames, forced three-part lists, and decorative bold labels (bold labels that group bullets by area, as in PR descriptions, are fine). Give each distinct point the space it needs. Keep useful lists, headings, tables, and required templates; do not impose sentence-length or item-count quotas.
 - Prefer simple verbs such as "is", "has", and "uses" when they express the relationship. Use active voice when the actor matters; keep passive voice when it is clearer. Trim stacked qualifiers without removing real uncertainty: "may fail" must not become "fails".
@@ -104,7 +105,7 @@ Size the description to the change. Most PRs need a sentence or two, such as "Fi
 - Inside a repo template, write in its description section (such as "Proposed change"), put links and screenshots in the template's own fields when it has them, and keep everything else, removing only what the template says to. Tick the boxes that are true for the change, following any rules the repo sets for them. When the user reviews the text and ticks or unticks boxes, or says which to tick in their notes, keep exactly their choices.
 - Never add placeholders or notes to the author, such as "Add screenshots here", "Insert issue link", or `<!-- TODO -->`, whether drafting or editing an existing description. Leave a section empty if you have nothing for it. This applies only to text you add: keep the template's own comments, prompts, and placeholders (such as `fixes #`) exactly as written.
 - Issues: a clear title can stand alone for small tasks; add a line or link when it needs context. Use a checklist for tracking issues. For bug templates, give the problem in a sentence plus logs.
-- Show every new issue to the user as a draft, with its title, body and labels, before creating it, even when they asked for it to be created. Make each task concrete: research the code first and split it into one issue per piece of work, rather than one issue that says "look into it".
+- Show a new issue to the user as a draft, with its title, body and labels, before creating it, even when they asked for it to be created, unless their instructions say to open it straight away. Make each task concrete: research the code first and split it into one issue per piece of work, rather than one issue that says "look into it".
 - Label every issue you create or draft when you can set labels on the repository (`gh label list --repo <owner>/<repo>`). In other people's or organisations' repositories, use only existing labels. In the user's own repositories, label from the Groundwork scheme (`groundwork-conventions`): a type, a status when it has one, and an area when it's about one part. Suggest a new area in the draft when none fits, and add it only once they agree.
 
 Longer examples, each a complete body; read the one closest to the change before drafting:
@@ -130,10 +131,9 @@ Write in the first person, as yourself, like a reply to a colleague.
 
 ### As you or as the bot
 
-A comment goes up as the user unless they ask for their bot (`github-bot-posts`), with one standing exception: Upkeep's Shepherd. On a pull request it looks after:
+A comment goes up as the user unless they ask for their bot (`github-bot-posts`). A fix that does what was asked needs no reply; its thread is just resolved.
 
-- **As the user:** short replies, a line or two, only to turn something down, to explain a fix that differs from what was suggested, or to answer a question. Write them in the user's voice, as above. A fix that does what was asked gets no reply; its thread is just resolved.
-- **As the bot:** evidence, such as the tests that were run and what they showed, with the bot's one-line footnote. Facts only, no opinions or decisions: those are the user's.
+Upkeep's Shepherd never replies to people: it tells the user what a person raised, and any answer is theirs to write. All it posts is a reply to a bot that needs to know something.
 
 Longer examples:
 
@@ -149,6 +149,7 @@ Longer examples:
 ## User-facing strings (notifications, UI, errors)
 
 - Short, plain, and natural. Say the thing.
+- Let labels and state speak for themselves. Add helper text only when the user would otherwise make a mistake or miss a real limit.
 - Match the tone of the app's existing messages and labels.
 - For errors, state what failed and a known recovery step when available. Keep essential conditions and placeholders even when space is tight.
 
@@ -163,3 +164,5 @@ Longer examples:
 - Marketing tagline: "A powerful, robust utility that effortlessly runs your tasks." Prefer: "A utility to run common tasks".
 - Empty contrast: "This is not just a cache; it is a way to avoid repeated requests." Prefer: "The cache avoids repeated requests".
 - Stacked uncertainty: "The request could potentially fail after 30 seconds." Prefer: "The request may fail after 30 seconds". Keep both the uncertainty and the duration.
+- Meta-fluff in a UI: "5 of the 6 featured, one at a time. 5 have music, off until you turn it on." under a button. Prefer: nothing; the controls show their own state.
+- Meta-fluff in docs: "This section explains how to install the tool." under an "Install" heading. Prefer: go straight to the steps.

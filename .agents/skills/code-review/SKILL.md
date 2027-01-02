@@ -31,4 +31,4 @@ Quote code or include a short example only when it helps establish the problem. 
 
 Lead with findings ordered by severity, then material open questions or remaining risks. Keep requirements and repository conventions in view without forcing separate report sections. If there are no concrete findings, say so and briefly state any verification limits. Give an approval recommendation when requested.
 
-Keep the review read-only unless edits are separately requested. Posting review comments, changing PR text, and switching the user's checkout each require the appropriate explicit authorisation. Use the available read-only GitHub tools for PR context; consult owning docs or source for uncertain API behaviour.
+Keep the review read-only unless edits are separately requested. Posting a review or comment as the user needs their approval of the exact words; changing PR text and switching the user's checkout need their say-so. Use the available read-only GitHub tools for PR context; consult owning docs or source for uncertain API behaviour.

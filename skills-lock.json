@@ -10,10 +10,10 @@
       "sourceType": "github"
     },
     "code-review": {
-      "commit": "1c22f7a17f641176a64fce74c0839ee01995e2f2",
-      "computedHash": "b0ea3e346a8296978b8f9c218adcff9c74b75450b72c4a19bebb00ab4d41ccf1",
+      "commit": "9bd81164d63d768d01f95372e9d8cda8f1899467",
+      "computedHash": "27e8d4eb2f3c15fa178636144e8eeadb58d9389ad3885cebe8508e0a00f292d0",
       "installMode": "copy",
-      "ref": "1c22f7a17f641176a64fce74c0839ee01995e2f2",
+      "ref": "9bd81164d63d768d01f95372e9d8cda8f1899467",
       "skillPath": "code-review/SKILL.md",
       "source": "timmo001/skills",
       "sourceType": "github"
@@ -76,19 +76,19 @@
       "sourceType": "github"
     },
     "task-runners": {
-      "commit": "4b26e5f7c3c4a9710ef0af7a39af6be63d445748",
-      "computedHash": "4d9559262d7ce63b6b42a8994fd9c488ee96cfd3d71a412a562297d2dcc26098",
+      "commit": "9bd81164d63d768d01f95372e9d8cda8f1899467",
+      "computedHash": "b473506787a76c693cdced97727ba1750c647c1c063a8785ee988a0c4b5592ad",
       "installMode": "copy",
-      "ref": "4b26e5f7c3c4a9710ef0af7a39af6be63d445748",
+      "ref": "9bd81164d63d768d01f95372e9d8cda8f1899467",
       "skillPath": "task-runners/SKILL.md",
       "source": "timmo001/skills",
       "sourceType": "github"
     },
     "testing": {
-      "commit": "5c294f7fbf276512d38fadc1eaf27d695c53fa93",
-      "computedHash": "dc6e4bc28d77143e578dc151da6083e7c649bcdc2aef3f9d82eeaf467acf1a75",
+      "commit": "9bd81164d63d768d01f95372e9d8cda8f1899467",
+      "computedHash": "f63cf7ddaee3a5ba268d5789fd44f248c1e3ec7b6337b2a513658516702a4aca",
       "installMode": "copy",
-      "ref": "5c294f7fbf276512d38fadc1eaf27d695c53fa93",
+      "ref": "9bd81164d63d768d01f95372e9d8cda8f1899467",
       "skillPath": "testing/SKILL.md",
       "source": "timmo001/skills",
       "sourceType": "github"
@@ -103,10 +103,10 @@
       "sourceType": "github"
     },
     "writing-style": {
-      "commit": "af1de1e7a849d3e2efa96c747d738fac9beb3308",
-      "computedHash": "c24a9eca5c2eeae11d23cb73da284c01f3f26ab862b745c1b4a9fdaccb21d73c",
+      "commit": "9bd81164d63d768d01f95372e9d8cda8f1899467",
+      "computedHash": "b1194b616f93731a3110bd45f545f0611d87c8df4ac655b6d8e5fe1ccfdd5b71",
       "installMode": "copy",
-      "ref": "af1de1e7a849d3e2efa96c747d738fac9beb3308",
+      "ref": "9bd81164d63d768d01f95372e9d8cda8f1899467",
       "skillPath": "writing-style/SKILL.md",
       "source": "timmo001/skills",
       "sourceType": "github"
