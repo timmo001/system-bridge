@@ -98,8 +98,12 @@ buildGoModule {
   # files, so build from the module cache instead
   proxyVendor = true;
   vendorHash = "sha256-FnP2ErKy84hH872ovAaAGBHwoLOJh8lThezfe3SFhlc=";
-  # As with the web client's modules, keep the commit out of the name
-  overrideModAttrs = _: _: { name = "system-bridge-go-modules"; };
+  # As with the web client's modules, keep the commit out of the name, and
+  # clear preBuild so downloading Go modules doesn't build the web client first
+  overrideModAttrs = _: _: {
+    name = "system-bridge-go-modules";
+    preBuild = "";
+  };
 
   subPackages = [ "." ];
 
