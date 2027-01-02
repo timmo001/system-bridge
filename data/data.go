@@ -18,6 +18,7 @@ import (
 	"github.com/shirou/gopsutil/v4/host"
 	"github.com/timmo001/system-bridge/bus"
 	data_module "github.com/timmo001/system-bridge/data/module"
+	"github.com/timmo001/system-bridge/services"
 	"github.com/timmo001/system-bridge/types"
 	"github.com/timmo001/system-bridge/utils"
 )
@@ -84,8 +85,26 @@ func NewDataStore() (*DataStore, error) {
 		}
 		ds.Register(module)
 	}
+	ds.restoreServices()
 
 	return ds, nil
+}
+
+// restoreServices gives the services reader the report saved by the last run.
+// Clients get that report until the first read, so if the settings can't be
+// loaded by then, its providers are the ones to show as failed.
+func (d *DataStore) restoreServices() {
+	module := types.Module{Name: types.ModuleServices}
+	if err := d.loadModuleData(&module); err != nil {
+		slog.Warn("Failed to load the saved services", "error", err)
+		return
+	}
+	saved, err := services.FromModuleData(module.Data)
+	if err != nil {
+		slog.Warn("Failed to read the saved services", "error", err)
+		return
+	}
+	services.Default.Restore(saved)
 }
 
 func (d *DataStore) Register(u types.Updater) {

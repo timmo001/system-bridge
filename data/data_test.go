@@ -11,9 +11,11 @@ import (
 	"time"
 
 	"github.com/shirou/gopsutil/v4/host"
+	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/timmo001/system-bridge/bus"
+	"github.com/timmo001/system-bridge/services"
 	"github.com/timmo001/system-bridge/types"
 )
 
@@ -532,6 +534,53 @@ func TestDataStore_SavedSystemDataHasThisBootTime(t *testing.T) {
 	assert.Equal(t, "saved", data["hostname"])
 	// The clock being set can move it by a second between the two readings
 	assert.InDelta(t, bootTime, data["boot_time"], 2)
+}
+
+// Clients get the last run's services until the first read. If the settings
+// can't be loaded by then, that report mustn't keep looking current.
+func TestDataStore_SavedServicesFailWithUnreadableSettings(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", dir)
+	// Viper keeps every directory it has been given, so forget them all
+	viper.Reset()
+	before := services.Default
+	services.Default = services.NewReader()
+	t.Cleanup(func() {
+		services.Default = before
+		viper.Reset()
+	})
+
+	file, err := moduleDataFile(types.ModuleServices)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(file, []byte(`{"module":"services","data":{"providers":[{"id":"dot","updated":1000,"error":null}],`+
+		`"items":[{"provider":"dot","id":"backup","label":"Backup","kind":"timer","health":"ok"}],`+
+		`"busy":[{"provider":"dot","item":"backup","label":"Backup","since":null}],"errors":[]},"updated":"2023-11-14T22:13:20Z"}`), 0o600))
+	settingsFile := filepath.Join(dir, "settings.json")
+	require.NoError(t, os.WriteFile(settingsFile, []byte(`{"services":`), 0o600))
+
+	ds, err := NewDataStore()
+	require.NoError(t, err)
+	read := func() types.ServicesData {
+		require.NoError(t, ds.TriggerModuleUpdate(types.ModuleServices))
+		data, ok := ds.GetAllModuleData()[types.ModuleServices].(types.ServicesData)
+		require.True(t, ok)
+		return data
+	}
+
+	failed := read()
+	require.Len(t, failed.Providers, 1)
+	require.NotNil(t, failed.Providers[0].Error)
+	assert.Contains(t, *failed.Providers[0].Error, "load settings")
+	require.NotNil(t, failed.Providers[0].Updated)
+	assert.Equal(t, int64(1000), *failed.Providers[0].Updated, "keeps when it last read")
+	require.Len(t, failed.Items, 1)
+	assert.Equal(t, types.ServiceHealthStale, failed.Items[0].Health)
+	assert.Len(t, failed.Busy, 1, "still busy, rather than reading as idle")
+
+	require.NoError(t, os.WriteFile(settingsFile, []byte(`{"services":{"providers":[{"id":"dot","list":["echo","{\"version\":1,\"items\":[]}"]}]}}`), 0o600))
+	recovered := read()
+	require.Len(t, recovered.Providers, 1)
+	assert.Nil(t, recovered.Providers[0].Error)
 }
 
 // A full or read-only disk must not stop live data

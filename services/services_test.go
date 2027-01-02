@@ -43,6 +43,46 @@ func TestFailingProviderKeepsItsItemsAsStale(t *testing.T) {
 	assert.Equal(t, first.Busy, second.Busy, "still busy, rather than reading as idle")
 }
 
+// A read that began before the settings failed mustn't hide that they have
+func TestSlowReadDoesNotReplaceLaterFail(t *testing.T) {
+	providers := []settings.SettingsServiceProvider{{ID: "dot", List: []string{"dot"}}}
+	for name, readBefore := range map[string]bool{"providers known": true, "first read": false} {
+		t.Run(name, func(t *testing.T) {
+			slow := false
+			started, finish := make(chan struct{}), make(chan struct{})
+			reader := NewReader()
+			reader.list = func(context.Context, []string) ([]byte, error) {
+				if slow {
+					close(started)
+					<-finish
+				}
+				return []byte(busyDocument), nil
+			}
+			if readBefore {
+				reader.Read(context.Background(), providers)
+			}
+
+			slow = true
+			result := make(chan types.ServicesData)
+			go func() { result <- reader.Read(context.Background(), providers) }()
+			<-started
+			_, known := reader.Fail(errors.New("couldn't load settings"))
+			assert.Equal(t, readBefore, known)
+			close(finish)
+			late := <-result
+
+			require.Len(t, late.Providers, 1)
+			require.NotNil(t, late.Providers[0].Error)
+			assert.Equal(t, "couldn't load settings", *late.Providers[0].Error)
+			require.Len(t, late.Items, 2)
+			assert.Equal(t, types.ServiceHealthStale, late.Items[0].Health)
+
+			slow = false
+			assert.Nil(t, reader.Read(context.Background(), providers).Providers[0].Error)
+		})
+	}
+}
+
 func TestFailingProviderWithNothingReadYet(t *testing.T) {
 	reader := NewReader()
 	reader.list = func(context.Context, []string) ([]byte, error) { return nil, errors.New("not found") }

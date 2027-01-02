@@ -20,6 +20,12 @@ type Reader struct {
 	last map[string]lastReading
 	// providers are the ones in the last report
 	providers []settings.SettingsServiceProvider
+	// started counts the calls to Read and Fail, and reported is the newest
+	// call to have finished: its report, and its error when it was a Fail
+	started  int
+	reported int
+	latest   types.ServicesData
+	failure  error
 	// list runs a provider's list command; tests replace it
 	list func(context.Context, []string) ([]byte, error)
 	now  func() time.Time
@@ -43,9 +49,52 @@ func NewReader() *Reader {
 	return &Reader{last: map[string]lastReading{}, list: list, now: time.Now}
 }
 
+// Restore takes the report saved by the last run as the last good read, so the
+// providers are known before the first read. It does nothing after that read.
+// The items have no actions, as a provider's act command isn't saved.
+func (r *Reader) Restore(saved types.ServicesData) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.started > 0 {
+		return
+	}
+	r.providers = nil
+	for _, provider := range saved.Providers {
+		r.providers = append(r.providers, settings.SettingsServiceProvider{ID: provider.ID})
+		// Without this it has never been read
+		if provider.Updated == nil {
+			continue
+		}
+		last := lastReading{updated: *provider.Updated}
+		for _, item := range saved.Items {
+			if item.Provider == provider.ID {
+				last.items = append(last.items, item)
+			}
+		}
+		for _, busy := range saved.Busy {
+			if busy.Provider == provider.ID {
+				last.busy = append(last.busy, busy)
+			}
+		}
+		for _, reported := range saved.Errors {
+			if reported.Provider == provider.ID {
+				last.errors = append(last.errors, reported)
+			}
+		}
+		r.last[provider.ID] = last
+	}
+}
+
 // Read runs every provider's list command at once and merges what they
-// report, in the order the providers are set
+// report, in the order the providers are set. When a later call finished
+// first, its report stands: a slow read mustn't replace a newer one, or hide
+// that the settings have since failed.
 func (r *Reader) Read(ctx context.Context, providers []settings.SettingsServiceProvider) types.ServicesData {
+	r.mu.Lock()
+	r.started++
+	call := r.started
+	r.mu.Unlock()
+
 	outcomes := make([]outcome, len(providers))
 	var wg sync.WaitGroup
 	for i, provider := range providers {
@@ -64,7 +113,27 @@ func (r *Reader) Read(ctx context.Context, providers []settings.SettingsServiceP
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.report(providers, outcomes)
+	if call < r.reported {
+		// A Fail with no providers known then had no report, so make it now,
+		// from what this read found
+		if r.failure != nil && len(r.providers) == 0 {
+			r.report(providers, outcomes)
+			r.latest = r.report(providers, failed(r.failure, len(providers)))
+		}
+		return r.latest
+	}
+	r.reported, r.failure = call, nil
+	r.latest = r.report(providers, outcomes)
+	return r.latest
+}
+
+// failed is the outcome of count providers that all failed with err
+func failed(err error, count int) []outcome {
+	outcomes := make([]outcome, count)
+	for i := range outcomes {
+		outcomes[i].err = err
+	}
+	return outcomes
 }
 
 // Fail is the last report with every provider failed for the same reason,
@@ -74,14 +143,13 @@ func (r *Reader) Read(ctx context.Context, providers []settings.SettingsServiceP
 func (r *Reader) Fail(err error) (types.ServicesData, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.started++
+	r.reported, r.failure = r.started, err
 	if len(r.providers) == 0 {
 		return types.ServicesData{}, false
 	}
-	outcomes := make([]outcome, len(r.providers))
-	for i := range outcomes {
-		outcomes[i].err = err
-	}
-	return r.report(r.providers, outcomes), true
+	r.latest = r.report(r.providers, failed(err, len(r.providers)))
+	return r.latest, true
 }
 
 // report merges what came of reading each provider, showing a failed one's
