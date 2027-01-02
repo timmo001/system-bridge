@@ -9,9 +9,10 @@ import type {
   SettingsMediaDirectory,
 } from "@timmo001/effect-system-bridge";
 import { Struct } from "effect";
-import { html } from "lit";
+import { html, type PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
+import { DirtyState } from "@timmo001/groundwork-ui/dirty.ts";
 import "@timmo001/groundwork-ui/define/gw-button.ts";
 import "@timmo001/groundwork-ui/define/gw-card.ts";
 import { icon } from "~/components/shared-styles";
@@ -33,6 +34,31 @@ export class PageSettingsMedia extends SbSettingsPage {
   @state() private path = "";
 
   protected readonly pageTitle = "Media directories";
+
+  readonly #dirty = new DirtyState<SettingsMediaDirectory>({
+    discard: () => {
+      this.name = "";
+      this.path = "";
+    },
+  });
+
+  constructor() {
+    super();
+    this.#dirty.start({ name: "", path: "" });
+  }
+
+  override disconnectedCallback(): void {
+    this.#dirty.dispose();
+    super.disconnectedCallback();
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+
+    if (changed.has("name") || changed.has("path")) {
+      this.#dirty.update({ name: this.name, path: this.path });
+    }
+  }
 
   protected settingsLoaded(settings: Settings): void {
     this.directories = settings.media.directories;

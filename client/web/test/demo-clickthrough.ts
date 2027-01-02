@@ -449,6 +449,128 @@ const clickThrough = (size: (typeof sizes)[number], home: string) =>
       report("refresh lost the address");
     }
 
+    // Unsaved changes are asked about before they're dropped
+    yield* go("settings");
+    where = "/settings unsaved changes";
+
+    const save = `named("gw-button", "Save")`;
+    const autostart = `named("gw-switch", "Start automatically")?.querySelector("input")`;
+    const dialog = `all("gw-dialog").find((dialog) => dialog.heading === "Unsaved changes" && dialog.open)`;
+
+    const answer = (label: string) =>
+      `[...((${dialog})?.querySelectorAll("gw-button") ?? [])].find((button) => squash(button.textContent) === ${JSON.stringify(label)})`;
+
+    // One of the cards under "More settings"
+    const link = `all("a").find((link) => link.getAttribute("href")?.endsWith("#media-directories") && shown(link))`;
+
+    const onSettings = `(location.hash === "#/settings" && all("page-settings").length > 0)`;
+
+    // Gone, not just closed: until then it's still the question being asked
+    const answered = (label: string) =>
+      press(label, answer(label)).pipe(
+        Effect.andThen(
+          until(
+            "the dialog going",
+            `all("gw-dialog").every((found) => found.heading !== "Unsaved changes")`,
+          ),
+        ),
+      );
+
+    yield* until("Save off while clean", `${save}?.disabled === true`);
+    const saved = yield* evaluate(`${autostart}.checked`);
+    const edited = `${onSettings} && ${autostart}?.checked === ${String(!saved)}`;
+
+    const toggle = evaluate(`${autostart}.click()`).pipe(
+      Effect.andThen(
+        until("Save on once edited", `${save}.disabled === false`),
+      ),
+    );
+
+    yield* toggle;
+
+    // Staying on the same page never asks
+    yield* evaluate(`(location.hash = "#/settings?same-page")`);
+    yield* Effect.sleep("150 millis");
+
+    if (yield* evaluate(`Boolean(${dialog})`)) report("asked on the same page");
+
+    yield* evaluate("history.back()");
+    yield* until("the edit kept", edited);
+
+    yield* press("a link", link);
+    yield* until("asking on a link", dialog);
+
+    for (const type of ["rawKeyDown", "keyUp"]) {
+      yield* cdp("Input.dispatchKeyEvent", {
+        type,
+        key: "Escape",
+        windowsVirtualKeyCode: 27,
+      });
+    }
+
+    yield* until(
+      "Escape keeping the page",
+      `all("gw-dialog").every((found) => found.heading !== "Unsaved changes") && ${edited}`,
+    );
+
+    yield* evaluate("history.back()");
+    yield* until("asking on Back", `${dialog} && ${onSettings}`);
+    yield* answered("Keep editing");
+    yield* until("Back keeping the page", edited);
+
+    yield* evaluate("history.back()");
+    yield* until("asking on Back again", dialog);
+    yield* answered("Leave");
+    yield* until("Back leaving", `heading() === "Processes"`);
+
+    at = "";
+    previous = "Processes";
+    yield* go("settings");
+    where = "/settings unsaved changes";
+    yield* until(
+      "the saved value back",
+      `${autostart}?.checked === ${String(saved)} && ${save}.disabled === true`,
+    );
+
+    yield* toggle;
+    yield* press("Save", save);
+    yield* until(
+      "saving",
+      `${save}.disabled === true && !${save}.loading && ${edited}`,
+    );
+    yield* press("a link", link);
+    yield* until("leaving once saved", `!${onSettings}`);
+
+    if (yield* evaluate(`Boolean(${dialog})`)) report("asked once saved");
+
+    // The JSON view drops the dashboard's forms, so it asks too
+    at = "";
+    previous = String(yield* evaluate("heading()"));
+    yield* evaluate(`(location.hash = "#/media")`);
+    where = "/media unsaved changes";
+
+    const field = `named("gw-input", "Name")?.querySelector("input")`;
+    const view_ = `named("gw-segmented", "View")`;
+    const json = `all("input", ${view_}.shadowRoot ?? ${view_}).find((input) => input.value === "json")`;
+
+    yield* until("the directory form", field);
+    // The demo refuses typing here, so the section is handed the text itself
+    yield* evaluate(`(all("page-settings-media")[0].name = "Music")`);
+    yield* until("the name typed", `${field}.value === "Music"`);
+    yield* press("JSON", json);
+    yield* until("asking for JSON", dialog);
+    yield* answered("Keep editing");
+    yield* until(
+      "the dashboard staying",
+      `${view_}.value === "dashboard" && location.hash === "#/media" && ${field}.value === "Music"`,
+    );
+    yield* press("JSON", json);
+    yield* until("asking for JSON again", dialog);
+    yield* answered("Leave");
+    yield* until("the JSON view", `location.hash === "#/media?view=json"`);
+    at = "media?view=json";
+    previous = "Media";
+
     // With storage blocked, where even reading it throws
     where = "storage blocked";
 

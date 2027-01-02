@@ -1,5 +1,7 @@
 import { mdiLanConnect } from "@mdi/js";
-import { html } from "lit";
+import { DirtyState } from "@timmo001/groundwork-ui/dirty.ts";
+import { AsyncResult } from "effect/reactivity";
+import { html, type PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
 import { AtomController } from "~/lit-effect/atom-controller";
@@ -34,6 +36,18 @@ const validate = (form: ConnectionForm): FormErrors => {
   };
 };
 
+/** The connection this browser keeps, as the form shows it. */
+const savedForm = (): ConnectionForm => {
+  const current = registry.get(connectionSettings);
+
+  return {
+    host: current.host,
+    port: String(current.port),
+    ssl: current.ssl,
+    token: current.token ?? "",
+  };
+};
+
 /** Where to find System Bridge, and the key to use. */
 @customElement("page-connection")
 export class PageConnection extends SbPage {
@@ -50,17 +64,43 @@ export class PageConnection extends SbPage {
 
   protected readonly pageTitle = "Connection";
 
+  readonly #dirty = new DirtyState<ConnectionForm>({
+    discard: () => {
+      this.form = savedForm();
+    },
+  });
+
+  /** What was last submitted, which is what a successful test kept. */
+  #submitted: ConnectionForm | undefined;
+
   override connectedCallback(): void {
     super.connectedCallback();
 
-    const current = registry.get(connectionSettings);
+    this.form = savedForm();
+    this.#dirty.start(this.form);
+  }
 
-    this.form = {
-      host: current.host,
-      port: String(current.port),
-      ssl: current.ssl,
-      token: current.token ?? "",
-    };
+  override disconnectedCallback(): void {
+    this.#dirty.dispose();
+    super.disconnectedCallback();
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+
+    const test = this.#test.value;
+
+    if (
+      this.#submitted !== undefined &&
+      AsyncResult.isSuccess(test) &&
+      !test.waiting
+    ) {
+      this.#dirty.start(this.#submitted);
+      this.#submitted = undefined;
+      this.#dirty.update(this.form);
+    } else if (changed.has("form")) {
+      this.#dirty.update(this.form);
+    }
   }
 
   #set<K extends keyof ConnectionForm>(key: K, value: ConnectionForm[K]) {
@@ -74,6 +114,8 @@ export class PageConnection extends SbPage {
     if (Object.keys(this.errors).length > 0) return;
 
     const { host, port, ssl, token } = this.form;
+
+    this.#submitted = this.form;
 
     registry.set(testConnection, {
       settings: { host: host.trim(), port: Number(port), ssl, token },

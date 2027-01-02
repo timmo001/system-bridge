@@ -10,9 +10,10 @@ import {
 } from "@mdi/js";
 import { LogLevel, type Settings } from "@timmo001/effect-system-bridge";
 import { Schema, Struct } from "effect";
-import { css, html } from "lit";
+import { css, html, type PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
+import { DirtyState } from "@timmo001/groundwork-ui/dirty.ts";
 import "@timmo001/groundwork-ui/define/gw-card.ts";
 import "@timmo001/groundwork-ui/define/gw-select.ts";
 import { selectValue } from "~/lib/select";
@@ -38,6 +39,28 @@ const logLevels = [
   { value: "ERROR", label: "Error", description: "Only failures" },
 ] as const;
 
+/** The settings this page edits. The rest are left as the backend has them. */
+type GeneralValues = Pick<Settings, "autostart" | "systemTray" | "logLevel">;
+
+const generalValues = ({
+  autostart,
+  systemTray,
+  logLevel,
+}: Settings): GeneralValues => ({ autostart, systemTray, logLevel });
+
+/** `next`, keeping each field of `form` that was edited since `saved`. */
+const rebase = (
+  form: GeneralValues,
+  saved: GeneralValues,
+  next: GeneralValues,
+): GeneralValues => ({
+  autostart:
+    form.autostart === saved.autostart ? next.autostart : form.autostart,
+  systemTray:
+    form.systemTray === saved.systemTray ? next.systemTray : form.systemTray,
+  logLevel: form.logLevel === saved.logLevel ? next.logLevel : form.logLevel,
+});
+
 /** System Bridge's own behaviour: starting, the tray and logging. */
 @customElement("page-settings")
 export class PageSettings extends SbSettingsPage {
@@ -57,10 +80,55 @@ export class PageSettings extends SbSettingsPage {
 
   @state() private form: Settings | undefined;
 
+  @state() private dirty = false;
+
+  readonly #dirty = new DirtyState<GeneralValues>({
+    discard: () => {
+      this.form = this.settings;
+    },
+  });
+
+  /** The values last saved, which edits are told apart from. */
+  #saved: GeneralValues | undefined;
+
   protected readonly pageTitle = "General settings";
 
+  constructor() {
+    super();
+    this.#dirty.subscribe((dirty) => {
+      this.dirty = dirty;
+    });
+  }
+
+  override disconnectedCallback(): void {
+    this.#dirty.dispose();
+    super.disconnectedCallback();
+  }
+
+  /**
+   * Unsaved edits stay on top of what arrives, such as another client's
+   * change. Once our own save arrives there's nothing left on top.
+   */
   protected settingsLoaded(settings: Settings): void {
-    this.form = settings;
+    const next = generalValues(settings);
+
+    this.form =
+      this.form !== undefined && this.#saved !== undefined
+        ? Struct.assign(
+            settings,
+            rebase(generalValues(this.form), this.#saved, next),
+          )
+        : settings;
+    this.#saved = next;
+    this.#dirty.start(next);
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+
+    if (changed.has("form") && this.form !== undefined) {
+      this.#dirty.update(generalValues(this.form));
+    }
   }
 
   /** The switches are named after the setting they change. */
@@ -142,7 +210,11 @@ export class PageSettings extends SbSettingsPage {
             ></gw-select>
           </gw-setting-row>
           <div slot="footer" class="row" style="justify-content: flex-end">
-            <gw-button type="submit" icon=${mdiContentSave} ?loading=${saving}
+            <gw-button
+              type="submit"
+              icon=${mdiContentSave}
+              ?loading=${saving}
+              ?disabled=${!this.dirty || saving}
               >Save</gw-button
             >
           </div>

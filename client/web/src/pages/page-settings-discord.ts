@@ -12,6 +12,7 @@ import { AsyncResult } from "effect/reactivity";
 import { css, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
+import { DirtyState } from "@timmo001/groundwork-ui/dirty.ts";
 import "@timmo001/groundwork-ui/define/gw-button.ts";
 import "@timmo001/groundwork-ui/define/gw-card.ts";
 import "@timmo001/groundwork-ui/define/gw-copy.ts";
@@ -165,6 +166,27 @@ export class PageSettingsDiscord extends SbPage {
 
   protected readonly pageTitle = "Discord setup";
 
+  readonly #dirty = new DirtyState<{
+    readonly clientId: string;
+    readonly clientSecret: string;
+  }>({
+    discard: () => {
+      this.clientId = null;
+      this.clientSecret = "";
+    },
+  });
+
+  /** The client ID last submitted, which a successful save kept. */
+  #submitted: string | undefined;
+
+  /** The saved setup the form last took its values from. */
+  #followed: DiscordSetup | undefined;
+
+  override disconnectedCallback(): void {
+    this.#dirty.dispose();
+    super.disconnectedCallback();
+  }
+
   #onClientIdInput = (event: InputEvent) => {
     if (event.target instanceof HTMLInputElement) {
       this.clientId = event.target.value;
@@ -185,8 +207,12 @@ export class PageSettingsDiscord extends SbPage {
 
     const field = event.currentTarget.elements.namedItem("clientId");
 
+    const clientId =
+      field instanceof HTMLInputElement ? field.value.trim() : "";
+
+    this.#submitted = clientId;
     registry.set(updateDiscordSetup, {
-      clientId: field instanceof HTMLInputElement ? field.value.trim() : "",
+      clientId,
       clientSecret: this.clientSecret.trim(),
     });
   };
@@ -196,12 +222,35 @@ export class PageSettingsDiscord extends SbPage {
 
   protected override willUpdate(): void {
     const update = this.#update.value;
+    const setup = Option.getOrUndefined(AsyncResult.value(this.#setup.value));
 
     // Once saved, the secret isn't kept in the form. A failed save keeps it,
     // so it can be fixed without typing it again
-    if (AsyncResult.isSuccess(update) && update !== this.#clearedFor) {
+    if (
+      AsyncResult.isSuccess(update) &&
+      !update.waiting &&
+      update !== this.#clearedFor
+    ) {
       this.#clearedFor = update;
       this.clientSecret = "";
+
+      if (this.#submitted !== undefined) {
+        this.#dirty.start({ clientId: this.#submitted, clientSecret: "" });
+      }
+    }
+
+    // Without unsaved edits, the form follows the saved setup
+    if (setup !== undefined && setup !== this.#followed && !this.#dirty.dirty) {
+      this.#followed = setup;
+      this.clientId = null;
+      this.#dirty.start({ clientId: setup.clientId, clientSecret: "" });
+    }
+
+    if (this.#followed !== undefined) {
+      this.#dirty.update({
+        clientId: this.clientId ?? setup?.clientId ?? "",
+        clientSecret: this.clientSecret,
+      });
     }
   }
 

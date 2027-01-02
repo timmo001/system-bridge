@@ -4,6 +4,7 @@ import {
   type MobilePushOptions,
   ShellShare,
 } from "@timmo001/groundwork-mobile/view";
+import { confirmLeave } from "@timmo001/groundwork-ui/dirty.ts";
 import type { Share } from "@timmo001/groundwork-pwa/view";
 import { Effect, Option, Schema } from "effect";
 import { Atom } from "effect/reactivity";
@@ -76,10 +77,17 @@ export const inApp = globalThis.groundworkShell !== undefined;
 /**
  * Opens the app's computers page, where its computers are opened, edited,
  * removed and added. The app keeps their addresses and tokens, so in the
- * app it stands in for the connection page.
+ * app it stands in for the connection page. Opening another computer there
+ * replaces this page without the router knowing, so it asks first.
  */
 export const openComputers = () =>
-  void mobile.then((current) => current.call("showPairing", Schema.Boolean));
+  void Promise.resolve(confirmLeave()).then(async (leave) => {
+    if (!leave) return;
+
+    const current = await mobile;
+
+    await current.call("showPairing", Schema.Boolean);
+  });
 
 /** A computer paired with the app, as it lists them, never with its token. */
 const Computer = Schema.Struct({

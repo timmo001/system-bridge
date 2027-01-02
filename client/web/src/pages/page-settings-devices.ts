@@ -15,7 +15,8 @@ import type {
 } from "@timmo001/groundwork-mobile/view";
 import { Option } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { html, nothing } from "lit";
+import { DirtyState } from "@timmo001/groundwork-ui/dirty.ts";
+import { html, nothing, type PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 
@@ -143,6 +144,43 @@ export class PageSettingsDevices extends SbPage {
 
   /** This install, as its push subscription names it. */
   @state() private client: MobilePushOptions["client"] | undefined;
+
+  readonly #dirty = new DirtyState<string>({
+    discard: () => {
+      this.keyName = "";
+    },
+  });
+
+  /** The key creation whose name has been cleared from the form. */
+  #clearedFor: unknown;
+
+  constructor() {
+    super();
+    this.#dirty.start("");
+  }
+
+  override disconnectedCallback(): void {
+    this.#dirty.dispose();
+    super.disconnectedCallback();
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+
+    const made = this.#createKey.value;
+
+    // A failed creation keeps the name, so it can be tried again
+    if (
+      AsyncResult.isSuccess(made) &&
+      !made.waiting &&
+      made !== this.#clearedFor
+    ) {
+      this.#clearedFor = made;
+      this.keyName = "";
+    }
+
+    if (changed.has("keyName")) this.#dirty.update(this.keyName);
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -337,7 +375,6 @@ export class PageSettingsDevices extends SbPage {
 
   #onKeyCopied = () => {
     this.keyShown = false;
-    this.keyName = "";
   };
 
   #onRemoveKey = (event: Event) => {

@@ -14,10 +14,17 @@ import type {
 } from "@timmo001/effect-system-bridge";
 import { Option, Struct } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { css, html, nothing, type TemplateResult } from "lit";
+import {
+  css,
+  html,
+  nothing,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 
+import { DirtyState } from "@timmo001/groundwork-ui/dirty.ts";
 import "@timmo001/groundwork-ui/define/gw-button.ts";
 import "@timmo001/groundwork-ui/define/gw-card.ts";
 import "@timmo001/groundwork-ui/define/gw-copy.ts";
@@ -253,6 +260,23 @@ export class PageSettingsCommands extends SbSettingsPage {
 
   protected readonly pageTitle = "Commands";
 
+  readonly #dirty = new DirtyState<CommandForm>({
+    discard: () => {
+      this.form = emptyForm;
+    },
+  });
+
+  constructor() {
+    super();
+    this.#dirty.start(emptyForm);
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+
+    if (changed.has("form")) this.#dirty.update(this.form);
+  }
+
   protected settingsLoaded(settings: Settings): void {
     this.commands = settings.commands.allowlist;
 
@@ -417,6 +441,7 @@ export class PageSettingsCommands extends SbSettingsPage {
   };
 
   override disconnectedCallback(): void {
+    this.#dirty.dispose();
     window.removeEventListener("resize", this.#positionEdit);
     window.removeEventListener("scroll", this.#positionEdit, true);
     super.disconnectedCallback();

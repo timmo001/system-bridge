@@ -14,7 +14,11 @@ import "~/components/sb-history-export";
 import "@timmo001/groundwork-ui/define/gw-gauge.ts";
 import "@timmo001/groundwork-ui/define/gw-meter.ts";
 import "@timmo001/groundwork-ui/define/gw-segmented.ts";
-import type { Segment } from "@timmo001/groundwork-ui/gw-segmented.ts";
+import {
+  GwSegmented,
+  type Segment,
+} from "@timmo001/groundwork-ui/gw-segmented.ts";
+import { confirmLeave } from "@timmo001/groundwork-ui/dirty.ts";
 import "~/components/sb-timeseries";
 import { pageStyles, shared } from "~/components/shared-styles";
 import { AtomController } from "~/lit-effect/atom-controller";
@@ -270,12 +274,24 @@ export class PageModule extends SbPage {
     });
   }
 
-  #onViewChange = (event: Event) => {
+  /**
+   * The JSON view drops the dashboard's forms, but only changes the search,
+   * which the router doesn't ask about, so it asks here.
+   */
+  #onViewChange = async (event: Event) => {
     const view = selectValue(event);
+    // Read before waiting, as an event forgets where it's being handled
+    const control = event.currentTarget;
 
-    if (view === "dashboard" || view === "json") {
-      navigate(this.#viewHref(view));
+    if (view !== "dashboard" && view !== "json") return;
+
+    if (view === "json" && !(await confirmLeave())) {
+      if (control instanceof GwSegmented) control.value = "dashboard";
+
+      return;
     }
+
+    navigate(this.#viewHref(view));
   };
 
   #renderContent(module: ModuleName, view: DataView) {

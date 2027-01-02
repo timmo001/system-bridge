@@ -1,4 +1,7 @@
 import { ModuleName } from "@timmo001/effect-system-bridge";
+import "@timmo001/groundwork-ui/define/gw-button.ts";
+import "@timmo001/groundwork-ui/define/gw-dialog.ts";
+import { confirmLeave } from "@timmo001/groundwork-ui/dirty.ts";
 import { Schema } from "effect";
 
 import {
@@ -129,4 +132,6 @@ export const {
   // Kept from before the shared router, so saved positions still restore
   scrollKey,
   redirect: movedTo,
+  // Asks before a move to another page drops unsaved changes
+  beforeLeave: () => confirmLeave(),
 });
