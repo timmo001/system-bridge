@@ -18,6 +18,8 @@ search:
     - mise
     - aqua
     - tar.gz
+    - ARM64
+    - Raspberry Pi
 ---
 
 Choose your distribution or install from a [release](https://github.com/timmo001/system-bridge/releases). You can use mise or the archive on any distribution.
@@ -235,12 +237,16 @@ You can also [pin a version or use aqua directly](/install/updates#mise-and-aqua
 </Tab>
 <Tab title="Archive">
 
-Download the archive with the [GitHub CLI](https://cli.github.com), check it and put `system-bridge` somewhere on your `PATH`:
+The Linux ARM64 archive is community supported. On a Raspberry Pi, use a 64-bit OS. Some power and GPU readings may be unavailable.
+
+In an empty directory, download the archive with the [GitHub CLI](https://cli.github.com), check it and put `system-bridge` somewhere on your `PATH`:
 
 ```bash
-gh release download -R timmo001/system-bridge -p '*-linux-x86_64.tar.gz'
-gh attestation verify system-bridge-*-linux-x86_64.tar.gz -R timmo001/system-bridge
-tar -xzf system-bridge-*-linux-x86_64.tar.gz -C ~/.local/bin system-bridge
+arch=$(uname -m)  # x86_64 or aarch64
+gh release download -R timmo001/system-bridge -p "*-linux-${arch}.tar.gz"
+gh attestation verify system-bridge-*-linux-"${arch}".tar.gz -R timmo001/system-bridge
+mkdir -p ~/.local/bin
+tar -xzf system-bridge-*-linux-"${arch}".tar.gz -C ~/.local/bin system-bridge
 ```
 
 </Tab>

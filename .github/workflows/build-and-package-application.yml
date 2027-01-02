@@ -92,6 +92,58 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ github.ref_type == 'tag' && 90 || 7 }}
 
+  build-linux-arm64:
+    name: Build Linux ARM64 archive
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libx11-dev libx11-xcb-dev libxtst-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev
+
+      - name: Set up build tools
+        uses: ./.github/actions/setup-runtime
+        with:
+          install_args: go bun node
+
+      - name: Build web client
+        uses: ./.github/actions/build-client-web
+        with:
+          bun_install_args: --filter ./client/web --filter ./connector/typescript
+
+      - name: Get version
+        run: .github/scripts/bash/get-version.sh "$GITHUB_REF_TYPE" "$GITHUB_REF_NAME" "$GITHUB_SHA"
+
+      - name: Build and check the Linux ARM64 archive
+        env:
+          GOARCH: arm64
+          CGO_ENABLED: 1
+        run: |
+          go build -trimpath -ldflags="-X 'github.com/timmo001/system-bridge/version.Version=${VERSION}'" -o system-bridge .
+          archive="system-bridge-${VERSION}-linux-aarch64.tar.gz"
+          tar -czf "$archive" system-bridge LICENSE
+          mkdir "$RUNNER_TEMP/arm64"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/arm64"
+          "$RUNNER_TEMP/arm64/system-bridge" --version | grep -Fx "system-bridge version $VERSION"
+
+      - name: Upload archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: system-bridge-linux-arm64-archive-${{ env.VERSION }}
+          path: system-bridge-*-linux-aarch64.tar.gz
+          if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 90 || 7 }}
+
   package-linux:
     name: Package ${{ matrix.build.package }} (${{ matrix.build.distro }})
     needs:
@@ -658,6 +710,30 @@ jobs:
       # shared workflow doesn't build
       check-command: bun run lint && bun run typecheck && bun run test && bun run build
       version-from-release-tag: true
+
+  # Community-supported ARM64 builds must not block the other release assets.
+  publish-linux-arm64:
+    name: Publish Linux ARM64 archive
+    if: github.event_name == 'release'
+    needs: build-linux-arm64
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download Linux ARM64 archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: system-bridge-linux-arm64-archive-${{ github.event.release.tag_name }}
+          path: dist
+
+      - name: Publish release assets
+        uses: timmo001/workflows/.github/actions/publish-release-assets@f6523bc2bea9b07400ddc83cf7dbfc278f054c36 # 20261229.0
+        with:
+          release-tag: ${{ github.event.release.tag_name }}
+          subject-patterns: dist/system-bridge-*-linux-aarch64.tar.gz
+          bundle-path: dist/system-bridge-${{ github.event.release.tag_name }}-linux-aarch64.sigstore.json
 
   update-release:
     name: Update release
