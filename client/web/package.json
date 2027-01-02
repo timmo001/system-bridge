@@ -24,7 +24,7 @@
     "@mdi/js": "7.4.47",
     "@tanstack/charts": "1.7.2",
     "@timmo001/effect-system-bridge": "workspace:*",
-    "@timmo001/groundwork-auth": "0.134.0",
+    "@timmo001/groundwork-auth": "0.135.0",
     "@timmo001/groundwork-mobile": "0.134.0",
     "@timmo001/groundwork-pwa": "0.134.0",
     "@timmo001/groundwork-tokens": "0.134.0",
