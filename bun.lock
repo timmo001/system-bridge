@@ -105,8 +105,8 @@
       "version": "0.0.1",
       "dependencies": {
         "@astrojs/cloudflare": "14.4.11",
-        "@fontsource-variable/inter": "6.0.2",
-        "@fontsource-variable/jetbrains-mono": "6.0.2",
+        "@fontsource-variable/inter": "6.0.3",
+        "@fontsource-variable/jetbrains-mono": "6.0.3",
         "@timmo001/docs-kit": "0.134.0",
         "blume": "2.3.2",
         "sharp": "0.35.6",
@@ -495,9 +495,9 @@
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.7.3", "", { "dependencies": { "@eslint/core": "^1.2.1", "levn": "^0.4.1" } }, "sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q=="],
 
-    "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.2", "", {}, "sha512-uAlj+iKhhJb1UCISBoaEvsUrZXHK/ku2MP63EB9jTkODXic6Huob0PSAkXhWLuGEN7Ug5lpjDtGF/T56ku3tNA=="],
+    "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.3", "", {}, "sha512-QzlUocp2GxMmIfps17LnUZytDXffgL7UM+1t2h36j0am6bKF1WMsyaBspS5/J3vTF6me+IIyvO0xzKwE82dkDw=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.2", "", {}, "sha512-ZtMKYw/1Ls+hGmccjoLraPvM+sYCSMZx5A57ULC6aQJ+ppp1QWZGbas/7rz6a9FOJb6f/FvQBf3rKf/N90eWxw=="],
+    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.3", "", {}, "sha512-XZiuWH+HXF2s0GmKXoNvMbKD7bMDPa027GpRsRdb6oly4OrgXtQ8lx0D0vXd8JGXi6jEZwIUTDYZsYE142bIkQ=="],
 
     "@gar/promise-retry": ["@gar/promise-retry@1.0.3", "", {}, "sha512-GmzA9ckNokPypTg10pgpeHNQe7ph+iIKKmhKu3Ob9ANkswreCx7R3cKmY781K8QK3AqVL3xVh9A42JvIAbkkSA=="],
 
