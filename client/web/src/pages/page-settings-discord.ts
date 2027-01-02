@@ -210,6 +210,7 @@ export class PageSettingsDiscord extends SbPage {
     const clientId =
       field instanceof HTMLInputElement ? field.value.trim() : "";
 
+    this.clientId = clientId;
     this.#submitted = clientId;
     registry.set(updateDiscordSetup, {
       clientId,
@@ -235,7 +236,12 @@ export class PageSettingsDiscord extends SbPage {
       this.clientSecret = "";
 
       if (this.#submitted !== undefined) {
+        if (this.clientId?.trim() === this.#submitted) {
+          this.clientId = this.#submitted;
+        }
+
         this.#dirty.start({ clientId: this.#submitted, clientSecret: "" });
+        this.#submitted = undefined;
       }
     }
 
