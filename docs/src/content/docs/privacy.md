@@ -91,7 +91,7 @@ https://api.github.com/repos/timmo001/system-bridge/releases/latest
 ```
 
 - The request is a plain `GET` with Go's default `User-Agent`. It sends no version, identifier or system data.
-- The result is cached for 5 minutes, so the request runs about 12 times an hour at most, with a hard limit of 30.
+- The result is kept for 30 minutes, and a request that GitHub doesn't answer properly isn't repeated for as long, so GitHub gets about two an hour.
 - GitHub sees your public IP address, as with any web request.
 - The request uses the proxy in your `HTTPS_PROXY` environment variable, if set.
 

@@ -1,10 +1,15 @@
 package version
 
 import (
+	"fmt"
+	nethttp "net/http"
+	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/timmo001/system-bridge/utils/http"
 )
 
 func TestAPIVersion_Normalization(t *testing.T) {
@@ -103,6 +108,31 @@ func TestIsNewerCommitAvailable(t *testing.T) {
 	}
 	if !IsNewerCommitAvailable("023e2a0", latest) {
 		t.Error("different commit not reported as newer")
+	}
+}
+
+// A build that's behind would otherwise compare the same commits again on
+// every check, out of the 60 requests an hour GitHub allows a whole home
+func TestCompareCommitsAsksOncePerPair(t *testing.T) {
+	requests := 0
+	server := httptest.NewServer(nethttp.HandlerFunc(func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		requests++
+		_, _ = fmt.Fprintf(w, `{"ahead_by":%d,"behind_by":0,"files":[{"filename":"main.go"}]}`, requests)
+	}))
+	defer server.Close()
+	beforeURL, beforeClient := compareAPIURL, client
+	// A client that keeps nothing, as if every answer had expired
+	compareAPIURL, client = server.URL+"/", http.NewClient(&http.ClientConfig{})
+	defer func() { compareAPIURL, client = beforeURL, beforeClient }()
+
+	for i, want := range []struct {
+		head  string
+		ahead int
+	}{{"bbbbbbb", 1}, {"bbbbbbb", 1}, {"ccccccc", 2}, {"ccccccc", 2}} {
+		ahead, _, files, err := compareCommits("aaaaaaa", want.head)
+		if err != nil || ahead != want.ahead || len(files) != 1 {
+			t.Fatalf("compare %d: got %d ahead, %d files, %v; want %d ahead", i+1, ahead, len(files), err, want.ahead)
+		}
 	}
 }
 

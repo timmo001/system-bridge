@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/timmo001/system-bridge/utils/http"
@@ -85,13 +86,30 @@ var (
 	// DocsMCPURL is the MCP server documentation page (used by the MCP server instructions).
 	DocsMCPURL = docsBaseURL + "/api/mcp"
 
-	// HTTP client with caching and rate limiting
+	// client keeps answers, and waits after a failed request, for checkEvery
 	client = http.NewClient(&http.ClientConfig{
-		DefaultTTL:  5 * time.Minute,
-		MaxRequests: 30, // Conservative limit for GitHub's unauthenticated API
-		TimeWindow:  time.Hour,
+		DefaultTTL:     checkEvery,
+		MaxRefusalWait: checkEvery,
+		MaxRequests:    30, // Conservative limit for GitHub's unauthenticated API
+		TimeWindow:     time.Hour,
 	})
+
+	// lastComparison is the newest answer from compareCommits
+	lastComparison comparison
 )
+
+// checkEvery is how often GitHub is asked about each URL. Without signing in
+// it allows 60 requests an hour for everything behind the same address, so a
+// few computers checking more often would use up a home's allowance.
+const checkEvery = 30 * time.Minute
+
+// comparison is what compareCommits found between two commits
+type comparison struct {
+	mu            sync.Mutex
+	base, head    string
+	ahead, behind int
+	files         []changedFile
+}
 
 // GetLatestVersion fetches the latest version from GitHub with caching
 func GetLatestVersion() (string, error) {
@@ -187,23 +205,33 @@ func isAppPath(path string) bool {
 }
 
 // compareCommits fetches how many commits head is ahead of and behind base, and
-// the files changed by the commits head is ahead by
+// the files changed by the commits head is ahead by. Two commits always compare
+// the same, so the last answer is kept until either changes.
 func compareCommits(base, head string) (ahead, behind int, files []changedFile, err error) {
+	last := &lastComparison
+	last.mu.Lock()
+	defer last.mu.Unlock()
+	if last.head != "" && last.base == base && last.head == head {
+		return last.ahead, last.behind, last.files, nil
+	}
+
 	body, err := client.Get(compareAPIURL + base + "..." + head)
 	if err != nil {
 		return 0, 0, nil, fmt.Errorf("failed to compare commits: %v", err)
 	}
 
-	var comparison struct {
+	var answer struct {
 		AheadBy  int           `json:"ahead_by"`
 		BehindBy int           `json:"behind_by"`
 		Files    []changedFile `json:"files"`
 	}
-	if err := json.Unmarshal(body, &comparison); err != nil {
+	if err := json.Unmarshal(body, &answer); err != nil {
 		return 0, 0, nil, fmt.Errorf("failed to parse response: %v", err)
 	}
+	last.base, last.head = base, head
+	last.ahead, last.behind, last.files = answer.AheadBy, answer.BehindBy, answer.Files
 
-	return comparison.AheadBy, comparison.BehindBy, comparison.Files, nil
+	return last.ahead, last.behind, last.files, nil
 }
 
 // GetLatestDevVersion returns the version a development build of the latest

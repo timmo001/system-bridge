@@ -1,6 +1,7 @@
 package http
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -18,11 +19,11 @@ type CacheEntry struct {
 	LastAccess time.Time
 }
 
-// maxRefusalWait is the longest a URL is left alone after it refuses a request
-const maxRefusalWait = 5 * time.Minute
+// defaultMaxRefusalWait is ClientConfig's default MaxRefusalWait
+const defaultMaxRefusalWait = 5 * time.Minute
 
-// refusal is a response outside 2xx, remembered so the URL isn't asked again
-// straight away
+// refusal is a response outside 2xx, or a request that got no whole response,
+// remembered so the URL isn't asked again straight away
 type refusal struct {
 	err   error
 	until time.Time
@@ -44,12 +45,17 @@ type Client struct {
 	cacheMutex sync.RWMutex
 	client     *http.Client
 	defaultTTL time.Duration
-	now        func() time.Time
+	// refusalWait is how long a URL is left alone after a refusal
+	refusalWait time.Duration
+	now         func() time.Time
 }
 
 // ClientConfig holds configuration for the HTTP client
 type ClientConfig struct {
-	DefaultTTL            time.Duration
+	DefaultTTL time.Duration
+	// MaxRefusalWait is the longest a URL is left alone after a refusal. A
+	// shorter DefaultTTL shortens the wait.
+	MaxRefusalWait        time.Duration
 	MaxRequests           int
 	TimeWindow            time.Duration
 	RequestTimeout        time.Duration
@@ -75,6 +81,9 @@ func NewClient(config *ClientConfig) *Client {
 	}
 
 	// Apply sane defaults if fields are zero
+	if config.MaxRefusalWait == 0 {
+		config.MaxRefusalWait = defaultMaxRefusalWait
+	}
 	if config.RequestTimeout == 0 {
 		config.RequestTimeout = 2 * time.Second
 	}
@@ -111,7 +120,9 @@ func NewClient(config *ClientConfig) *Client {
 		rateLimits: make(map[string]*RateLimiter),
 		client:     &http.Client{Timeout: config.RequestTimeout, Transport: transport},
 		defaultTTL: config.DefaultTTL,
-		now:        time.Now,
+
+		refusalWait: min(config.DefaultTTL, config.MaxRefusalWait),
+		now:         time.Now,
 	}
 }
 
@@ -142,11 +153,19 @@ func (c *Client) Get(url string) ([]byte, error) {
 	// Perform request
 	resp, err := c.client.Get(url)
 	if err != nil {
+		err := fmt.Errorf("failed to fetch URL %s: %w", url, err)
+		// A request that never connected cost the server nothing, so it can
+		// be tried again as soon as the network is back. Any other may have
+		// counted towards the server's limit.
+		var opErr *net.OpError
+		if !errors.As(err, &opErr) || opErr.Op != "dial" {
+			c.setRefusal(url, err)
+		}
 		// On error, try to return cached data even if expired
 		if data := c.getExpiredFromCache(url); data != nil {
 			return data, nil
 		}
-		return nil, fmt.Errorf("failed to fetch URL %s: %v", url, err)
+		return nil, err
 	}
 	defer func() {
 		if err := resp.Body.Close(); err != nil {
@@ -163,17 +182,19 @@ func (c *Client) Get(url string) ([]byte, error) {
 		}
 		return nil, err
 	}
-	c.clearRefusal(url)
 
 	// Read response body
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
+		err := fmt.Errorf("failed to read response body from %s: %w", url, err)
+		c.setRefusal(url, err)
 		// On error, try to return cached data even if expired
 		if data := c.getExpiredFromCache(url); data != nil {
 			return data, nil
 		}
-		return nil, fmt.Errorf("failed to read response body from %s: %v", url, err)
+		return nil, err
 	}
+	c.clearRefusal(url)
 
 	// Update cache
 	c.updateCache(url, body)
@@ -218,15 +239,14 @@ func (c *Client) getRefusal(url string) error {
 	return nil
 }
 
-// setRefusal remembers a refusal for the shorter of the cache TTL and
-// maxRefusalWait
+// setRefusal remembers a refusal for refusalWait
 func (c *Client) setRefusal(url string, err error) {
 	c.cacheMutex.Lock()
 	defer c.cacheMutex.Unlock()
 
 	c.refusals[url] = refusal{
 		err:   err,
-		until: c.now().Add(min(c.defaultTTL, maxRefusalWait)),
+		until: c.now().Add(c.refusalWait),
 	}
 }
 
