@@ -157,8 +157,7 @@ func (c *Client) Get(url string) ([]byte, error) {
 		// A request that never connected cost the server nothing, so it can
 		// be tried again as soon as the network is back. Any other may have
 		// counted towards the server's limit.
-		var opErr *net.OpError
-		if !errors.As(err, &opErr) || opErr.Op != "dial" {
+		if !isDialError(err) {
 			c.setRefusal(url, err)
 		}
 		// On error, try to return cached data even if expired
@@ -256,6 +255,24 @@ func (c *Client) clearRefusal(url string) {
 	defer c.cacheMutex.Unlock()
 
 	delete(c.refusals, url)
+}
+
+// isDialError reports whether err failed while dialing a connection,
+// including a configured proxy, before any request was sent
+func isDialError(err error) bool {
+	for {
+		var opErr *net.OpError
+		if !errors.As(err, &opErr) {
+			return false
+		}
+		if opErr.Op == "dial" {
+			return true
+		}
+		if opErr.Op != "proxyconnect" {
+			return false
+		}
+		err = opErr.Err
+	}
 }
 
 // updateCache stores response data in cache

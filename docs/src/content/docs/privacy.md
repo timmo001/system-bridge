@@ -24,7 +24,7 @@ This page lists every way the app communicates, so you can decide what to allow.
 | --- | --- | --- | --- |
 | [API server](#api-server) | Incoming | Port `9170` | Always |
 | [Network discovery](#network-discovery) | Both | mDNS | Always |
-| [Update check](#update-check) | Outgoing | `api.github.com` | Up to 12 an hour |
+| [Update check](#update-check) | Outgoing | `api.github.com` | About 2 an hour |
 | [DNS lookups](#dns-lookups) | Outgoing | Your DNS server | Every minute |
 | [Discord](#optional-discord) | Outgoing | `discord.com` | [If set up](/features/discord) |
 

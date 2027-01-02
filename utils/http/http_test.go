@@ -1,9 +1,12 @@
 package http
 
 import (
+	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -83,4 +86,80 @@ func TestGetRefused(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestGetProxyDialFailureNotRefused(t *testing.T) {
+	const target = "https://127.0.0.1:1"
+
+	t.Run("unreachable proxy does not set refusal", func(t *testing.T) {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatalf("listen: %v", err)
+		}
+		proxyAddr := ln.Addr().String()
+		if err := ln.Close(); err != nil {
+			t.Fatalf("close listener: %v", err)
+		}
+
+		client := NewClient(&ClientConfig{DefaultTTL: time.Hour})
+		transport, ok := client.client.Transport.(*http.Transport)
+		if !ok {
+			t.Fatalf("unexpected transport type %T", client.client.Transport)
+		}
+		transport.Proxy = http.ProxyURL(&url.URL{Scheme: "http", Host: proxyAddr})
+
+		_, err = client.Get(target)
+		if err == nil {
+			t.Fatal("expected error when proxy is unreachable")
+		}
+		var opErr *net.OpError
+		if !errors.As(err, &opErr) || opErr.Op != "proxyconnect" {
+			t.Fatalf("expected outer proxyconnect *net.OpError, got %v", err)
+		}
+		if refusalErr := client.getRefusal(target); refusalErr != nil {
+			t.Fatalf("expected no refusal after proxy dial failure, got %v", refusalErr)
+		}
+
+		if _, err = client.Get(target); err == nil {
+			t.Fatal("expected error on retry while proxy is still unreachable")
+		}
+		if counted := client.rateLimits[target].RequestCount; counted != 2 {
+			t.Fatalf("expected retry to attempt a second request, got %d counted", counted)
+		}
+	})
+
+	t.Run("proxy connect error sets refusal", func(t *testing.T) {
+		var requests atomic.Int64
+		proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			requests.Add(1)
+			w.WriteHeader(http.StatusBadGateway)
+		}))
+		defer proxy.Close()
+
+		proxyURL, err := url.Parse(proxy.URL)
+		if err != nil {
+			t.Fatalf("parse proxy URL: %v", err)
+		}
+
+		client := NewClient(&ClientConfig{DefaultTTL: time.Hour})
+		transport, ok := client.client.Transport.(*http.Transport)
+		if !ok {
+			t.Fatalf("unexpected transport type %T", client.client.Transport)
+		}
+		transport.Proxy = http.ProxyURL(proxyURL)
+
+		if _, err := client.Get(target); err == nil {
+			t.Fatal("expected error when proxy rejects CONNECT")
+		}
+		if client.getRefusal(target) == nil {
+			t.Fatal("expected refusal after proxy CONNECT failure")
+		}
+
+		if _, err := client.Get(target); err == nil {
+			t.Fatal("expected remembered refusal on immediate retry")
+		}
+		if asked := requests.Load(); asked != 1 {
+			t.Fatalf("expected refusal to block immediate retry, proxy saw %d requests", asked)
+		}
+	})
 }
