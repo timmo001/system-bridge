@@ -436,7 +436,7 @@ export class PageDiscord extends SbPage {
           label="Input mode"
           size="small"
           .options=${voiceModes}
-          .value=${mode?.type ?? ""}
+          .value=${revertIfRefused(mode?.type ?? "", this.#result("SET_VOICE_MODE"))}
           @change=${this.#onVoiceMode}
         ></gw-segmented>
         ${
