@@ -54,6 +54,10 @@ dist/
 # The web client demo, built for the docs site
 docs/public/embeds/
 
+# Demo videos: the demo file and its sound are kept, the clips aren't
+!docs/demos/system-bridge.*
+docs/demos/.out/
+
 # DEB
 deb-structure/
 

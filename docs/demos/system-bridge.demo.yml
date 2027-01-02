@@ -1,0 +1,78 @@
+---
+# A tour of System Bridge's web app, from its read-only demo. From the
+# repository's root:
+#   bunx @timmo001/groundwork-pages demo docs/demos/system-bridge.demo.yml \
+#     --base https://files.timmo.dev/public/demos/system-bridge/
+
+title: System Bridge
+source: web
+tagline: See and control your computer from a browser
+note: Recorded from the demo, with made-up data
+
+site:
+  build: bun run --cwd client/web demo:build
+  dir: docs/public/embeds/demo
+
+url: /embeds/demo/
+
+views:
+  wide:
+    viewport: 1040x660
+  phone:
+    viewport: 390x780
+    touch: true
+    url: "#/audio"
+
+steps:
+  - id: overview
+    caption: See how your computer is doing
+    do: []
+    hold: 2.5
+
+  - id: history
+    caption: Look back over the last hour
+    do:
+      - scroll:
+          by: 420
+    hold: 1.5
+
+  - id: find
+    caption: Jump to any part of it
+    do:
+      - press: "role=button[name=/^Overview/]"
+      - press: 'role=option[name="Audio"]'
+    hold: 1
+
+  - id: mute
+    caption: Mute the speakers
+    do:
+      - press: 'role=button[name="Mute Desk Speakers"]'
+    hold: 1.5
+
+  - id: media
+    caption: Pause what's playing
+    do:
+      - go: "#/media"
+      - press: 'role=button[name="Pause"]'
+    hold: 1.5
+
+  # The phone is its own copy of the demo, so its speakers aren't muted.
+  - id: phone
+    view: phone
+    caption: Change the volume from your phone
+    do:
+      - drag:
+          "on": 'role=slider[name="Volume for Desk Speakers"]'
+          by: [60, 0]
+          from: [0.45, 0.5]
+    hold: 2
+
+end:
+  - system-bridge.timmo.dev
+  - github.com/timmo001/system-bridge
+
+# Two turns of a 19.2 second loop, so the clip never needs a join of its own
+sound: docs/demos/system-bridge.opus
+
+watch:
+  - client/web/src
