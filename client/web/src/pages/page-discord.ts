@@ -27,6 +27,7 @@ import { live } from "lit/directives/live.js";
 
 import "@timmo001/groundwork-ui/define/gw-button.ts";
 import "@timmo001/groundwork-ui/define/gw-card.ts";
+import "@timmo001/groundwork-ui/define/gw-divider.ts";
 import "@timmo001/groundwork-ui/define/gw-range.ts";
 import "@timmo001/groundwork-ui/define/gw-segmented.ts";
 import "@timmo001/groundwork-ui/define/gw-select.ts";
@@ -84,8 +85,9 @@ export class PageDiscord extends SbPage {
         gap: var(--gw-space-2);
       }
 
-      gw-range {
-        flex: 1;
+      .device {
+        width: 16rem;
+        max-width: 100%;
       }
 
       .members {
@@ -287,6 +289,8 @@ export class PageDiscord extends SbPage {
   #level(options: {
     readonly id: string;
     readonly label: string;
+    /** For a level whose name is already beside it. */
+    readonly labelHidden?: boolean;
     readonly action: DiscordAction;
     readonly value: number | null;
     readonly min?: number;
@@ -299,7 +303,7 @@ export class PageDiscord extends SbPage {
       id=${options.id}
       class="level"
       label=${options.label}
-      label-hidden
+      ?label-hidden=${options.labelHidden === true}
       unit="%"
       readout
       .min=${options.min ?? 0}
@@ -379,11 +383,11 @@ export class PageDiscord extends SbPage {
   #renderAudio(discord: DiscordData) {
     return html`
       <gw-card level=${this.cardLevel} heading="Audio">
-        <gw-setting-row heading="Input">
-          <div class="row wrap">
+        <div>
+          <gw-setting-row heading="Input">
             <gw-select
               ${off()}
-              style="width: 16rem"
+              class="device"
               label="Input device"
               label-hidden
               .options=${deviceOptions(discord.input)}
@@ -391,20 +395,21 @@ export class PageDiscord extends SbPage {
               ?disabled=${(discord.input?.devices.length ?? 0) === 0}
               @change=${this.#onInputDevice}
             ></gw-select>
-            ${this.#level({
-              id: "input-volume",
-              label: "Input volume",
-              action: "SET_INPUT_VOLUME",
-              value: discord.input?.volume ?? null,
-              max: limits.input,
-            })}
-          </div>
-        </gw-setting-row>
-        <gw-setting-row heading="Output">
-          <div class="row wrap">
+          </gw-setting-row>
+          ${this.#level({
+            id: "input-volume",
+            label: "Input volume",
+            action: "SET_INPUT_VOLUME",
+            value: discord.input?.volume ?? null,
+            max: limits.input,
+          })}
+        </div>
+        <gw-divider></gw-divider>
+        <div>
+          <gw-setting-row heading="Output">
             <gw-select
               ${off()}
-              style="width: 16rem"
+              class="device"
               label="Output device"
               label-hidden
               .options=${deviceOptions(discord.output)}
@@ -412,15 +417,15 @@ export class PageDiscord extends SbPage {
               ?disabled=${(discord.output?.devices.length ?? 0) === 0}
               @change=${this.#onOutputDevice}
             ></gw-select>
-            ${this.#level({
-              id: "output-volume",
-              label: "Output volume",
-              action: "SET_OUTPUT_VOLUME",
-              value: discord.output?.volume ?? null,
-              max: limits.output,
-            })}
-          </div>
-        </gw-setting-row>
+          </gw-setting-row>
+          ${this.#level({
+            id: "output-volume",
+            label: "Output volume",
+            action: "SET_OUTPUT_VOLUME",
+            value: discord.output?.volume ?? null,
+            max: limits.output,
+          })}
+        </div>
       </gw-card>
     `;
   }
@@ -584,6 +589,7 @@ export class PageDiscord extends SbPage {
       ${this.#level({
         id: `volume-${member.user.id}`,
         label: `Volume for ${name}`,
+        labelHidden: true,
         action: "SET_USER_VOLUME",
         value: member.volume,
         max: limits.user,
