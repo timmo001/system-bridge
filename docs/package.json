@@ -20,7 +20,7 @@
     "@astrojs/cloudflare": "14.4.11",
     "@fontsource-variable/inter": "6.0.3",
     "@fontsource-variable/jetbrains-mono": "6.0.3",
-    "@timmo001/docs-kit": "0.134.0",
+    "@timmo001/docs-kit": "0.135.0",
     "blume": "2.3.2",
     "sharp": "0.35.6"
   },
