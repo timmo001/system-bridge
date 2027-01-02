@@ -22,12 +22,17 @@ import (
 	"github.com/timmo001/system-bridge/utils"
 )
 
+// saveLogInterval is how often a module's failed saves are logged
+const saveLogInterval = time.Hour
+
 type DataStore struct {
 	mu       sync.RWMutex
 	registry map[types.ModuleName]types.Module
 	// saved holds a hash of each module's data as last written to disk, so
 	// an update that changed nothing does not rewrite the file.
 	saved map[types.ModuleName]uint64
+	// saveLogged is when each module's failed save was last logged
+	saveLogged map[types.ModuleName]time.Time
 	// history keeps the recent readings of the graphed metrics
 	history *History
 	// status keeps each module's failed updates, for diagnostics
@@ -155,13 +160,25 @@ func (d *DataStore) SetModuleData(name types.ModuleName, data any) error {
 		return fmt.Errorf("module updater is nil for %s", name)
 	}
 
+	return d.storeModuleData(module, data)
+}
+
+// storeModuleData stores new data, broadcasts it and saves it to disk. It
+// needs the lock held. Only data that can't be encoded is an error, as no
+// client could be sent it. Data that can't be saved still reaches every
+// client, and the failed save is logged and kept for ModuleDiagnostics.
+func (d *DataStore) storeModuleData(module types.Module, data any) error {
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		err = fmt.Errorf("error encoding data file: %w", err)
+		d.recordFailure(module.Name, err)
+		return err
+	}
+
 	now := time.Now()
 	module.Data = data
 	module.Updated = now.Format(time.RFC3339)
-	if err := d.saveModuleData(module); err != nil {
-		d.recordFailure(name, err)
-		return err
-	}
+	d.registry[module.Name] = module
 
 	// Record before broadcasting, so a client that asks for the history
 	// when the update arrives gets this reading too
@@ -182,8 +199,19 @@ func (d *DataStore) SetModuleData(name types.ModuleName, data any) error {
 		})
 	}
 
-	d.registry[name] = module
-	d.recordSuccess(name)
+	if err := d.saveModuleData(module, encoded); err != nil {
+		d.recordFailure(module.Name, err)
+		// A full disk fails every save, and each module saves every minute or so
+		if last, ok := d.saveLogged[module.Name]; !ok || now.Sub(last) >= saveLogInterval {
+			if d.saveLogged == nil {
+				d.saveLogged = make(map[types.ModuleName]time.Time)
+			}
+			d.saveLogged[module.Name] = now
+			slog.Error("Failed to save module data, clients still get it", "module", module.Name, "error", err)
+		}
+		return nil
+	}
+	d.recordSuccess(module.Name)
 
 	return nil
 }
@@ -310,20 +338,11 @@ func setBootTime(saved any) error {
 	return nil
 }
 
-// saveModuleData saves the module data to a JSON file. It encodes with
-// encoding/json and replaces the file atomically, which is far cheaper than
-// going through a configuration library for every update, and skips the
-// write when the data is the same as last time.
-func (d *DataStore) saveModuleData(m types.Module) error {
-	// Validate module
-	if m.Name == "" {
-		return fmt.Errorf("module name cannot be empty")
-	}
-
-	data, err := json.Marshal(m.Data)
-	if err != nil {
-		return fmt.Errorf("error encoding data file: %w", err)
-	}
+// saveModuleData saves the module's data, already encoded, to a JSON file. It
+// replaces the file atomically, which is far cheaper than going through a
+// configuration library for every update, and skips the write when the data is
+// the same as last time.
+func (d *DataStore) saveModuleData(m types.Module, data json.RawMessage) error {
 	hash := fnv.New64a()
 	_, _ = hash.Write(data)
 	sum := hash.Sum64()
@@ -386,38 +405,7 @@ func (d *DataStore) TriggerModuleUpdate(name types.ModuleName) error {
 		return fmt.Errorf("failed to update module %s: %w", name, err)
 	}
 
-	// Set the updated data
-	now := time.Now()
-	module.Data = data
-	module.Updated = now.Format(time.RFC3339)
-
-	// Save the module data
-	if err := d.saveModuleData(module); err != nil {
-		d.recordFailure(name, err)
-		return err
-	}
-
-	d.history.Record(data, now)
-
-	// Broadcast the module data update event
-	if eb := bus.GetInstance(); eb != nil {
-		// Create a safe copy of the module for broadcasting
-		safeModule := types.Module{
-			Name:    module.Name,
-			Data:    module.Data,
-			Updated: module.Updated,
-		}
-
-		eb.Publish(bus.Event{
-			Type: bus.EventDataModuleUpdate,
-			Data: safeModule,
-		})
-	}
-
-	d.registry[name] = module
-	d.recordSuccess(name)
-
-	return nil
+	return d.storeModuleData(module, data)
 }
 
 // RecordModuleFailure notes a module's failed update, for diagnostics

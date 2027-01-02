@@ -13,6 +13,7 @@ import (
 	"github.com/shirou/gopsutil/v4/host"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/timmo001/system-bridge/bus"
 	"github.com/timmo001/system-bridge/types"
 )
 
@@ -531,6 +532,51 @@ func TestDataStore_SavedSystemDataHasThisBootTime(t *testing.T) {
 	assert.Equal(t, "saved", data["hostname"])
 	// The clock being set can move it by a second between the two readings
 	assert.InDelta(t, bootTime, data["boot_time"], 2)
+}
+
+// A full or read-only disk must not stop live data
+func TestDataStore_FailedSaveStillUpdatesClients(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("SYSTEM_BRIDGE_CONFIG_DIR", dir)
+	// A file where the data directory goes fails every save, even for root
+	dataPath := filepath.Join(dir, "data")
+	require.NoError(t, os.WriteFile(dataPath, nil, 0o600))
+
+	updates := make(chan any, 2)
+	bus.GetInstance().Subscribe(bus.EventDataModuleUpdate, "failed-save-test", func(event bus.Event) {
+		if module, ok := event.Data.(types.Module); ok && module.Name == "unsaved" {
+			updates <- module.Data
+		}
+	})
+	t.Cleanup(func() { bus.GetInstance().Unsubscribe(bus.EventDataModuleUpdate, "failed-save-test") })
+	received := func() any {
+		select {
+		case data := <-updates:
+			return data
+		case <-time.After(5 * time.Second):
+			return "no update"
+		}
+	}
+
+	ds := &DataStore{registry: make(map[types.ModuleName]types.Module)}
+	ds.Register(mockUpdater{name: "unsaved", data: "triggered"})
+	require.NoError(t, ds.SetModuleData("unsaved", "set"))
+	assert.Equal(t, "set", received())
+	require.NoError(t, ds.TriggerModuleUpdate("unsaved"))
+	assert.Equal(t, "triggered", received())
+	assert.Equal(t, "triggered", ds.GetAllModuleData()["unsaved"])
+
+	diagnostics := ds.ModuleDiagnostics()[0]
+	assert.Equal(t, 2, diagnostics.Failures)
+	require.NotNil(t, diagnostics.LastError)
+
+	// The same data is saved once the disk works again
+	require.NoError(t, os.Remove(dataPath))
+	require.NoError(t, ds.TriggerModuleUpdate("unsaved"))
+	loaded := types.Module{Name: "unsaved"}
+	require.NoError(t, ds.loadModuleData(&loaded))
+	assert.Equal(t, "triggered", loaded.Data)
+	assert.Zero(t, ds.ModuleDiagnostics()[0].Failures)
 }
 
 func TestDataStore_SaveModuleDataSkipsUnchangedData(t *testing.T) {
