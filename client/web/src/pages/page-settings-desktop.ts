@@ -6,6 +6,8 @@ import { customElement, state } from "lit/decorators.js";
 
 import "@timmo001/groundwork-ui/define/gw-card.ts";
 
+import { revertIfRefused } from "~/lib/revert-if-refused";
+
 import { SbSettingsPage } from "./sb-settings-page";
 
 const placeholder = html`<gw-skeleton
@@ -26,7 +28,8 @@ export class PageSettingsDesktop extends SbSettingsPage {
     this.hyprlandCode = settings.desktop.hyprlandCode;
   }
 
-  #save() {
+  /** The switches keep showing what's saved, so a refused change springs back. */
+  #save(change: Partial<Settings["desktop"]>) {
     const current = this.settings;
 
     if (current === undefined) {
@@ -35,10 +38,7 @@ export class PageSettingsDesktop extends SbSettingsPage {
 
     this.saveSettings(
       Struct.assign(current, {
-        desktop: {
-          windowTitles: this.titles,
-          hyprlandCode: this.hyprlandCode,
-        },
+        desktop: { ...current.desktop, ...change },
       }),
     );
   }
@@ -48,8 +48,7 @@ export class PageSettingsDesktop extends SbSettingsPage {
       return;
     }
 
-    this.titles = event.target.checked;
-    this.#save();
+    this.#save({ windowTitles: event.target.checked });
   };
 
   #onHyprlandCodeChange = (event: Event) => {
@@ -57,8 +56,7 @@ export class PageSettingsDesktop extends SbSettingsPage {
       return;
     }
 
-    this.hyprlandCode = event.target.checked;
-    this.#save();
+    this.#save({ hyprlandCode: event.target.checked });
   };
 
   #renderContent() {
@@ -71,7 +69,7 @@ export class PageSettingsDesktop extends SbSettingsPage {
           <gw-switch
             label="Report window titles"
             label-hidden
-            .checked=${this.titles}
+            .checked=${revertIfRefused(this.titles, this.saveResult)}
             ?disabled=${this.isSaving}
             @change=${this.#onTitlesChange}
           ></gw-switch>
@@ -83,7 +81,7 @@ export class PageSettingsDesktop extends SbSettingsPage {
           <gw-switch
             label="Run commands, dispatches and Lua through Hyprland"
             label-hidden
-            .checked=${this.hyprlandCode}
+            .checked=${revertIfRefused(this.hyprlandCode, this.saveResult)}
             ?disabled=${this.isSaving}
             @change=${this.#onHyprlandCodeChange}
           ></gw-switch>

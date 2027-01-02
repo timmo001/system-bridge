@@ -6,6 +6,8 @@ import { customElement, state } from "lit/decorators.js";
 
 import "@timmo001/groundwork-ui/define/gw-card.ts";
 
+import { revertIfRefused } from "~/lib/revert-if-refused";
+
 import { SbSettingsPage } from "./sb-settings-page";
 
 const placeholder = html`<gw-skeleton
@@ -30,9 +32,9 @@ export class PageSettingsCameras extends SbSettingsPage {
       return;
     }
 
-    this.capture = event.target.checked;
+    // The switch keeps showing what's saved, so a refused change springs back
     this.saveSettings(
-      Struct.assign(current, { cameras: { capture: this.capture } }),
+      Struct.assign(current, { cameras: { capture: event.target.checked } }),
     );
   };
 
@@ -46,7 +48,7 @@ export class PageSettingsCameras extends SbSettingsPage {
           <gw-switch
             label="Take pictures"
             label-hidden
-            .checked=${this.capture}
+            .checked=${revertIfRefused(this.capture, this.saveResult)}
             ?disabled=${this.isSaving}
             @change=${this.#onCaptureChange}
           ></gw-switch>
