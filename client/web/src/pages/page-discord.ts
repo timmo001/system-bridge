@@ -37,6 +37,7 @@ import { off } from "~/lib/off";
 import {
   actionResult,
   discordControl,
+  discordResults,
   latestModuleData,
   registry,
 } from "~/lib/atoms";
@@ -144,23 +145,42 @@ export class PageDiscord extends SbPage {
 
   readonly #data = new AtomController(this, () => latestModuleData);
 
-  readonly #control = new AtomController(this, () => discordControl);
-
-  /** Which control was used last, to show it as busy and name it on failure. */
-  @state() private sent: {
+  /**
+   * The control used last and any before it still waiting then, oldest first,
+   * to show them as busy and name the ones that fail.
+   */
+  @state() private sent: readonly {
     readonly key: string;
     readonly label: string;
-  } | null = null;
+  }[] = [];
+
+  readonly #results = new AtomController(this, () =>
+    discordResults(this.sent.map(({ key }) => key).join("\n")),
+  );
 
   protected readonly pageTitle = "Discord controls";
 
   #send(control: DiscordControl, label: string, key: string = control.action) {
-    this.sent = { key, label };
-    registry.set(discordControl, control);
+    // Clears the errors already shown, but keeps those still to come
+    this.sent = [
+      ...this.sent.filter(
+        (earlier) =>
+          earlier.key !== key &&
+          registry.get(discordControl(earlier.key)).waiting,
+      ),
+      { key, label },
+    ];
+    registry.set(discordControl(key), control);
   }
 
   #busy(key: string) {
-    return this.#control.value.waiting && this.sent?.key === key;
+    return this.#results.value.get(key)?.waiting === true;
+  }
+
+  #result(key: string) {
+    const result = this.#results.value.get(key);
+
+    return result === undefined ? null : actionResult(result, "");
   }
 
   /** Buttons carry their action, and a user or sound when it needs one. */
@@ -213,7 +233,8 @@ export class PageDiscord extends SbPage {
     const { on, off, label } = host.dataset;
     const action = input.checked ? on : off;
 
-    if (isDiscordAction(action)) this.#send({ action }, label ?? action);
+    // Both ways share a key, as they're one control
+    if (isDiscordAction(action)) this.#send({ action }, label ?? action, on);
   };
 
   #onInputDevice = (event: Event) => {
@@ -355,7 +376,7 @@ export class PageDiscord extends SbPage {
     `;
   }
 
-  #renderAudio(discord: DiscordData, result: ReturnType<typeof actionResult>) {
+  #renderAudio(discord: DiscordData) {
     return html`
       <gw-card level=${this.cardLevel} heading="Audio">
         <gw-setting-row heading="Input">
@@ -366,7 +387,7 @@ export class PageDiscord extends SbPage {
               label="Input device"
               label-hidden
               .options=${deviceOptions(discord.input)}
-              .value=${revertIfRefused(discord.input?.device_id ?? "", result)}
+              .value=${revertIfRefused(discord.input?.device_id ?? "", this.#result("SET_INPUT_DEVICE"))}
               ?disabled=${(discord.input?.devices.length ?? 0) === 0}
               @change=${this.#onInputDevice}
             ></gw-select>
@@ -387,7 +408,7 @@ export class PageDiscord extends SbPage {
               label="Output device"
               label-hidden
               .options=${deviceOptions(discord.output)}
-              .value=${revertIfRefused(discord.output?.device_id ?? "", result)}
+              .value=${revertIfRefused(discord.output?.device_id ?? "", this.#result("SET_OUTPUT_DEVICE"))}
               ?disabled=${(discord.output?.devices.length ?? 0) === 0}
               @change=${this.#onOutputDevice}
             ></gw-select>
@@ -486,7 +507,7 @@ export class PageDiscord extends SbPage {
         label=${label}
         label-hidden
         .checked=${live(checked === true)}
-        ?disabled=${checked === null || this.#busy(on) || this.#busy(turnedOff)}
+        ?disabled=${checked === null || this.#busy(on)}
         data-on=${on}
         data-off=${turnedOff}
         data-label=${label}
@@ -617,7 +638,16 @@ export class PageDiscord extends SbPage {
     // Nothing to control until Discord is connected and signed in
     if (!discord?.authenticated) return nothing;
 
-    const result = actionResult(this.#control.value, "");
+    const refusals = this.sent.map(({ key, label }) => {
+      const result = this.#result(key);
+
+      return result?.success === false
+        ? this.renderResult({
+            success: false,
+            message: `${label}: ${result.message}`,
+          })
+        : nothing;
+    });
 
     return html`
       <div class="page">
@@ -626,16 +656,9 @@ export class PageDiscord extends SbPage {
           description: "Change your Discord voice settings and call",
           icon: mdiHeadset,
         })}
-        ${
-          result?.success === false
-            ? this.renderResult({
-                success: false,
-                message: `${this.sent?.label ?? "That"}: ${result.message}`,
-              })
-            : nothing
-        }
+        ${refusals}
         <div class="grid controls" style="--sb-grid-min: 22rem">
-          ${this.#renderVoice(discord)} ${this.#renderAudio(discord, result)}
+          ${this.#renderVoice(discord)} ${this.#renderAudio(discord)}
           ${this.#renderMode(discord)} ${this.#renderCall(discord)}
           ${this.#renderSounds(discord)}
         </div>

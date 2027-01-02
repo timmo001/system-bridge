@@ -79,7 +79,7 @@ type ConnectionState = Data.TaggedEnum<{
   Disconnected: { readonly error: string };
 }>;
 
-const ConnectionState = Data.taggedEnum<ConnectionState>();
+export const ConnectionState = Data.taggedEnum<ConnectionState>();
 
 export interface ConnectionStatus {
   readonly isConnected: boolean;
@@ -721,9 +721,29 @@ export const bluetoothFailures = Atom.family((addresses: string) =>
   ),
 );
 
-export const discordControl = Atom.fn((control: DiscordControl, get) =>
-  fnSocket(get).pipe(
-    Effect.flatMap((bridge) => bridge.discordControl(control)),
+/** Changes a Discord setting or the call, one atom per control, so using one
+ * never hides that another was refused. */
+export const discordControl = Atom.family((_key: string) =>
+  Atom.fn((control: DiscordControl, get) =>
+    fnSocket(get).pipe(
+      Effect.flatMap((bridge) => bridge.discordControl(control)),
+    ),
+  ),
+);
+
+/**
+ * How each of these Discord controls' last change went, by key. Takes the keys
+ * joined with newlines, so the family can cache it.
+ */
+export const discordResults = Atom.family((keys: string) =>
+  Atom.make(
+    (get) =>
+      new Map(
+        keys
+          .split("\n")
+          .filter((key) => key.length > 0)
+          .map((key) => [key, get(discordControl(key))] as const),
+      ),
   ),
 );
 
