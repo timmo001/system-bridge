@@ -1,5 +1,6 @@
 import DemoFrame from "@timmo001/docs-kit/blume/demo-frame.astro";
 import DemoStage from "@timmo001/docs-kit/blume/demo-stage.astro";
+import DemoVideo from "@timmo001/docs-kit/blume/demo-video.astro";
 import Feature from "@timmo001/docs-kit/blume/feature.astro";
 import FeatureGrid from "@timmo001/docs-kit/blume/feature-grid.astro";
 import InstallOption from "@timmo001/docs-kit/blume/install-option.astro";
@@ -18,6 +19,7 @@ export default defineComponents({
   mdx: {
     DemoFrame,
     DemoStage,
+    DemoVideo,
     Feature,
     FeatureGrid,
     InstallOption,
