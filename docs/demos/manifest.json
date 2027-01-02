@@ -1,0 +1,22 @@
+{
+  "demos": {
+    "system-bridge": {
+      "src": "https://files.timmo.dev/public/demos/system-bridge/system-bridge-c3cf787ed13d.mp4",
+      "poster": "https://files.timmo.dev/public/demos/system-bridge/system-bridge-c3cf787ed13d.webp",
+      "captions": "https://files.timmo.dev/public/demos/system-bridge/system-bridge-c3cf787ed13d.vtt",
+      "width": 1920,
+      "height": 1080,
+      "title": "System Bridge",
+      "transcript": "- See how your computer is doing\n- Look back over the last hour\n- Jump to any part of it\n- Mute the speakers\n- Pause what's playing\n- Change the volume from your phone",
+      "length": 30.3,
+      "size": 2223143,
+      "made": "2027-01-02T07:07:12.831Z",
+      "hash": {
+        "demo": "bb0111a35884",
+        "sound": "b95802e455f7",
+        "watch": "70632af1c196"
+      },
+      "crossorigin": "anonymous"
+    }
+  }
+}
