@@ -38,6 +38,7 @@ import {
 } from "@mdi/js";
 
 import { hashRouting, readOnly } from "./env";
+import { formatPlatform } from "./format";
 import { parse } from "./router";
 
 /** A page of the app, as the navigation lists it. */
@@ -392,10 +393,7 @@ export const searchOptions = (
               value: `go:${links.module("system")}`,
               label: system.hostname,
               icon: mdiServerNetwork,
-              description: [
-                data.address,
-                `${system.platform} ${system.platform_version}`,
-              ]
+              description: [data.address, formatPlatform(system)]
                 .filter((part) => part !== undefined && part !== "")
                 .join(" · "),
               keywords: [

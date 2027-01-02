@@ -92,6 +92,12 @@ export const formatTemperature = (celsius: number | null | undefined) =>
 export const formatRpm = (rpm: number | null | undefined) =>
   rpm === null || rpm === undefined ? "-" : `${whole.format(rpm)} RPM`;
 
+/** The system and its version, which a rolling distribution leaves empty. */
+export const formatPlatform = (system: {
+  readonly platform: string;
+  readonly platform_version: string;
+}): string => `${system.platform} ${system.platform_version}`.trim();
+
 export const formatWatts = (watts: number | null | undefined) =>
   watts === null || watts === undefined ? "-" : `${decimal.format(watts)} W`;
 

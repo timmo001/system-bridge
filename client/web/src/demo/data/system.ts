@@ -17,8 +17,9 @@ export const system: ModuleData<"system"> = {
   ip_address_4: "192.0.2.10",
   ip_address_6: "2001:db8::10",
   mac_address: "00:00:5e:00:53:01",
-  platform_version: "Arch Linux",
-  platform: "linux",
+  // The distribution, as a computer reports it. A rolling one has no version
+  platform_version: "",
+  platform: "arch",
   power_usage: 96,
   users: [
     {

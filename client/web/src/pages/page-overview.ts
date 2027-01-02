@@ -37,6 +37,7 @@ import {
   formatBytes,
   formatFrequency,
   formatPercent,
+  formatPlatform,
   formatPlayerStatus,
   formatQuantity,
   formatRate,
@@ -247,7 +248,7 @@ export class PageOverview extends SbPage {
         title-link
         description=${
           data.system
-            ? `${data.system.platform} ${data.system.platform_version} · up ${formatUptime(data.system.uptime)}`
+            ? `${formatPlatform(data.system)} · up ${formatUptime(data.system.uptime)}`
             : ""
         }
       >
